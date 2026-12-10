@@ -5,7 +5,7 @@
 export const faq: { q: string; a: string }[] = [
   {
     q: 'O que é um convite digital da Celebrio?',
-    a: 'É um convite de casamento pensado para ser aberto no celular: uma página com o nome do casal, data, local e os detalhes da celebração, com a mesma delicadeza de um convite de papel.',
+    a: 'É um convite pensado para ser aberto no celular, seja de casamento, aniversário, chá, formatura ou outra celebração: uma página com os nomes, a data, o local e os detalhes da festa, com a mesma delicadeza de um convite de papel.',
   },
   {
     q: 'Os modelos mostrados já estão disponíveis?',

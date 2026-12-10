@@ -1,8 +1,9 @@
-import type { Ornament as OrnamentType } from '../content/templates'
+import type { Motif } from '../content/motifs'
 import { LilyMark } from './LilyMark'
+import { Balloons, Cap, Diamond, Dove, Laurel, Mobile, Reveal, Rings, Sparkle, Teapot } from './EventMotifs'
 
 /** Ornamentos originais em traço fino usados nos convites de demonstração */
-export function Ornament({ type, className }: { type: OrnamentType; className?: string }) {
+export function Ornament({ type, className }: { type: Motif; className?: string }) {
   switch (type) {
     case 'lily':
       return <LilyMark className={className} strokeWidth={1} />
@@ -14,6 +15,26 @@ export function Ornament({ type, className }: { type: OrnamentType; className?: 
       return <Night className={className} />
     case 'line':
       return <LineBranch className={className} />
+    case 'rings':
+      return <Rings className={className} />
+    case 'diamond':
+      return <Diamond className={className} />
+    case 'balloons':
+      return <Balloons className={className} />
+    case 'mobile':
+      return <Mobile className={className} />
+    case 'reveal':
+      return <Reveal className={className} />
+    case 'teapot':
+      return <Teapot className={className} />
+    case 'cap':
+      return <Cap className={className} />
+    case 'dove':
+      return <Dove className={className} />
+    case 'sparkle':
+      return <Sparkle className={className} />
+    case 'laurel':
+      return <Laurel className={className} />
   }
 }
 

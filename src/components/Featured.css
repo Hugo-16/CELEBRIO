@@ -30,7 +30,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--foliage-700);
+  color: var(--indigo);
 }
 .featured__replay {
   margin-top: 1.75rem;
@@ -53,14 +53,14 @@
   content: '';
   position: absolute;
   inset: -18% -40%;
-  background: radial-gradient(closest-side, rgba(169, 145, 198, 0.35), transparent);
+  background: radial-gradient(closest-side, rgba(57, 65, 138, 0.35), transparent);
   z-index: -1;
 }
 
 .env-scene {
   position: absolute;
   inset: 0;
-  background: #2a1a2e;
+  background: var(--indigo-700);
   perspective: 900px;
 }
 .env {
@@ -82,20 +82,20 @@
 .env__back {
   z-index: 0;
   border-radius: 4px;
-  background: #d9cbe6;
+  background: var(--wine-700);
 }
 .env__flap {
   z-index: 4;
   height: 62%;
   transform-origin: 50% 0;
-  background: #c9b6dc;
+  background: var(--wine);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   backface-visibility: visible;
 }
 .env__pocket {
   z-index: 5;
   border-radius: 4px;
-  background: linear-gradient(170deg, #e8def1, #d8c9e6);
+  background: linear-gradient(170deg, var(--wine), var(--wine-700));
   clip-path: polygon(0 18%, 50% 58%, 100% 18%, 100% 100%, 0 100%);
   box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.35);
 }

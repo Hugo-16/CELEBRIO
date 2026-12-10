@@ -1,21 +1,36 @@
 /* Identidade visual Celebrio: cores, tipografia, espaçamentos e movimento */
 :root {
-  /* Paleta aprovada */
-  --plum: #4b294f;
-  --plum-700: #3a1f3e;
-  --lavender: #a991c6;
-  --lavender-200: #e6ddf0;
-  --foliage: #6e8b68;
-  --foliage-700: #4a6346;
-  --pistachio: #c8d8b5;
-  --pistachio-100: #e8efdf;
-  --ivory: #f6f0e8;
-  --floral-white: #fffdf8;
-  --butter: #e5cf82;
-  --ink: #2a2e2a; /* carvão esverdeado: contraste ~13:1 sobre marfim */
-  --ink-soft: #52574f; /* ~6.8:1 sobre marfim */
-  --line: rgba(75, 41, 79, 0.16);
-  --line-strong: rgba(75, 41, 79, 0.32);
+  /*
+   * Paleta oficial (Pantone, guia CMYK Coated). Valores sRGB conforme a amostra
+   * digital publicada pela própria Pantone no Color Finder (pantone.com):
+   *   P 17-1 C   → #F5E1C1 (245, 225, 193)  creme champanhe
+   *   P 102-8 C  → #39418A (57, 65, 138)    azul índigo
+   *   P 50-16 C  → #742428 (116, 36, 40)    vinho / bordô
+   * Não criamos novas cores: as variações abaixo são só misturas dessas três
+   * com branco ou preto (claros e escuros), para fundos, linhas e estados.
+   */
+  --pantone-17-1: #f5e1c1;
+  --pantone-102-8: #39418a;
+  --pantone-50-16: #742428;
+
+  --cream: var(--pantone-17-1);
+  --cream-200: color-mix(in srgb, var(--cream) 60%, #fff); /* #F9EDDA */
+  --cream-100: color-mix(in srgb, var(--cream) 38%, #fff); /* #FCF4E8 — fundo do site */
+  --paper: color-mix(in srgb, var(--cream) 14%, #fff); /* #FEFBF6 — cartões */
+
+  --indigo: var(--pantone-102-8);
+  --indigo-700: color-mix(in srgb, var(--indigo) 78%, #000);
+  --indigo-300: color-mix(in srgb, var(--indigo) 55%, #fff);
+  --indigo-100: color-mix(in srgb, var(--indigo) 12%, #fff);
+
+  --wine: var(--pantone-50-16);
+  --wine-700: color-mix(in srgb, var(--wine) 78%, #000);
+  --wine-100: color-mix(in srgb, var(--wine) 10%, #fff);
+
+  --ink: color-mix(in srgb, var(--indigo) 70%, #000); /* títulos e texto: ~11:1 sobre o fundo */
+  --ink-soft: var(--indigo); /* texto secundário: ~8:1 sobre o fundo */
+  --line: color-mix(in srgb, var(--indigo) 16%, transparent);
+  --line-strong: color-mix(in srgb, var(--indigo) 34%, transparent);
 
   /* Tipografia */
   --font-script: 'Allura', 'Segoe Script', cursive;
@@ -36,8 +51,8 @@
   --radius-sm: 6px;
   --radius: 14px;
   --radius-lg: 24px;
-  --shadow-paper: 0 1px 2px rgba(58, 31, 62, 0.06), 0 12px 32px -12px rgba(58, 31, 62, 0.18);
-  --shadow-lift: 0 2px 4px rgba(58, 31, 62, 0.06), 0 24px 48px -16px rgba(58, 31, 62, 0.26);
+  --shadow-paper: 0 1px 2px rgba(41, 47, 99, 0.06), 0 12px 32px -12px rgba(41, 47, 99, 0.18);
+  --shadow-lift: 0 2px 4px rgba(41, 47, 99, 0.06), 0 24px 48px -16px rgba(41, 47, 99, 0.26);
 
   /* Movimento: personalidade "premium" (sem overshoot) */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);

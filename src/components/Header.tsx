@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { siteConfig } from '../config/site'
+import { paths } from '../lib/router'
 import { Logo } from './Logo'
 import { Close, Menu } from './Icons'
 import './Header.css'
 
-export function Header() {
+export function Header({ isHome = true }: { isHome?: boolean }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('#inicio')
@@ -21,7 +22,8 @@ export function Header() {
 
   // Destaca a seção visível na navegação
   useEffect(() => {
-    const ids = siteConfig.nav.map((n) => n.href.slice(1))
+    if (!isHome) return
+    const ids = siteConfig.nav.filter((n) => !n.href.startsWith('#/')).map((n) => n.href.slice(1))
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
     const io = new IntersectionObserver(
       (entries) => {
@@ -33,7 +35,7 @@ export function Header() {
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [])
+  }, [isHome])
 
   // Menu mobile: Esc fecha, trava rolagem, foco no primeiro link
   useEffect(() => {
@@ -76,6 +78,7 @@ export function Header() {
   }, [open])
 
   const close = () => setOpen(false)
+  const current = isHome ? active : paths.events()
 
   return (
     <header className={`header ${scrolled || open ? 'is-solid' : ''} ${open ? 'is-open' : ''}`}>
@@ -88,7 +91,7 @@ export function Header() {
           <ul>
             {siteConfig.nav.map((item) => (
               <li key={item.href}>
-                <a href={item.href} aria-current={active === item.href ? 'location' : undefined}>
+                <a href={item.href} aria-current={current === item.href ? 'location' : undefined}>
                   {item.label}
                 </a>
               </li>
@@ -96,8 +99,8 @@ export function Header() {
           </ul>
         </nav>
 
-        <a href="#modelos" className="btn btn--primary header__cta">
-          Conhecer os modelos
+        <a href={paths.events()} className="btn btn--primary header__cta">
+          Escolher meu convite
         </a>
 
         <button
@@ -126,14 +129,14 @@ export function Header() {
           <ul>
             {siteConfig.nav.map((item) => (
               <li key={item.href}>
-                <a href={item.href} onClick={close} aria-current={active === item.href ? 'location' : undefined}>
+                <a href={item.href} onClick={close} aria-current={current === item.href ? 'location' : undefined}>
                   {item.label}
                 </a>
               </li>
             ))}
           </ul>
-          <a href="#modelos" className="btn btn--primary" onClick={close}>
-            Conhecer os modelos
+          <a href={paths.events()} className="btn btn--primary" onClick={close}>
+            Escolher meu convite
           </a>
         </nav>
       </div>

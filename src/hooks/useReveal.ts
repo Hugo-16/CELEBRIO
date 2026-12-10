@@ -6,7 +6,7 @@ import { gsap, motion, prefersReducedMotion, ScrollTrigger, useGSAP } from '../l
  * O conteúdo é visível por padrão; o estado oculto só é aplicado pelo JS
  * quando o movimento é permitido, então nada fica escondido sem animação.
  */
-export function useReveal(scope: RefObject<HTMLElement | null>) {
+export function useReveal(scope: RefObject<HTMLElement | null>, dependencies: unknown[] = []) {
   useGSAP(
     () => {
       if (prefersReducedMotion()) return
@@ -28,6 +28,6 @@ export function useReveal(scope: RefObject<HTMLElement | null>) {
           }),
       })
     },
-    { scope },
+    { scope, dependencies, revertOnUpdate: true },
   )
 }

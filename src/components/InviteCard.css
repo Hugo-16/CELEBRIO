@@ -49,16 +49,31 @@
   border-radius: 2px;
   pointer-events: none;
 }
-.invite--lavender .invite__frame {
+.invite--indigo-300 .invite__frame {
   border-radius: 48cqw 48cqw 3cqw 3cqw;
 }
-.invite--night .invite__frame {
+.invite--frame-double .invite__frame {
   border-color: color-mix(in srgb, var(--inv-accent) 45%, transparent);
   outline: 1px solid color-mix(in srgb, var(--inv-accent) 22%, transparent);
   outline-offset: -2.4cqw;
 }
-.invite--line .invite__frame {
+.invite--frame-none .invite__frame {
   display: none;
+}
+/* cantoneiras geométricas (estilo moderno) */
+.invite--frame-corners .invite__frame {
+  --c: color-mix(in srgb, var(--inv-accent) 70%, transparent);
+  --l: 13cqw;
+  border: 0;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l) no-repeat;
 }
 .invite--leaves {
   background-image:
@@ -108,8 +123,16 @@
   line-height: 1.2;
   color: var(--inv-accent);
 }
-.invite--night .invite__names {
-  color: var(--inv-ink);
+.invite__subtitle {
+  margin-top: 1.5cqw;
+  font-family: var(--font-serif);
+  font-size: 5.6cqw;
+  font-style: italic;
+  color: var(--inv-accent);
+}
+.invite--single .invite__names {
+  font-size: 13cqw;
+  text-wrap: balance;
 }
 .invite__text {
   margin-top: 4cqw;
@@ -191,7 +214,7 @@
 .invite--card.invite--lily .invite__ornament {
   width: 15cqw;
 }
-.invite--card.invite--lavender .invite__ornament {
+.invite--card.invite--indigo-300 .invite__ornament {
   width: 16cqw;
 }
 .invite--card.invite--leaves .invite__ornament,
@@ -218,4 +241,21 @@
 
 .invite--card .invite__ornament {
   stroke-width: 0.75;
+}
+
+/* ilustrações de evento (proporção 4:3) */
+.invite:is(.invite--rings, .invite--diamond, .invite--balloons, .invite--mobile, .invite--reveal, .invite--teapot, .invite--cap, .invite--dove, .invite--sparkle, .invite--laurel)
+  .invite__ornament {
+  width: 40cqw;
+}
+.invite--card:is(.invite--rings, .invite--diamond, .invite--balloons, .invite--mobile, .invite--reveal, .invite--teapot, .invite--cap, .invite--dove, .invite--sparkle, .invite--laurel)
+  .invite__ornament {
+  width: 30cqw;
+}
+.invite--card.invite--single .invite__names {
+  font-size: 11cqw;
+}
+.invite--card .invite__subtitle {
+  margin-top: 1cqw;
+  font-size: 4.8cqw;
 }

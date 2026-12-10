@@ -1,0 +1,140 @@
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(0.9rem, 0.6rem + 1.2vw, 1.5rem);
+}
+@media (min-width: 560px) {
+  .events {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  .events {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.events__item {
+  display: flex;
+}
+
+.ecard {
+  --tone: var(--wine);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.ecard--indigo {
+  --tone: var(--indigo);
+}
+.ecard:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+.ecard:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
+
+.ecard__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  color: var(--tone);
+  background-color: var(--cream-200);
+  background-image:
+    radial-gradient(70% 80% at 50% 55%, var(--paper), transparent 72%),
+    var(--paper-grain);
+  background-size: auto, 180px;
+  background-blend-mode: normal, soft-light;
+  border-bottom: 1px solid var(--line);
+}
+/* moldura fina de papelaria dentro da ilustração */
+.ecard__art::before {
+  content: '';
+  position: absolute;
+  inset: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
+  border-radius: calc(var(--radius-lg) - 0.6rem);
+  pointer-events: none;
+}
+.ecard__motif {
+  width: min(54%, 10.5rem);
+  height: auto;
+  stroke-width: 1.15;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.ecard__motif * {
+  vector-effect: non-scaling-stroke;
+}
+.ecard:hover .ecard__motif {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.ecard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+.ecard__name {
+  font-size: var(--step-2);
+  color: var(--ink);
+}
+.ecard__tagline {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.ecard__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+.ecard__cta svg {
+  width: 1.05em;
+  height: 1.05em;
+  transition: transform var(--dur) var(--ease);
+}
+.ecard:hover .ecard__cta svg {
+  transform: translateX(4px);
+}
+
+/* Seção da página inicial */
+.events-section {
+  background-color: var(--cream);
+  background-image: var(--paper-grain), var(--paper-fiber);
+  background-size: 220px 220px, 400px 400px;
+  border-block: 1px solid var(--line);
+}
+.events-section .section-lead {
+  color: var(--wine);
+}
+.events-section__note {
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  text-align: center;
+  font-size: var(--step-3);
+  color: var(--wine);
+}

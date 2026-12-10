@@ -13,12 +13,12 @@
   place-items: center;
   aspect-ratio: 4 / 5;
   border-radius: 50% 50% 46% 46% / 40% 40% 30% 30%;
-  background-color: var(--floral-white);
+  background-color: var(--paper);
   background-image: var(--paper-grain);
   background-size: 180px;
   background-blend-mode: soft-light;
   box-shadow: var(--shadow-paper);
-  --lily-fill: var(--floral-white);
+  --lily-fill: var(--paper);
 }
 .about__oval::before {
   content: '';
@@ -30,7 +30,7 @@
 .about__lily {
   width: 64%;
   height: auto;
-  color: var(--plum);
+  color: var(--wine);
 }
 .about__text {
   margin-top: 1.25rem;
@@ -43,7 +43,7 @@
 .about__sign {
   margin-top: 1.5rem;
   font-size: 2.4rem;
-  color: var(--foliage-700);
+  color: var(--indigo);
 }
 @media (min-width: 900px) {
   .about__grid {

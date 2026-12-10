@@ -1,5 +1,5 @@
 .how {
-  background: linear-gradient(180deg, transparent, rgba(200, 216, 181, 0.28) 30%, rgba(200, 216, 181, 0.28) 70%, transparent);
+  background: linear-gradient(180deg, transparent, rgba(245, 225, 193, 0.28) 30%, rgba(245, 225, 193, 0.28) 70%, transparent);
 }
 .how__steps {
   list-style: none;
@@ -14,7 +14,7 @@
   padding: 2rem 1.75rem 2rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgba(255, 253, 248, 0.75);
+  background: rgba(254, 251, 246, 0.75);
 }
 .how__num {
   position: absolute;
@@ -24,7 +24,7 @@
   font-size: 2.6rem;
   font-style: italic;
   line-height: 1;
-  color: var(--lavender);
+  color: var(--indigo-300);
 }
 .how__icon {
   display: inline-grid;
@@ -33,8 +33,8 @@
   height: 64px;
   margin-bottom: 1.25rem;
   border-radius: 50%;
-  background: var(--pistachio-100);
-  color: var(--foliage-700);
+  background: var(--cream-200);
+  color: var(--indigo);
 }
 .how__title {
   font-size: var(--step-2);

@@ -1,5 +1,6 @@
 import { siteConfig } from '../config/site'
 import { copy } from '../content/copy'
+import { paths } from '../lib/router'
 import { Ornament } from './Ornament'
 import { ArrowRight } from './Icons'
 import './FinalCta.css'
@@ -15,7 +16,7 @@ export function FinalCta() {
           </h2>
           <p className="final__text">{copy.finalCta.text}</p>
           <div className="final__actions">
-            <a href="#modelos" className="btn btn--primary">
+            <a href={paths.events()} className="btn btn--primary">
               {copy.finalCta.primary}
               <ArrowRight />
             </a>

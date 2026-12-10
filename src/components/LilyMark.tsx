@@ -92,7 +92,7 @@ export function LilyMark({ className, strokeWidth = 1.2, title, simple = false, 
         aria-hidden={title ? undefined : true}
         aria-label={title}
       >
-        <style>{`.lily-mark-svg *{vector-effect:non-scaling-stroke}.lily-dot{fill:currentColor;stroke:none}.lily-petal{fill:var(--lily-fill,#FFFDF8)}`}</style>
+        <style>{`.lily-mark-svg *{vector-effect:non-scaling-stroke}.lily-dot{fill:currentColor;stroke:none}.lily-petal{fill:var(--lily-fill,#FEFBF6)}`}</style>
         <g className="lily-mark-svg">
           <path d="M52 124 C52 100 50 80 46 60" />
           <path d="M51 96 C56 70 64 48 74 28" />
@@ -117,7 +117,7 @@ export function LilyMark({ className, strokeWidth = 1.2, title, simple = false, 
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <style>{`.lily-mark-svg *{vector-effect:non-scaling-stroke}.lily-dot{fill:currentColor;stroke:none}.lily-petal{fill:var(--lily-fill,#FFFDF8)}`}</style>
+      <style>{`.lily-mark-svg *{vector-effect:non-scaling-stroke}.lily-dot{fill:currentColor;stroke:none}.lily-petal{fill:var(--lily-fill,#FEFBF6)}`}</style>
       <g className="lily-mark-svg">
         {/* hastes */}
         <path d="M60 106 C58 86 52 70 44 54" />

@@ -26,13 +26,44 @@ caminhos relativos, então funciona também dentro de uma subpasta.
 | --- | --- |
 | Contato, redes sociais, link de lista de espera, navegação, efeitos | `src/config/site.ts` |
 | Textos das seções | `src/content/copy.ts` |
-| Modelos de demonstração (nomes, cores, dados de exemplo) | `src/content/templates.ts` |
+| Categorias de evento e estilos dos filtros | `src/content/events.ts` |
+| Modelos de convite por categoria (nomes, cores, dados de exemplo) | `src/content/templates.ts` |
+| Ilustrações das categorias e dos convites | `src/components/EventMotifs.tsx` e `src/components/Ornament.tsx` |
+| Integrações futuras (personalização, pagamento, RSVP) | `platform` em `src/config/site.ts` e `src/lib/platform.ts` |
 | Perguntas frequentes | `src/content/faq.ts` |
 | Cores, fontes, espaçamentos e curvas de animação | `src/styles/tokens.css` e `src/lib/motion.ts` |
 
 Campos vazios em `src/config/site.ts` **não aparecem no site**. Por exemplo, o botão
 "Acompanhar o lançamento" só surge quando `launchSignupUrl` é preenchido, e o bloco
 de contato do rodapé só surge quando há e-mail, WhatsApp ou redes sociais.
+
+## Paleta Pantone
+
+As três cores da marca estão em `src/styles/tokens.css`, com o valor sRGB da
+amostra digital publicada pela Pantone no Color Finder (pantone.com):
+
+| Pantone | HEX | RGB |
+| --- | --- | --- |
+| P 17-1 C (creme) | `#F5E1C1` | 245, 225, 193 |
+| P 102-8 C (índigo) | `#39418A` | 57, 65, 138 |
+| P 50-16 C (vinho) | `#742428` | 116, 36, 40 |
+
+Os demais tons do site são apenas misturas dessas três com branco ou preto.
+
+## Fluxo "Escolher meu convite"
+
+Rotas por hash, que funcionam no GitHub Pages sem configuração extra (`src/lib/router.ts`):
+
+1. `#/convites`: escolha do tipo de evento
+2. `#/convites/<categoria>?estilo=<estilo>`: modelos da categoria, com filtros
+3. `#/convites/<categoria>/<modelo>`: detalhes do modelo
+4. `#/convites/<categoria>/<modelo>/personalizar`: personalização e contratação
+
+Para incluir um modelo novo, basta acrescentar um item em `src/content/templates.ts`
+com o `category` de uma categoria existente. Ele aparece na listagem, nos filtros e
+ganha página própria automaticamente. A etapa 4 mostra "em breve" enquanto
+`platform.personalization` e `platform.checkout` estiverem desligados; ao ligar e
+informar a URL, o botão leva o cliente para o serviço com `?modelo=` e `?evento=`.
 
 ## Estrutura
 

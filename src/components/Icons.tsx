@@ -50,7 +50,7 @@ export const Replay = () => (
 export const IconPaper = () => (
   <svg {...base} viewBox="0 0 48 48" width={48} height={48} strokeWidth={1.2}>
     <rect x="10" y="7" width="24" height="32" rx="1.5" />
-    <rect x="15" y="11" width="24" height="32" rx="1.5" fill="var(--floral-white)" />
+    <rect x="15" y="11" width="24" height="32" rx="1.5" fill="var(--paper)" />
     <path d="M22 21c1.5-3 5-4 5-4s1.5 3.5-1 6c-1.6 1.6-4 2-4 2" />
     <path d="M27 17c-1 6-4 11-5 16" />
     <path d="M21 36h12" />

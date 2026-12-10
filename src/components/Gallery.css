@@ -8,7 +8,7 @@
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
   scrollbar-width: thin;
-  scrollbar-color: var(--lavender) transparent;
+  scrollbar-color: var(--indigo-300) transparent;
 }
 .gallery__item {
   flex: 0 0 min(74vw, 300px);
@@ -34,7 +34,7 @@
   padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--floral-white);
+  background: var(--paper);
   text-align: left;
   cursor: pointer;
   overflow: hidden;
@@ -79,7 +79,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--foliage-700);
+  color: var(--indigo);
 }
 .gcard__name {
   font-family: var(--font-serif);
@@ -97,10 +97,10 @@
   padding-top: 0.75rem;
   font-size: 0.88rem;
   font-weight: 500;
-  color: var(--plum);
+  color: var(--wine);
   text-decoration: underline;
   text-underline-offset: 0.25em;
-  text-decoration-color: var(--lavender);
+  text-decoration-color: var(--indigo-300);
 }
 
 .gallery__note {
@@ -120,15 +120,15 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
-  background-color: var(--ivory);
+  background-color: var(--cream-100);
   background-image: var(--paper-grain);
   background-blend-mode: soft-light;
   color: var(--ink);
-  box-shadow: 0 40px 80px -30px rgba(42, 20, 45, 0.55);
+  box-shadow: 0 40px 80px -30px rgba(41, 47, 99, 0.55);
   overflow: auto;
 }
 .preview::backdrop {
-  background: rgba(42, 30, 44, 0.55);
+  background: rgba(41, 47, 99, 0.55);
   backdrop-filter: blur(3px);
 }
 .preview[open] {
@@ -157,11 +157,11 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--plum);
+  color: var(--wine);
   cursor: pointer;
 }
 .preview__close:hover {
-  background: rgba(75, 41, 79, 0.08);
+  background: rgba(116, 36, 40, 0.08);
 }
 .preview__phone {
   justify-self: center;
@@ -211,4 +211,16 @@
   .preview__phone {
     width: min(280px, calc((100dvh - 6rem) * 9 / 19));
   }
+}
+
+.preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.gallery__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.75rem;
 }

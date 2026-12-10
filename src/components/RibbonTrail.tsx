@@ -5,7 +5,7 @@ import Ribbons from './ribbons/Ribbons'
 /**
  * Rastro de fita no cursor usando o componente <Ribbons /> do React Bits,
  * ajustado à paleta e às regras da Celebrio:
- * - cores: verde folhagem (fundo), lavanda (floral) e ameixa só como fio fino de contraste;
+ * - cores: creme (fundo), índigo e vinho como fio fino de contraste (paleta Pantone);
  * - camada fixa com pointer-events: none — não troca nem cobre o cursor;
  * - só ativa com mouse/trackpad, sem prefers-reduced-motion, sem economia de dados
  *   e em aparelhos com recursos suficientes; sem WebGL2 o componente não desenha nada.
@@ -21,7 +21,7 @@ function canRun() {
 }
 
 /** Cores do rastro, de trás para frente (tokens da marca) */
-const RIBBON_COLORS = ['#6E8B68', '#A991C6', '#4B294F']
+const RIBBON_COLORS = ['#F5E1C1', '#39418A', '#742428'] // Pantone P 17-1 C, P 102-8 C, P 50-16 C
 
 export function RibbonTrail({ enabled = true }: { enabled?: boolean }) {
   const reduced = useReducedMotion()

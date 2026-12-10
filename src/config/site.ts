@@ -9,7 +9,7 @@ export const siteConfig = {
   brand: {
     name: 'Celebrio',
     wordmark: 'CELEBRIO',
-    descriptor: 'Convites digitais para casamentos',
+    descriptor: 'Convites digitais para todas as celebrações',
   },
 
   /** Endereço público do site (usado em metatags quando definido) */
@@ -41,11 +41,28 @@ export const siteConfig = {
   /** Navegação principal (âncoras da página inicial) */
   nav: [
     { label: 'Início', href: '#inicio' },
+    { label: 'Escolha seu evento', href: '#/convites' },
     { label: 'Modelos', href: '#modelos' },
     { label: 'Como funciona', href: '#como-funciona' },
     { label: 'Sobre', href: '#sobre' },
     { label: 'Perguntas frequentes', href: '#perguntas' },
   ],
+
+  /**
+   * Etapas futuras da plataforma. Enquanto um recurso estiver desligado, a
+   * etapa "Personalização" mostra um aviso claro de "em breve", com os
+   * contatos acima (quando preenchidos). Ao integrar um serviço, preencha a
+   * URL e ligue o recurso: o botão passa a levar o cliente para lá com o
+   * modelo escolhido (veja src/lib/platform.ts).
+   */
+  platform: {
+    /** Editor de personalização. A URL recebe ?modelo=<id>&evento=<categoria> */
+    personalization: { enabled: false, url: '' },
+    /** Contratação e pagamento. A URL recebe os mesmos parâmetros */
+    checkout: { enabled: false, url: '' },
+    /** Confirmação de presença dos convidados */
+    rsvp: { enabled: false },
+  },
 
   /** Efeitos visuais opcionais */
   effects: {

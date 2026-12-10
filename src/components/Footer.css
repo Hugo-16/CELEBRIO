@@ -1,11 +1,11 @@
 .footer {
   padding: 3rem 0 2rem;
   border-top: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.5);
+  background: rgba(254, 251, 246, 0.5);
 }
 .footer__line {
   width: 220px;
-  color: var(--foliage);
+  color: var(--indigo-300);
   margin: 0 auto 2.5rem;
   opacity: 0.8;
 }
@@ -29,7 +29,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--foliage-700);
+  color: var(--indigo);
 }
 .footer__nav ul {
   list-style: none;
@@ -47,7 +47,7 @@
 }
 .footer__nav a:hover,
 .footer__bottom a:hover {
-  color: var(--plum);
+  color: var(--wine);
   text-decoration: underline;
 }
 .footer__bottom {

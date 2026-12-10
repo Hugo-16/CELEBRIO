@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { copy } from '../content/copy'
+import { paths } from '../lib/router'
 import { templates } from '../content/templates'
 import { gsap, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
@@ -57,7 +58,7 @@ export function Hero() {
           </h1>
           <p className="hero__lead">{copy.hero.lead}</p>
           <div className="hero__actions">
-            <a href="#modelos" className="btn btn--primary">
+            <a href={paths.events()} className="btn btn--primary">
               {copy.hero.primaryCta}
               <ArrowRight />
             </a>

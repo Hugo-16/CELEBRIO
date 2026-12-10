@@ -8,7 +8,7 @@
   align-items: center;
   padding: clamp(3rem, 2rem + 4vw, 5rem) clamp(1.5rem, 1rem + 4vw, 4rem);
   border-radius: var(--radius-lg);
-  background-color: var(--pistachio-100);
+  background-color: var(--cream-200);
   background-image: var(--paper-grain);
   background-size: 200px;
   background-blend-mode: soft-light;
@@ -19,13 +19,13 @@
   content: '';
   position: absolute;
   inset: 12px;
-  border: 1px solid rgba(74, 99, 70, 0.28);
+  border: 1px solid rgba(57, 65, 138, 0.28);
   border-radius: calc(var(--radius-lg) - 8px);
   pointer-events: none;
 }
 .final__ornament {
   width: min(220px, 60%);
-  color: var(--foliage);
+  color: var(--indigo-300);
   margin-bottom: 1.5rem;
 }
 .final__title {
@@ -36,7 +36,7 @@
   display: block;
   margin-top: 0.15em;
   font-size: 1.15em;
-  color: var(--plum);
+  color: var(--wine);
 }
 .final__text {
   max-width: 32rem;

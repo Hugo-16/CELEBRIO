@@ -1,8 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { siteConfig } from './config/site'
 import { useReveal } from './hooks/useReveal'
+import { routeKey, useRoute } from './lib/router'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
+import { EventsSection } from './components/EventsSection'
 import { Gallery } from './components/Gallery'
 import { HowItWorks } from './components/HowItWorks'
 import { Benefits } from './components/Benefits'
@@ -12,26 +14,56 @@ import { Faq } from './components/Faq'
 import { FinalCta } from './components/FinalCta'
 import { Footer } from './components/Footer'
 import { RibbonTrail } from './components/RibbonTrail'
+import { FlowPage } from './flow/FlowPage'
 
 export default function App() {
   const main = useRef<HTMLElement>(null)
-  useReveal(main)
+  const route = useRoute()
+  const key = routeKey(route)
+  useReveal(main, [key])
+
+  // troca de página: volta ao topo; na página inicial, rola até a âncora pedida
+  useEffect(() => {
+    if (route.name === 'home' && route.anchor) {
+      const el = document.getElementById(route.anchor)
+      if (el) {
+        requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))
+        return
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, route.name === 'home' ? route.anchor : ''])
 
   return (
     <>
-      <a href="#conteudo" className="skip-link">
+      <a
+        href="#conteudo"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault()
+          main.current?.focus()
+        }}
+      >
         Pular para o conteúdo
       </a>
-      <Header />
-      <main id="conteudo" ref={main} tabIndex={-1}>
-        <Hero />
-        <Gallery />
-        <HowItWorks />
-        <Benefits />
-        <Featured />
-        <About />
-        <Faq />
-        <FinalCta />
+      <Header isHome={route.name === 'home'} />
+      <main id="conteudo" ref={main} tabIndex={-1} key={key}>
+        {route.name === 'home' ? (
+          <>
+            <Hero />
+            <EventsSection />
+            <Gallery />
+            <HowItWorks />
+            <Benefits />
+            <Featured />
+            <About />
+            <Faq />
+            <FinalCta />
+          </>
+        ) : (
+          <FlowPage route={route} />
+        )}
       </main>
       <Footer />
       <RibbonTrail enabled={siteConfig.effects.ribbonTrail} />

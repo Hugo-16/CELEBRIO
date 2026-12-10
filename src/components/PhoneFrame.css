@@ -4,18 +4,18 @@
   aspect-ratio: 9 / 19;
   padding: 3.2%;
   border-radius: 14% / 6.6%;
-  background: linear-gradient(145deg, #3c2f3e, #1f1a21 60%, #2e2530);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--indigo) 45%, #000), color-mix(in srgb, var(--indigo) 22%, #000) 60%, color-mix(in srgb, var(--indigo) 38%, #000));
   box-shadow:
     inset 0 0 0 1.5px rgba(255, 255, 255, 0.12),
-    0 2px 3px rgba(40, 20, 42, 0.12),
-    0 30px 60px -24px rgba(58, 31, 62, 0.5);
+    0 2px 3px rgba(41, 47, 99, 0.12),
+    0 30px 60px -24px rgba(41, 47, 99, 0.5);
 }
 .phone__screen {
   position: relative;
   height: 100%;
   overflow: hidden;
   border-radius: 11.5% / 5.4%;
-  background: var(--floral-white);
+  background: var(--paper);
   isolation: isolate;
 }
 .phone__island {
@@ -27,6 +27,6 @@
   height: 3.4%;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: #18141a;
+  background: color-mix(in srgb, var(--indigo) 15%, #000);
   pointer-events: none;
 }

@@ -29,7 +29,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  background-color: var(--ivory);
+  background-color: var(--cream-100);
   /* papel-cartão: grão fino + fibras muito suaves */
   background-image: var(--paper-grain), var(--paper-fiber);
   background-size: 220px 220px, 400px 400px;
@@ -65,7 +65,7 @@ p {
 }
 
 a {
-  color: var(--plum);
+  color: var(--wine);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -76,14 +76,14 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--plum);
+  outline: 2px solid var(--wine);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
 ::selection {
-  background: var(--lavender-200);
-  color: var(--plum-700);
+  background: var(--indigo-100);
+  color: var(--wine-700);
 }
 
 /* Utilidades */
@@ -112,8 +112,8 @@ button {
   top: -100px;
   z-index: 100;
   padding: 0.75rem 1rem;
-  background: var(--plum);
-  color: var(--floral-white);
+  background: var(--wine);
+  color: var(--paper);
   border-radius: var(--radius-sm);
   text-decoration: none;
 }
@@ -145,7 +145,7 @@ button {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--foliage-700);
+  color: var(--indigo);
 }
 @media (max-width: 480px) {
   .eyebrow {
@@ -192,7 +192,7 @@ button {
 /* Botões */
 .btn {
   --btn-bg: transparent;
-  --btn-fg: var(--plum);
+  --btn-fg: var(--wine);
   --btn-border: var(--line-strong);
   display: inline-flex;
   align-items: center;
@@ -218,22 +218,22 @@ button {
     box-shadow var(--dur) var(--ease);
 }
 .btn:hover {
-  --btn-bg: rgba(75, 41, 79, 0.06);
-  --btn-border: var(--plum);
+  --btn-bg: rgba(116, 36, 40, 0.06);
+  --btn-border: var(--wine);
 }
 .btn:active {
   transform: translateY(1px);
 }
 .btn--primary {
-  --btn-bg: var(--plum);
-  --btn-fg: var(--floral-white);
-  --btn-border: var(--plum);
-  box-shadow: 0 10px 24px -14px rgba(75, 41, 79, 0.8);
+  --btn-bg: var(--wine);
+  --btn-fg: var(--paper);
+  --btn-border: var(--wine);
+  box-shadow: 0 10px 24px -14px rgba(116, 36, 40, 0.8);
 }
 .btn--primary:hover {
-  --btn-bg: var(--plum-700);
-  --btn-border: var(--plum-700);
-  box-shadow: 0 14px 28px -14px rgba(75, 41, 79, 0.9);
+  --btn-bg: var(--wine-700);
+  --btn-border: var(--wine-700);
+  box-shadow: 0 14px 28px -14px rgba(116, 36, 40, 0.9);
 }
 .btn svg {
   width: 1.05em;
@@ -250,8 +250,8 @@ button {
   gap: 0.4rem;
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  background: var(--pistachio-100);
-  color: var(--foliage-700);
+  background: var(--cream-200);
+  color: var(--indigo);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -259,8 +259,8 @@ button {
   white-space: nowrap;
 }
 .badge--soon {
-  background: rgba(229, 207, 130, 0.35);
-  color: #6b5513;
+  background: var(--wine-100);
+  color: var(--wine);
 }
 
 /* Divisor botânico fino */
@@ -268,7 +268,7 @@ button {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  color: var(--foliage);
+  color: var(--indigo-300);
 }
 .rule::before,
 .rule::after {
@@ -280,3 +280,9 @@ button {
 }
 
 /* elementos marcados para revelação começam visíveis; o JS só anima se houver movimento */
+
+.btn--small {
+  min-height: 44px;
+  padding: 0.6rem 1.05rem;
+  font-size: 0.88rem;
+}

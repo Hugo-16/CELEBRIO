@@ -8,7 +8,7 @@
     backdrop-filter var(--dur) var(--ease);
 }
 .header.is-solid {
-  background-color: rgba(246, 240, 232, 0.88);
+  background-color: rgba(252, 244, 232, 0.88);
   backdrop-filter: blur(10px) saturate(1.1);
   -webkit-backdrop-filter: blur(10px) saturate(1.1);
   box-shadow: 0 1px 0 var(--line);
@@ -56,7 +56,7 @@
   right: 0;
   bottom: 0.25rem;
   height: 1px;
-  background: var(--plum);
+  background: var(--wine);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--dur) var(--ease);
@@ -66,7 +66,7 @@
   transform: scaleX(1);
 }
 .header__nav a[aria-current] {
-  color: var(--plum);
+  color: var(--wine);
 }
 
 .header__cta {
@@ -82,7 +82,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--plum);
+  color: var(--wine);
   cursor: pointer;
 }
 .header__toggle svg {
@@ -90,13 +90,13 @@
   height: 26px;
 }
 .header__toggle:hover {
-  background: rgba(75, 41, 79, 0.07);
+  background: rgba(116, 36, 40, 0.07);
 }
 
 .header__panel {
   position: fixed;
   inset: var(--header-h) 0 0;
-  background: rgba(42, 46, 42, 0.18);
+  background: rgba(41, 47, 99, 0.18);
 }
 .header__panel[hidden] {
   display: none;
@@ -106,11 +106,11 @@
   flex-direction: column;
   gap: 1.5rem;
   padding: 1rem var(--gutter) 2rem;
-  background-color: var(--ivory);
+  background-color: var(--cream-100);
   background-image: var(--paper-grain);
   background-blend-mode: soft-light;
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 24px 40px -24px rgba(58, 31, 62, 0.35);
+  box-shadow: 0 24px 40px -24px rgba(41, 47, 99, 0.35);
   animation: menu-in var(--dur) var(--ease-out);
 }
 .header__panel li + li {
@@ -125,7 +125,7 @@
   text-decoration: none;
 }
 .header__panel a[aria-current]:not(.btn) {
-  color: var(--plum);
+  color: var(--wine);
 }
 @keyframes menu-in {
   from {

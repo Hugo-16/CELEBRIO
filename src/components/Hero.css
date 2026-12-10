@@ -13,7 +13,7 @@
   width: min(80vw, 820px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(200, 216, 181, 0.55), rgba(200, 216, 181, 0));
+  background: radial-gradient(closest-side, rgba(245, 225, 193, 0.55), rgba(245, 225, 193, 0));
   pointer-events: none;
 }
 .hero::after {
@@ -24,7 +24,7 @@
   width: min(70vw, 620px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(169, 145, 198, 0.22), rgba(169, 145, 198, 0));
+  background: radial-gradient(closest-side, rgba(57, 65, 138, 0.22), rgba(57, 65, 138, 0));
   pointer-events: none;
 }
 
@@ -47,7 +47,7 @@
   margin-top: 0.15em;
   font-size: 1.12em;
   line-height: 1.05;
-  color: var(--plum);
+  color: var(--wine);
 }
 .hero__lead {
   max-width: 33rem;
@@ -97,7 +97,7 @@
   top: 2%;
   width: 34%;
   height: auto;
-  color: var(--foliage);
+  color: var(--indigo-300);
   opacity: 0.55;
   --lily-fill: transparent;
 }

@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--plum);
+  color: var(--wine);
   --lily-fill: transparent;
 }
 .logo__mark {
@@ -16,7 +16,7 @@
   line-height: 1;
   letter-spacing: 0.02em;
   padding-top: 0.3rem;
-  color: var(--plum);
+  color: var(--wine);
 }
 @media (min-width: 960px) {
   .logo__mark {

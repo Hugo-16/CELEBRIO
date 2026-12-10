@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { copy } from '../content/copy'
-import { templates } from '../content/templates'
+import { findTemplate, styleSummary, templates } from '../content/templates'
 import { gsap, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
@@ -17,7 +17,7 @@ import './Featured.css'
 export function Featured() {
   const root = useRef<HTMLElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
-  const featured = templates[3]
+  const featured = findTemplate('sereno') ?? templates[0]
 
   useGSAP(
     () => {
@@ -67,7 +67,7 @@ export function Featured() {
           <p className="section-lead">{copy.featured.lead}</p>
           <ul className="featured__facts" role="list">
             <li>
-              <span>Modelo</span> {featured.name} · {featured.style}
+              <span>Modelo</span> {featured.name} · {styleSummary(featured)}
             </li>
             <li>
               <span>Paleta</span> ameixa profundo e amarelo suave
