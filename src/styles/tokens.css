@@ -1,0 +1,60 @@
+/* Identidade visual Celebrio: cores, tipografia, espaçamentos e movimento */
+:root {
+  /* Paleta aprovada */
+  --plum: #4b294f;
+  --plum-700: #3a1f3e;
+  --lavender: #a991c6;
+  --lavender-200: #e6ddf0;
+  --foliage: #6e8b68;
+  --foliage-700: #4a6346;
+  --pistachio: #c8d8b5;
+  --pistachio-100: #e8efdf;
+  --ivory: #f6f0e8;
+  --floral-white: #fffdf8;
+  --butter: #e5cf82;
+  --ink: #2a2e2a; /* carvão esverdeado: contraste ~13:1 sobre marfim */
+  --ink-soft: #52574f; /* ~6.8:1 sobre marfim */
+  --line: rgba(75, 41, 79, 0.16);
+  --line-strong: rgba(75, 41, 79, 0.32);
+
+  /* Tipografia */
+  --font-script: 'Allura', 'Segoe Script', cursive;
+  --font-serif: 'Cormorant Garamond', 'Garamond', 'Times New Roman', serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.45rem);
+  --step-2: clamp(1.5rem, 1.32rem + 0.9vw, 2.05rem);
+  --step-3: clamp(1.95rem, 1.6rem + 1.75vw, 3rem);
+  --step-4: clamp(2.4rem, 1.85rem + 2.8vw, 4.1rem);
+
+  /* Espaço e forma */
+  --space-section: clamp(4.5rem, 3rem + 7vw, 8.5rem);
+  --gutter: clamp(1.25rem, 0.8rem + 2.4vw, 2.5rem);
+  --max-w: 1180px;
+  --radius-sm: 6px;
+  --radius: 14px;
+  --radius-lg: 24px;
+  --shadow-paper: 0 1px 2px rgba(58, 31, 62, 0.06), 0 12px 32px -12px rgba(58, 31, 62, 0.18);
+  --shadow-lift: 0 2px 4px rgba(58, 31, 62, 0.06), 0 24px 48px -16px rgba(58, 31, 62, 0.26);
+
+  /* Movimento: personalidade "premium" (sem overshoot) */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-quick: 180ms;
+  --dur: 420ms;
+  --dur-slow: 700ms;
+
+  --header-h: 72px;
+
+  /* Textura de papel-cartão: ruído SVG leve (≈ 600 bytes), em mosaico */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-fiber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+@media (min-width: 960px) {
+  :root {
+    --header-h: 84px;
+  }
+}

@@ -1,0 +1,41 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--plum);
+  --lily-fill: transparent;
+}
+.logo__mark {
+  width: auto;
+  height: 3rem;
+  margin-top: -0.2rem;
+}
+.logo__word {
+  font-family: var(--font-script);
+  font-size: 2.05rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  padding-top: 0.3rem;
+  color: var(--plum);
+}
+@media (min-width: 960px) {
+  .logo__mark {
+    height: 3.4rem;
+  }
+  .logo__word {
+    font-size: 2.35rem;
+  }
+}
+
+.logo--stacked {
+  flex-direction: column;
+  gap: 0;
+}
+.logo--stacked .logo__mark {
+  height: 6.5rem;
+  margin: 0;
+}
+.logo--stacked .logo__word {
+  font-size: 3rem;
+  margin-top: -0.2rem;
+}

@@ -1,0 +1,53 @@
+.about__grid {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+}
+.about__art {
+  justify-self: center;
+  width: min(78%, 380px);
+}
+.about__oval {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 46% 46% / 40% 40% 30% 30%;
+  background-color: var(--floral-white);
+  background-image: var(--paper-grain);
+  background-size: 180px;
+  background-blend-mode: soft-light;
+  box-shadow: var(--shadow-paper);
+  --lily-fill: var(--floral-white);
+}
+.about__oval::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+}
+.about__lily {
+  width: 64%;
+  height: auto;
+  color: var(--plum);
+}
+.about__text {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.about__sign {
+  margin-top: 1.5rem;
+  font-size: 2.4rem;
+  color: var(--foliage-700);
+}
+@media (min-width: 900px) {
+  .about__grid {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 5rem;
+  }
+}

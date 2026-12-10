@@ -1,0 +1,140 @@
+.featured {
+  overflow: hidden;
+}
+.featured__grid {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+}
+.featured__facts {
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+}
+.featured__facts li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+}
+.featured__facts li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.featured__facts span {
+  flex: 0 0 5.5rem;
+  padding-top: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--foliage-700);
+}
+.featured__replay {
+  margin-top: 1.75rem;
+}
+.featured__replay svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.featured__replay:hover svg {
+  transform: rotate(-40deg);
+}
+
+.featured__stage {
+  position: relative;
+  justify-self: center;
+  width: min(78vw, 340px);
+}
+/* halo lavanda atrás do celular */
+.featured__stage::before {
+  content: '';
+  position: absolute;
+  inset: -18% -40%;
+  background: radial-gradient(closest-side, rgba(169, 145, 198, 0.35), transparent);
+  z-index: -1;
+}
+
+.env-scene {
+  position: absolute;
+  inset: 0;
+  background: #2a1a2e;
+  perspective: 900px;
+}
+.env {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  aspect-ratio: 1.36;
+  transform: translateY(-30%);
+  visibility: hidden; /* só aparece quando a animação roda */
+  transform-style: preserve-3d;
+}
+.env__back,
+.env__pocket,
+.env__flap {
+  position: absolute;
+  inset: 0;
+}
+.env__back {
+  z-index: 0;
+  border-radius: 4px;
+  background: #d9cbe6;
+}
+.env__flap {
+  z-index: 4;
+  height: 62%;
+  transform-origin: 50% 0;
+  background: #c9b6dc;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: visible;
+}
+.env__pocket {
+  z-index: 5;
+  border-radius: 4px;
+  background: linear-gradient(170deg, #e8def1, #d8c9e6);
+  clip-path: polygon(0 18%, 50% 58%, 100% 18%, 100% 100%, 0 100%);
+  box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.35);
+}
+.env__slot {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  top: -320%;
+  z-index: 2;
+  overflow: hidden;
+}
+.env__card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* topo da carta logo abaixo da borda do envelope */
+  top: calc(100% / 4.2 * 3.2 + 4%);
+}
+.env__card .invite {
+  box-shadow: 0 -4px 14px -6px rgba(0, 0, 0, 0.25);
+}
+.env__letter {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  transform-origin: 50% 40%;
+}
+.env__letter .invite {
+  border-radius: 0;
+}
+
+@media (min-width: 900px) {
+  .featured__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+  }
+  .featured__stage {
+    order: -1;
+    width: 360px;
+  }
+}

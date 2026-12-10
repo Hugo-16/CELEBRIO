@@ -1,0 +1,6 @@
+/* Mantém a tipografia do título: o componente original usa outro ritmo */
+.fold-title.fold-text {
+  line-height: inherit;
+  letter-spacing: inherit;
+  display: inline;
+}

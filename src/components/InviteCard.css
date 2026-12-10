@@ -1,0 +1,221 @@
+.invite {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  color: var(--inv-ink);
+  background-color: var(--inv-paper);
+  background-image: var(--paper-grain);
+  background-size: 180px 180px;
+  background-blend-mode: soft-light;
+  text-align: center;
+  --lily-fill: var(--inv-paper);
+}
+.invite--card {
+  aspect-ratio: 5 / 7;
+  border-radius: 4px;
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+}
+.invite--screen {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.invite--screen::-webkit-scrollbar {
+  display: none;
+}
+
+.invite__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9cqw 9cqw 10cqw;
+  min-height: 100%;
+}
+.invite--card .invite__inner {
+  height: 100%;
+  justify-content: center;
+}
+.invite--screen .invite__inner {
+  padding-top: 16cqw;
+}
+
+.invite__frame {
+  position: absolute;
+  inset: 4.2cqw;
+  border: 1px solid color-mix(in srgb, var(--inv-accent) 38%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.invite--lavender .invite__frame {
+  border-radius: 48cqw 48cqw 3cqw 3cqw;
+}
+.invite--night .invite__frame {
+  border-color: color-mix(in srgb, var(--inv-accent) 45%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--inv-accent) 22%, transparent);
+  outline-offset: -2.4cqw;
+}
+.invite--line .invite__frame {
+  display: none;
+}
+.invite--leaves {
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--inv-soft) 90%, transparent), transparent 70%),
+    var(--paper-grain);
+}
+
+.invite__ornament {
+  color: var(--inv-accent);
+  width: 30cqw;
+  height: auto;
+  margin-bottom: 3cqw;
+  flex-shrink: 0;
+}
+.invite--lily .invite__ornament {
+  width: 26cqw;
+}
+.invite--leaves .invite__ornament,
+.invite--line .invite__ornament {
+  width: 56cqw;
+}
+.invite--night .invite__ornament {
+  width: 40cqw;
+}
+
+.invite__kicker {
+  font-family: var(--font-sans);
+  font-size: max(7px, 3.1cqw);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+  margin-bottom: 2.5cqw;
+}
+.invite__names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-script);
+  font-size: 15cqw;
+  line-height: 0.95;
+  color: var(--inv-ink);
+}
+.invite__amp {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.5em;
+  line-height: 1.2;
+  color: var(--inv-accent);
+}
+.invite--night .invite__names {
+  color: var(--inv-ink);
+}
+.invite__text {
+  margin-top: 4cqw;
+  max-width: 62cqw;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: max(8px, 4.4cqw);
+  line-height: 1.4;
+  opacity: 0.85;
+}
+.invite__divider {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 4.5cqw 0 3.5cqw;
+}
+.invite__divider span {
+  width: 18cqw;
+  height: 1px;
+  background: var(--inv-accent);
+  opacity: 0.55;
+}
+.invite__date {
+  font-family: var(--font-serif);
+  font-size: 7.6cqw;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+.invite__meta,
+.invite__city {
+  margin-top: 1.6cqw;
+  font-family: var(--font-sans);
+  font-size: max(7px, 3.2cqw);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.invite__place {
+  margin-top: 3.5cqw;
+  font-family: var(--font-serif);
+  font-size: 5.4cqw;
+  font-weight: 600;
+}
+.invite__city {
+  margin-top: 0.8cqw;
+}
+
+.invite__more {
+  margin-top: 12cqw;
+  padding-top: 8cqw;
+  border-top: 1px solid color-mix(in srgb, var(--inv-accent) 30%, transparent);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.invite__section-title {
+  font-family: var(--font-script);
+  font-size: 10cqw;
+  color: var(--inv-accent);
+}
+.invite__sample-note {
+  margin-top: 8cqw;
+  font-family: var(--font-sans);
+  font-size: max(8px, 3cqw);
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+}
+
+/* Versão "papel avulso" é mais compacta para caber na proporção 5:7 */
+.invite--card .invite__inner {
+  padding: 8cqw 9cqw;
+}
+.invite--card .invite__ornament {
+  width: 22cqw;
+  margin-bottom: 2cqw;
+}
+.invite--card.invite--lily .invite__ornament {
+  width: 15cqw;
+}
+.invite--card.invite--lavender .invite__ornament {
+  width: 16cqw;
+}
+.invite--card.invite--leaves .invite__ornament,
+.invite--card.invite--line .invite__ornament {
+  width: 44cqw;
+}
+.invite--card .invite__names {
+  font-size: 12.5cqw;
+}
+.invite--card .invite__text {
+  margin-top: 2.5cqw;
+  font-size: max(6px, 3.9cqw);
+}
+.invite--card .invite__divider {
+  margin: 3cqw 0 2.5cqw;
+}
+.invite--card .invite__date {
+  font-size: 6.6cqw;
+}
+.invite--card .invite__place {
+  margin-top: 2.5cqw;
+  font-size: 4.8cqw;
+}
+
+.invite--card .invite__ornament {
+  stroke-width: 0.75;
+}

@@ -1,0 +1,61 @@
+.how {
+  background: linear-gradient(180deg, transparent, rgba(200, 216, 181, 0.28) 30%, rgba(200, 216, 181, 0.28) 70%, transparent);
+}
+.how__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+  counter-reset: step;
+}
+.how__step {
+  position: relative;
+  padding: 2rem 1.75rem 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 253, 248, 0.75);
+}
+.how__num {
+  position: absolute;
+  top: 1.4rem;
+  right: 1.6rem;
+  font-family: var(--font-serif);
+  font-size: 2.6rem;
+  font-style: italic;
+  line-height: 1;
+  color: var(--lavender);
+}
+.how__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: var(--pistachio-100);
+  color: var(--foliage-700);
+}
+.how__title {
+  font-size: var(--step-2);
+}
+.how__text {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+}
+@media (min-width: 820px) {
+  .how__steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  /* linha fina ligando os passos */
+  .how__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 3.9rem;
+    right: -1.5rem;
+    width: 1.5rem;
+    height: 1px;
+    background: var(--line-strong);
+  }
+}
