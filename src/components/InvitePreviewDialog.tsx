@@ -3,6 +3,7 @@ import { copy } from '../content/copy'
 import { styleSummary, type InviteTemplate } from '../content/templates'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
+import { Price } from './Price'
 import { ChevronLeft, ChevronRight, Close } from './Icons'
 import './Gallery.css'
 
@@ -73,6 +74,7 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
               Modelo {current.name}
             </h3>
             <p className="preview__desc">{current.description}</p>
+            <Price className="preview__price" />
             <p className="preview__hint">Role dentro do celular para ver o convite completo.</p>
             {actions && <div className="preview__actions">{actions(current)}</div>}
             <p className="gallery__note">

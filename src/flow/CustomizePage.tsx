@@ -6,6 +6,7 @@ import { paths } from '../lib/router'
 import { emailLinkFor, nextStepFor, upcomingFeatures, whatsappLinkFor } from '../lib/platform'
 import { InviteCard } from '../components/InviteCard'
 import { ArrowRight } from '../components/Icons'
+import { Price } from '../components/Price'
 import { FlowLayout } from './FlowLayout'
 
 type Props = { category: EventCategory; template: InviteTemplate }
@@ -46,6 +47,7 @@ export function CustomizePage({ category, template: t }: Props) {
             <p className="gcard__style">{styleSummary(t)}</p>
             <p className="custom__name">{t.name}</p>
             <p className="custom__cat">{category.name}</p>
+            <Price className="custom__price" />
             <a href={paths.models(category.id)} className="custom__change">
               Trocar de modelo
             </a>

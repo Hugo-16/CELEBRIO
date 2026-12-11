@@ -4,7 +4,7 @@ export const copy = {
     eyebrow: 'Convites digitais para todas as celebrações',
     title: 'O convite é o primeiro capítulo',
     titleScript: 'da sua celebração.',
-    lead: 'Na Celebrio, criamos convites digitais elegantes para casamentos, aniversários, chás, formaturas e todos os momentos que merecem ser lembrados. Papel, flores e tipografia de papelaria fina, feitos para chegar no celular de quem você ama.',
+    lead: 'Na Celebrio, criamos convites digitais elegantes para casamentos, aniversários, chás, formaturas e todos os momentos que merecem ser lembrados.',
     primaryCta: 'Escolher meu convite',
     secondaryCta: 'Como funciona',
   },

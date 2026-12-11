@@ -1,0 +1,25 @@
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--wine) 28%, transparent);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.price__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--indigo);
+}
+.price__value {
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--wine);
+}

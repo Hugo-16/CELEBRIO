@@ -55,6 +55,12 @@ export const siteConfig = {
    * URL e ligue o recurso: o botão passa a levar o cliente para lá com o
    * modelo escolhido (veja src/lib/platform.ts).
    */
+  /** Preço único: todos os modelos custam o mesmo valor, sem variações */
+  pricing: {
+    invitePrice: 30,
+    currency: 'BRL',
+  },
+
   platform: {
     /** Editor de personalização. A URL recebe ?modelo=<id>&evento=<categoria> */
     personalization: { enabled: false, url: '' },

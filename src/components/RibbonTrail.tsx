@@ -5,7 +5,7 @@ import Ribbons from './ribbons/Ribbons'
 /**
  * Rastro de fita no cursor usando o componente <Ribbons /> do React Bits,
  * ajustado à paleta e às regras da Celebrio:
- * - cores: creme (fundo), índigo e vinho como fio fino de contraste (paleta Pantone);
+ * - traço fino em uma única cor sólida (vinho), sem degradê de cores nem brilho;
  * - camada fixa com pointer-events: none — não troca nem cobre o cursor;
  * - só ativa com mouse/trackpad, sem prefers-reduced-motion, sem economia de dados
  *   e em aparelhos com recursos suficientes; sem WebGL2 o componente não desenha nada.
@@ -21,7 +21,8 @@ function canRun() {
 }
 
 /** Cores do rastro, de trás para frente (tokens da marca) */
-const RIBBON_COLORS = ['#F5E1C1', '#39418A', '#742428'] // Pantone P 17-1 C, P 102-8 C, P 50-16 C
+/** Uma única cor sólida da marca: vinho, Pantone P 50-16 C */
+const RIBBON_COLORS = ['#742428']
 
 export function RibbonTrail({ enabled = true }: { enabled?: boolean }) {
   const reduced = useReducedMotion()
@@ -31,15 +32,15 @@ export function RibbonTrail({ enabled = true }: { enabled?: boolean }) {
   return (
     <Ribbons
       colors={RIBBON_COLORS}
-      shape="comet"
-      thickness={9}
-      length={1.1}
-      spread={5}
-      stiffness={0.55}
-      bounce={0.3}
-      wave={0.15}
-      softness={0.5}
-      opacity={0.4}
+      shape="even"
+      thickness={2}
+      length={0.8}
+      spread={0}
+      stiffness={0.4}
+      bounce={0.15}
+      wave={0}
+      softness={0.2}
+      opacity={0.55}
       fade
       style={{ position: 'fixed', inset: 0, width: '100vw', height: '100vh', zIndex: 60 }}
     />

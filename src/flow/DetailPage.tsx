@@ -6,6 +6,7 @@ import { paths } from '../lib/router'
 import { saveSelection } from '../lib/platform'
 import { InviteCard } from '../components/InviteCard'
 import { PhoneFrame } from '../components/PhoneFrame'
+import { Price } from '../components/Price'
 import { ArrowRight } from '../components/Icons'
 import { FlowLayout } from './FlowLayout'
 
@@ -52,6 +53,7 @@ export function DetailPage({ category, template: t }: Props) {
 
         <div className="detail__info">
           <p className="detail__desc">{t.description}</p>
+          <Price className="detail__price" />
 
           <dl className="detail__facts">
             <div>

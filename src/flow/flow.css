@@ -563,3 +563,10 @@
     overflow-wrap: anywhere;
   }
 }
+
+.detail__price {
+  margin-top: 1.25rem;
+}
+.custom__price {
+  margin-top: 0.75rem;
+}
