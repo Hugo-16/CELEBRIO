@@ -97,6 +97,10 @@
   position: fixed;
   inset: var(--header-h) 0 0;
   background: rgba(41, 47, 99, 0.18);
+  animation: menu-veil-in 420ms var(--ease-out) both;
+}
+.header__panel.is-closing {
+  animation: menu-veil-out 280ms var(--ease) both;
 }
 .header__panel[hidden] {
   display: none;
@@ -111,7 +115,31 @@
   background-blend-mode: soft-light;
   border-bottom: 1px solid var(--line);
   box-shadow: 0 24px 40px -24px rgba(41, 47, 99, 0.35);
-  animation: menu-in var(--dur) var(--ease-out);
+  transform-origin: 50% 0;
+  animation: menu-in 520ms var(--ease-out) both;
+}
+.header__panel.is-closing .header__panel-inner {
+  animation: menu-out 280ms var(--ease) both;
+}
+/* itens entram um a um, de leve */
+.header__panel-inner li,
+.header__panel-inner > .btn {
+  animation: menu-item-in 520ms var(--ease-out) both;
+}
+.header__panel-inner li:nth-child(1) { animation-delay: 60ms; }
+.header__panel-inner li:nth-child(2) { animation-delay: 100ms; }
+.header__panel-inner li:nth-child(3) { animation-delay: 140ms; }
+.header__panel-inner li:nth-child(4) { animation-delay: 180ms; }
+.header__panel-inner li:nth-child(5) { animation-delay: 220ms; }
+.header__panel-inner li:nth-child(6) { animation-delay: 260ms; }
+.header__panel-inner > .btn { animation-delay: 300ms; }
+.header__panel.is-closing li,
+.header__panel.is-closing .header__panel-inner > .btn {
+  animation: none;
+}
+.header__toggle-icon {
+  display: inline-grid;
+  animation: toggle-in 320ms var(--ease-out);
 }
 .header__panel li + li {
   border-top: 1px solid var(--line);
@@ -130,7 +158,47 @@
 @keyframes menu-in {
   from {
     opacity: 0;
+    transform: translateY(-12px);
+    clip-path: inset(0 0 calc(100% + 1px) 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 -80px 0);
+  }
+}
+@keyframes menu-out {
+  from {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 -80px 0);
+  }
+  to {
+    opacity: 0;
     transform: translateY(-8px);
+    clip-path: inset(0 0 calc(100% + 1px) 0);
+  }
+}
+@keyframes menu-veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-veil-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes toggle-in {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.85);
   }
 }
 

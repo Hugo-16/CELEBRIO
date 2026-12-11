@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { siteConfig } from '../config/site'
 import { paths } from '../lib/router'
 import { Logo } from './Logo'
@@ -7,6 +7,30 @@ import './Header.css'
 
 export function Header({ isHome = true }: { isHome?: boolean }) {
   const [open, setOpen] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const closeTimer = useRef<number | undefined>(undefined)
+
+  // fecha o menu com a animação de saída (instantâneo se o movimento for reduzido)
+  const closeMenu = useCallback(() => {
+    window.clearTimeout(closeTimer.current)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOpen(false)
+      return
+    }
+    setClosing(true)
+    closeTimer.current = window.setTimeout(() => {
+      setOpen(false)
+      setClosing(false)
+    }, 280)
+  }, [])
+
+  const openMenu = () => {
+    window.clearTimeout(closeTimer.current)
+    setClosing(false)
+    setOpen(true)
+  }
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('#inicio')
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -46,7 +70,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setOpen(false)
+        closeMenu()
         toggleRef.current?.focus()
       }
       // mantém o foco dentro do menu aberto
@@ -75,13 +99,15 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('resize', onResize)
     }
-  }, [open])
+  }, [open, closeMenu])
 
-  const close = () => setOpen(false)
+  const close = () => {
+    if (open) closeMenu()
+  }
   const current = isHome ? active : paths.events()
 
   return (
-    <header className={`header ${scrolled || open ? 'is-solid' : ''} ${open ? 'is-open' : ''}`}>
+    <header className={`header ${scrolled || open ? 'is-solid' : ''} ${open && !closing ? 'is-open' : ''}`}>
       <div className="container header__bar">
         <a href="#inicio" className="header__brand" aria-label={`${siteConfig.brand.name}, voltar ao início`} onClick={close}>
           <Logo />
@@ -107,19 +133,21 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
           ref={toggleRef}
           type="button"
           className="header__toggle"
-          aria-expanded={open}
+          aria-expanded={open && !closing}
           aria-controls="menu-mobile"
-          aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-          onClick={() => setOpen((v) => !v)}
+          aria-label={open && !closing ? 'Fechar menu' : 'Abrir menu'}
+          onClick={() => (open && !closing ? closeMenu() : openMenu())}
         >
-          {open ? <Close /> : <Menu />}
+          <span className="header__toggle-icon" key={open && !closing ? 'x' : 'm'}>
+            {open && !closing ? <Close /> : <Menu />}
+          </span>
         </button>
       </div>
 
       <div
         id="menu-mobile"
         ref={panelRef}
-        className="header__panel"
+        className={`header__panel ${closing ? 'is-closing' : ''}`}
         hidden={!open}
         onClick={(e) => {
           if (e.target === e.currentTarget) close()
