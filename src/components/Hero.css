@@ -75,7 +75,7 @@
 }
 .hero__phone {
   position: absolute;
-  right: 8%;
+  left: 25%; /* centralizado: (100% - 50%) / 2 */
   top: 0;
   width: 50%;
   z-index: 2;
@@ -91,17 +91,6 @@
 .hero__paper .invite {
   box-shadow: var(--shadow-lift);
 }
-.hero__sprig {
-  position: absolute;
-  left: -2%;
-  top: 2%;
-  width: 34%;
-  height: auto;
-  color: var(--indigo-300);
-  opacity: 0.55;
-  --lily-fill: transparent;
-}
-
 @media (min-width: 960px) {
   .hero {
     min-height: min(100vh, 900px);
@@ -112,7 +101,7 @@
     grid-template-columns: 1.05fr 0.95fr;
   }
   .hero__visual {
-    justify-self: end;
+    justify-self: center;
     width: min(100%, 520px);
   }
 }

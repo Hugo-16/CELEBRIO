@@ -5,7 +5,6 @@ import { templates } from '../content/templates'
 import { gsap, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
-import { LilyMark } from './LilyMark'
 import SplitText from './reactbits/SplitText'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { ArrowRight } from './Icons'
@@ -25,7 +24,6 @@ export function Hero() {
       tl.from('.hero__copy > :not(.hero__title)', { y: motion.rise, autoAlpha: 0, stagger: 0.09 })
         .from('.hero__script', { y: 10, autoAlpha: 0, duration: 1.2 }, 0.95)
         .from('.hero__phone', { y: 28, autoAlpha: 0, duration: 1.1 }, 0.15)
-        .from('.hero__sprig', { autoAlpha: 0, scale: 0.96, duration: 1.4, transformOrigin: '50% 100%' }, 0.5)
     },
     { scope: root },
   )
@@ -67,7 +65,6 @@ export function Hero() {
         </div>
 
         <div className="hero__visual">
-          <LilyMark className="hero__sprig" strokeWidth={1} />
           <div className="hero__phone">
             <PhoneFrame label={`Prévia de convite digital no celular: modelo ${main.name}, com dados de exemplo`}>
               <InviteCard template={main} variant="screen" decorative />
