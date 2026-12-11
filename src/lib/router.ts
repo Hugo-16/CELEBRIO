@@ -73,8 +73,9 @@ export function useRoute() {
       current.current = next
       const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const touch = window.matchMedia('(hover: none), (pointer: coarse)').matches
       // troca de página com fade suave entre a tela anterior e a nova
-      if (changesPage && !reduced && doc.startViewTransition) {
+      if (changesPage && !reduced && !touch && doc.startViewTransition) {
         doc.startViewTransition(() => flushSync(() => setRoute(next)))
       } else {
         setRoute(next)

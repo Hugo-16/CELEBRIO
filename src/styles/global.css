@@ -392,3 +392,48 @@ a,
     transform: none;
   }
 }
+
+/* ===== Celular/tablet: mesmas animações, versões leves ===== */
+@media (hover: none), (pointer: coarse) {
+  /* entrada de página só com opacidade (sem mover a página inteira) */
+  .page-enter {
+    animation-name: page-enter-fade;
+    animation-duration: 300ms;
+  }
+  /* desfoque por trás do cabeçalho e da prévia é caro em celulares:
+     usa um fundo sólido equivalente */
+  .header.is-solid {
+    background-color: rgba(252, 244, 232, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .preview::backdrop {
+    backdrop-filter: none;
+    background: rgba(41, 47, 99, 0.62);
+  }
+  /* sem efeitos de passar o mouse presos depois do toque */
+  html .ecard:hover,
+  html .gcard:hover,
+  html .mini__card:hover {
+    transform: none;
+  }
+  html .tcard:hover .tcard__invite,
+  html .gcard:hover .gcard__invite,
+  html .ecard:hover .ecard__motif {
+    transform: none;
+  }
+  html .header.is-solid {
+    background-color: rgba(252, 244, 232, 0.97);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  html .preview::backdrop {
+    backdrop-filter: none;
+    background: rgba(41, 47, 99, 0.62);
+  }
+}
+@keyframes page-enter-fade {
+  from {
+    opacity: 0;
+  }
+}

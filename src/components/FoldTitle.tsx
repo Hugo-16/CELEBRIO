@@ -1,4 +1,5 @@
 import { useReducedMotion } from '../hooks/useReducedMotion'
+import { isTouchDevice } from '../lib/motion'
 import FoldText from './reactbits/FoldText'
 import './FoldTitle.css'
 
@@ -10,7 +11,7 @@ import './FoldTitle.css'
  */
 export function FoldTitle({ text }: { text: string }) {
   const reduced = useReducedMotion()
-  if (reduced) return <>{text}</>
+  if (reduced || isTouchDevice()) return <>{text}</>
 
   return (
     <FoldText

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { copy } from '../content/copy'
 import { paths } from '../lib/router'
 import { templates } from '../content/templates'
-import { gsap, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
+import { gsap, isTouchDevice, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
 import SplitText from './reactbits/SplitText'
@@ -42,7 +42,7 @@ export function Hero() {
                 tag="span"
                 className="hero__split"
                 splitType="words"
-                effect="blur"
+                effect={isTouchDevice() ? 'fade' : 'blur'}
                 trigger="load"
                 delay={90}
                 duration={1.1}
