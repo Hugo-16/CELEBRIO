@@ -9,7 +9,6 @@ import { LilyMark } from './LilyMark'
 import SplitText from './reactbits/SplitText'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { ArrowRight } from './Icons'
-import { GoldCorner } from './GoldCorner'
 import './Hero.css'
 
 export function Hero() {
@@ -33,10 +32,6 @@ export function Hero() {
 
   return (
     <section id="inicio" className="hero" ref={root} aria-labelledby="hero-title">
-      {/* filetes dourados nos cantos da seção */}
-      {(['tl', 'tr', 'bl', 'br'] as const).map((c) => (
-        <GoldCorner key={c} className={`hero__corner hero__corner--${c}`} />
-      ))}
       <div className="container hero__grid">
         <div className="hero__copy">
           <p className="eyebrow">{copy.hero.eyebrow}</p>
