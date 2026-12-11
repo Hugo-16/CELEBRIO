@@ -9,6 +9,9 @@ import '@fontsource-variable/dm-sans/index.css'
 import './styles/tokens.css'
 import './styles/global.css'
 import App from './App'
+import { ensureLatestVersion } from './lib/freshness'
+
+ensureLatestVersion()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
