@@ -57,6 +57,26 @@
 .faq__item[open] .faq__answer {
   animation: faq-in var(--dur) var(--ease-out);
 }
+/* abre e fecha com altura animada onde o navegador permite */
+.faq__list {
+  interpolate-size: allow-keywords;
+}
+.faq__item::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    height var(--dur) var(--ease),
+    opacity var(--dur) var(--ease),
+    content-visibility var(--dur) allow-discrete;
+}
+.faq__item[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+.faq__item summary {
+  transition: color var(--dur-quick) var(--ease);
+}
 @keyframes faq-in {
   from {
     opacity: 0;

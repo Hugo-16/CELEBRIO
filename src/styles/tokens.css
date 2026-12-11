@@ -58,11 +58,11 @@
   --shadow-lift: 0 2px 4px rgba(41, 47, 99, 0.06), 0 24px 48px -16px rgba(41, 47, 99, 0.26);
 
   /* Movimento: personalidade "premium" (sem overshoot) */
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease: cubic-bezier(0.45, 0, 0.25, 1); /* ease-in-out natural */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-quick: 180ms;
-  --dur: 420ms;
-  --dur-slow: 700ms;
+  --dur-quick: 250ms;
+  --dur: 340ms;
+  --dur-slow: 400ms;
 
   --header-h: 72px;
 

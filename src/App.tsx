@@ -48,7 +48,7 @@ export default function App() {
         Pular para o conteúdo
       </a>
       <Header isHome={route.name === 'home'} />
-      <main id="conteudo" ref={main} tabIndex={-1} key={key}>
+      <main id="conteudo" ref={main} tabIndex={-1} key={key} className="page-enter">
         {route.name === 'home' ? (
           <>
             <Hero />

@@ -58,7 +58,7 @@ export function Hero() {
               {copy.hero.primaryCta}
               <ArrowRight />
             </a>
-            <a href="#como-funciona" className="btn">
+            <a href="#como-funciona" className="btn hero__secondary">
               {copy.hero.secondaryCta}
             </a>
           </div>

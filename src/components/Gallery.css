@@ -131,13 +131,58 @@
   background: rgba(41, 47, 99, 0.55);
   backdrop-filter: blur(3px);
 }
+/* abre crescendo de leve com fade; fecha do mesmo jeito, ao contrário */
 .preview[open] {
-  animation: preview-in var(--dur) var(--ease-out);
+  animation: preview-in 360ms var(--ease) both;
+}
+.preview[open]::backdrop {
+  animation: backdrop-in 360ms var(--ease) both;
+}
+.preview.is-closing {
+  animation: preview-out 260ms var(--ease) both;
+}
+.preview.is-closing::backdrop {
+  animation: backdrop-out 260ms var(--ease) both;
 }
 @keyframes preview-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px) scale(0.96);
+  }
+}
+@keyframes preview-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+/* troca de modelo dentro da prévia: o novo convite entra em fade */
+.preview__swap {
+  animation: preview-swap 320ms var(--ease) both;
+}
+@keyframes preview-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview[open],
+  .preview[open]::backdrop,
+  .preview.is-closing,
+  .preview.is-closing::backdrop,
+  .preview__swap {
+    animation: none;
   }
 }
 .preview__body {

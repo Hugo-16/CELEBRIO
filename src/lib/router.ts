@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { InviteStyle } from '../content/events'
 
 /**
@@ -63,9 +64,22 @@ export function routeKey(route: Route) {
 
 export function useRoute() {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash))
+  const current = useRef(route)
 
   useEffect(() => {
-    const onChange = () => setRoute(parseHash(window.location.hash))
+    const onChange = () => {
+      const next = parseHash(window.location.hash)
+      const changesPage = routeKey(current.current) !== routeKey(next)
+      current.current = next
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      // troca de página com fade suave entre a tela anterior e a nova
+      if (changesPage && !reduced && doc.startViewTransition) {
+        doc.startViewTransition(() => flushSync(() => setRoute(next)))
+      } else {
+        setRoute(next)
+      }
+    }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])

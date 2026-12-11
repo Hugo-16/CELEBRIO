@@ -24,7 +24,20 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
   const dialogRef = useRef<HTMLDialogElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
 
-  const close = useCallback(() => dialogRef.current?.close(), [])
+  // fecha com animação de saída (instantâneo se o movimento for reduzido)
+  const close = useCallback(() => {
+    const d = dialogRef.current
+    if (!d?.open || d.classList.contains('is-closing')) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      d.close()
+      return
+    }
+    d.classList.add('is-closing')
+    window.setTimeout(() => {
+      d.classList.remove('is-closing')
+      d.close()
+    }, 250)
+  }, [])
 
   useEffect(() => {
     const d = dialogRef.current
@@ -49,6 +62,11 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
         onIndexChange(null)
         openerRef.current?.focus()
       }}
+      onCancel={(e) => {
+        // tecla Esc: usa a mesma saída suave
+        e.preventDefault()
+        close()
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) close()
       }}
@@ -63,12 +81,12 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
           <button type="button" className="preview__close" onClick={close} aria-label="Fechar prévia">
             <Close />
           </button>
-          <div className="preview__phone">
+          <div className="preview__phone preview__swap" key={`p-${current.id}`}>
             <PhoneFrame>
               <InviteCard key={current.id} template={current} variant="screen" />
             </PhoneFrame>
           </div>
-          <div className="preview__info">
+          <div className="preview__info preview__swap" key={`i-${current.id}`}>
             <p className="gcard__style">{styleSummary(current)}</p>
             <h3 id="preview-title" className="preview__title">
               Modelo {current.name}

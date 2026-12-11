@@ -240,9 +240,6 @@ button {
   --btn-bg: rgba(116, 36, 40, 0.06);
   --btn-border: var(--wine);
 }
-.btn:active {
-  transform: translateY(1px);
-}
 .btn--primary {
   --btn-bg: var(--wine);
   --btn-fg: var(--paper);
@@ -304,4 +301,94 @@ button {
   min-height: 44px;
   padding: 0.6rem 1.05rem;
   font-size: 0.88rem;
+}
+
+/* ===== Transições de navegação e interação ===== */
+
+/* cada página/etapa entra com fade e leve subida */
+.page-enter {
+  animation: page-enter 380ms var(--ease) both;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* troca de páginas: a anterior some em fade (View Transitions, onde houver) */
+::view-transition-old(root) {
+  animation: vt-fade-out 260ms var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in 340ms var(--ease) both;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation-duration: 0s;
+}
+
+/* botões: toque delicado ao clicar */
+.btn:active {
+  transform: scale(0.97);
+}
+.chip,
+.ecard,
+.tcard__stage,
+.mini__card,
+.gcard {
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.chip {
+  transition:
+    background-color var(--dur-quick) var(--ease),
+    color var(--dur-quick) var(--ease),
+    border-color var(--dur-quick) var(--ease),
+    transform var(--dur-quick) var(--ease);
+}
+.ecard:active,
+.mini__card:active,
+.gcard:active {
+  transform: translateY(-2px) scale(0.99);
+}
+.tcard__stage:active .invite {
+  transform: scale(0.98);
+}
+a,
+.flow__back,
+.custom__change {
+  transition:
+    color var(--dur-quick) var(--ease),
+    text-decoration-color var(--dur-quick) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  .btn:active,
+  .chip:active:not(:disabled),
+  .ecard:active,
+  .mini__card:active,
+  .gcard:active {
+    transform: none;
+  }
 }

@@ -21,9 +21,9 @@ export function useReveal(scope: RefObject<HTMLElement | null>, dependencies: un
           gsap.to(batch, {
             autoAlpha: 1,
             y: 0,
-            duration: motion.slow,
-            ease: motion.ease,
-            stagger: 0.08,
+            duration: 0.4,
+            ease: 'power1.inOut',
+            stagger: 0.06,
             overwrite: true,
           }),
       })
