@@ -27,6 +27,9 @@
   --wine-700: color-mix(in srgb, var(--wine) 78%, #000);
   --wine-100: color-mix(in srgb, var(--wine) 10%, #fff);
 
+  /* dourado envelhecido para filetes e ornamentos (pedido do Hugo, fora da paleta Pantone) */
+  --gold: #b09060;
+
   --ink: color-mix(in srgb, var(--indigo) 70%, #000); /* títulos e texto: ~11:1 sobre o fundo */
   --ink-soft: var(--indigo); /* texto secundário: ~8:1 sobre o fundo */
   --line: color-mix(in srgb, var(--indigo) 16%, transparent);

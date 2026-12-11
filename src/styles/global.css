@@ -217,6 +217,25 @@ button {
     transform var(--dur-quick) var(--ease),
     box-shadow var(--dur) var(--ease);
 }
+.btn {
+  position: relative;
+}
+/* filete dourado fino em volta de todos os botões, sem mudar o tamanho deles */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 75%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+  transition:
+    inset var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.btn:hover::after {
+  inset: -5px;
+  border-color: var(--gold);
+}
 .btn:hover {
   --btn-bg: rgba(116, 36, 40, 0.06);
   --btn-border: var(--wine);

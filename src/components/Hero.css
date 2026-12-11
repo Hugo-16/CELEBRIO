@@ -118,9 +118,6 @@
 }
 
 /* Ornamentos dourados: cantos da seção e filete ao redor dos botões */
-.hero {
-  --gold: #b09060; /* dourado envelhecido, pouco amarelado */
-}
 .hero__corner {
   position: absolute;
   z-index: 0;
@@ -172,21 +169,4 @@
   .hero__corner--br {
     bottom: 6px;
   }
-}
-/* filete dourado fino em volta de cada botão, sem mudar o tamanho dele */
-.hero__actions .btn {
-  position: relative;
-}
-.hero__actions .btn::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border: 1px solid color-mix(in srgb, var(--gold) 75%, transparent);
-  border-radius: inherit;
-  pointer-events: none;
-  transition: inset var(--dur) var(--ease), border-color var(--dur) var(--ease);
-}
-.hero__actions .btn:hover::after {
-  inset: -5px;
-  border-color: var(--gold);
 }
