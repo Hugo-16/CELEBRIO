@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { copy } from '../content/copy'
+import { findCategory } from '../content/events'
 import { showcaseTemplates, styleSummary, themes } from '../content/templates'
 import { paths } from '../lib/router'
 import { InviteCard } from './InviteCard'
@@ -54,7 +55,9 @@ export function Gallery() {
                 </GlareHover>
               </span>
               <span className="gcard__body">
-                <span className="gcard__style">{styleSummary(t)}</span>
+                <span className="gcard__style">
+                  {findCategory(t.category)?.name ?? styleSummary(t)}
+                </span>
                 <span className="gcard__name">{t.name}</span>
                 <span className="gcard__desc">{t.description}</span>
                 <span className="gcard__cta">

@@ -74,26 +74,13 @@
 .hero__visual {
   position: relative;
   justify-self: center;
-  width: min(100%, 460px);
-  aspect-ratio: 1 / 1.08;
+  /* mesmo tamanho do celular da seção "Um convite que se revela" */
+  width: min(78vw, 340px);
 }
 .hero__phone {
-  position: absolute;
-  left: 25%; /* centralizado: (100% - 50%) / 2 */
-  top: 0;
-  width: 50%;
+  position: relative;
+  width: 100%;
   z-index: 2;
-}
-.hero__paper {
-  position: absolute;
-  left: 4%;
-  bottom: 6%;
-  width: 44%;
-  z-index: 1;
-  transform: rotate(-6deg);
-}
-.hero__paper .invite {
-  box-shadow: var(--shadow-lift);
 }
 @media (min-width: 960px) {
   .hero {
@@ -106,6 +93,6 @@
   }
   .hero__visual {
     justify-self: center;
-    width: min(100%, 520px);
+    width: 360px;
   }
 }
