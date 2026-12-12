@@ -1,6 +1,6 @@
 import type { Motif } from '../content/motifs'
 import { LilyMark } from './LilyMark'
-import { Balloons, Cap, Diamond, Dove, Laurel, Mobile, Reveal, Rings, Sparkle, Teapot } from './EventMotifs'
+import { Balloons, Cap, Diamond, Dove, Laurel, Mobile, OliveSprig, Reveal, Rings, Sparkle, Teapot } from './EventMotifs'
 
 /** Ornamentos originais em traço fino usados nos convites de demonstração */
 export function Ornament({ type, className }: { type: Motif; className?: string }) {
@@ -31,6 +31,8 @@ export function Ornament({ type, className }: { type: Motif; className?: string 
       return <Cap className={className} />
     case 'dove':
       return <Dove className={className} />
+    case 'olive':
+      return <OliveSprig className={className} />
     case 'sparkle':
       return <Sparkle className={className} />
     case 'laurel':
