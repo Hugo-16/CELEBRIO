@@ -15,5 +15,6 @@ export type Motif =
   | 'teapot'
   | 'cap'
   | 'dove'
+  | 'olive'
   | 'sparkle'
   | 'laurel'

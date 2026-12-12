@@ -17,13 +17,13 @@ export const copy = {
   gallery: {
     eyebrow: 'Modelos',
     title: 'Estilos para cada história',
-    lead: 'Uma prévia dos convites de casamento que estamos desenhando. Toque em um modelo para ver o convite em tamanho maior.',
+    lead: 'Uma prévia dos convites que estamos desenhando para casamentos, aniversários, chás, formaturas, batizados e outras celebrações. Toque em um modelo para ver o convite em tamanho maior.',
     all: 'Ver todos os eventos e modelos',
     note: 'Modelos de demonstração. Nomes, datas e locais são exemplos.',
   },
   how: {
     eyebrow: 'Como funciona',
-    title: 'Simples como escolher um papel bonito',
+    title: 'Simples de escolher',
     lead: 'Esta é a experiência que estamos construindo para você.',
     steps: [
       { title: 'Escolha o evento e o modelo', text: 'Comece pelo tipo de celebração e encontre o estilo que mais combina com ela: clássico, floral, moderno, luxuoso...' },

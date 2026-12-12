@@ -164,6 +164,59 @@ export function Dove({ className }: P) {
   )
 }
 
+/** folha de oliveira: longa e estreita, com nervura central */
+const oliveLeaf = (x: number, y: number, r: number, l = 15) => (
+  <g key={`ol-${x}-${y}-${r}`} transform={`translate(${x} ${y}) rotate(${r})`}>
+    <path d={`M0 0 C2.2 ${-l * 0.3} 2.2 ${-l * 0.72} 0 ${-l} C-2.2 ${-l * 0.72} -2.2 ${-l * 0.3} 0 0Z`} />
+    <path d={`M0 -1.5 L0 ${-l * 0.8}`} opacity="0.5" />
+  </g>
+)
+
+/** florzinha de cinco pétalas com miolo */
+const blossom = (x: number, y: number, s = 2.6, rot = 0) => (
+  <g key={`bl-${x}-${y}`} transform={`translate(${x} ${y}) rotate(${rot})`}>
+    {Array.from({ length: 5 }, (_, i) => (
+      <ellipse key={i} cx="0" cy={-s} rx={s * 0.55} ry={s * 0.85} transform={`rotate(${i * 72})`} />
+    ))}
+    <circle cx="0" cy="0" r={s * 0.28} fill="currentColor" stroke="none" />
+  </g>
+)
+
+export function OliveSprig({ className }: P) {
+  return (
+    <svg viewBox="0 0 120 90" className={className} {...common}>
+      {/* ramo principal */}
+      <path d="M30 82 C44 66 56 50 66 38 C74 28 82 20 94 12" />
+      {/* folhas alternadas, para cima à esquerda e para a direita */}
+      {oliveLeaf(39, 71, -18, 14)}
+      {oliveLeaf(45, 64, 98, 14)}
+      {oliveLeaf(51, 57, -14, 15)}
+      {oliveLeaf(63, 42, -10, 14)}
+      {oliveLeaf(69, 35, 100, 14)}
+      {oliveLeaf(78, 25, -4, 12)}
+      {oliveLeaf(84, 19, 104, 11)}
+      {oliveLeaf(94, 12, 52, 10)}
+      {/* azeitonas penduradas */}
+      <path d="M57 50 C60 55 62 58 64 60" />
+      <ellipse cx="65.5" cy="63.5" rx="2.6" ry="3.6" transform="rotate(-25 65.5 63.5)" />
+      <path d="M57 50 C62 52 66 52 70 51" opacity="0.8" />
+      <ellipse cx="73" cy="52" rx="2.4" ry="3.3" transform="rotate(-70 73 52)" />
+      {/* flores pequenas */}
+      <path d="M48 61 C43 58 39 54 36 50" opacity="0.8" />
+      {blossom(34, 47, 2.6, 10)}
+      <path d="M58 48 C55 42 53 38 52 33" opacity="0.8" />
+      {blossom(51, 29.5, 2.3, 30)}
+      <path d="M72 31 C69 26 68 22 68 18" opacity="0.8" />
+      {blossom(68, 14.5, 2.2, -10)}
+      <circle cx="44" cy="40" r="0.9" fill="currentColor" />
+      <circle cx="82" cy="40" r="0.9" fill="currentColor" />
+      {star(24, 26, 2.4)}
+      {star(98, 66, 2.2)}
+      {star(88, 78, 1.6)}
+    </svg>
+  )
+}
+
 export function Sparkle({ className }: P) {
   return (
     <svg viewBox="0 0 120 90" className={className} {...common}>

@@ -244,11 +244,11 @@
 }
 
 /* ilustrações de evento (proporção 4:3) */
-.invite:is(.invite--rings, .invite--diamond, .invite--balloons, .invite--mobile, .invite--reveal, .invite--teapot, .invite--cap, .invite--dove, .invite--sparkle, .invite--laurel)
+.invite:is(.invite--rings, .invite--diamond, .invite--balloons, .invite--mobile, .invite--reveal, .invite--teapot, .invite--cap, .invite--dove, .invite--olive, .invite--sparkle, .invite--laurel)
   .invite__ornament {
   width: 40cqw;
 }
-.invite--card:is(.invite--rings, .invite--diamond, .invite--balloons, .invite--mobile, .invite--reveal, .invite--teapot, .invite--cap, .invite--dove, .invite--sparkle, .invite--laurel)
+.invite--card:is(.invite--rings, .invite--diamond, .invite--balloons, .invite--mobile, .invite--reveal, .invite--teapot, .invite--cap, .invite--dove, .invite--olive, .invite--sparkle, .invite--laurel)
   .invite__ornament {
   width: 30cqw;
 }

@@ -24,7 +24,7 @@ export const eventCategories: EventCategory[] = [
   { id: 'cha-revelacao', name: 'Chá revelação', tagline: 'Um segredo guardado até o momento certo.', motif: 'reveal', phrase: 'chá revelação' },
   { id: 'cha-de-panela', name: 'Chá de panela', tagline: 'Para montar a casa nova cercada de amigos.', motif: 'teapot', phrase: 'chá de panela' },
   { id: 'formatura', name: 'Formatura', tagline: 'A conquista de anos de dedicação.', motif: 'cap', phrase: 'formatura' },
-  { id: 'batizado', name: 'Batizado', tagline: 'Um momento de fé, bênção e família.', motif: 'dove', phrase: 'batizado' },
+  { id: 'batizado', name: 'Batizado', tagline: 'Um momento de fé, bênção e família.', motif: 'olive', phrase: 'batizado' },
   { id: 'eventos-especiais', name: 'Eventos especiais', tagline: 'Bodas, jantares, lançamentos e outras ocasiões.', motif: 'sparkle', phrase: 'eventos especiais' },
 ]
 

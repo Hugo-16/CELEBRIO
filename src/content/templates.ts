@@ -701,11 +701,11 @@ export const templates: InviteTemplate[] = [
   /* ---------- Batizado ---------- */
   {
     id: 'pomba',
-    name: 'Pomba',
+    name: 'Paz',
     category: 'batizado',
     styles: ['classico', 'minimalista'],
-    description: 'Pomba com ramo de oliveira em índigo, papel porcelana e moldura fina.',
-    ornament: 'dove',
+    description: 'Raminho de oliveira com flores pequenas em índigo, papel porcelana e moldura fina.',
+    ornament: 'olive',
     frame: 'line',
     theme: 'porcelana',
     sample: {
@@ -761,8 +761,8 @@ export const templates: InviteTemplate[] = [
     name: 'Graça',
     category: 'batizado',
     styles: ['luxuoso', 'moderno'],
-    description: 'Pomba em creme sobre fundo índigo, com moldura dupla.',
-    ornament: 'dove',
+    description: 'Raminho de oliveira com flores em creme sobre fundo índigo, com moldura dupla.',
+    ornament: 'olive',
     frame: 'double',
     theme: 'indigo',
     sample: {
@@ -857,8 +857,8 @@ export const templates: InviteTemplate[] = [
   },
 ]
 
-/** Modelos exibidos na vitrine da página inicial (mesma ordem de antes) */
-export const showcaseTemplateIds = ['lirio', 'lavanda', 'jardim', 'sereno', 'linha']
+/** Modelos exibidos na vitrine da página inicial: um de cada tipo de celebração */
+export const showcaseTemplateIds = ['lirio', 'nuvem', 'baloes', 'capelo', 'pomba']
 
 export const findTemplate = (id: string | undefined) => templates.find((t) => t.id === id)
 
