@@ -1,0 +1,31 @@
+// Tradução automática dos textos do convite (DeepL).
+// Segredo necessário: DEEPL_API_KEY (chave grátis termina em ":fx").
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { cors, json } from '../_shared/cors.ts'
+
+const TARGET: Record<string, string> = { 'pt-BR': 'PT-BR', 'pt-PT': 'PT-PT', es: 'ES', en: 'EN-US', it: 'IT', fr: 'FR' }
+const SOURCE: Record<string, string> = { 'pt-BR': 'PT', 'pt-PT': 'PT', es: 'ES', en: 'EN', it: 'IT', fr: 'FR' }
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  const auth = req.headers.get('Authorization') ?? ''
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } })
+  const { data: user } = await sb.auth.getUser()
+  if (!user?.user) return json({ error: 'unauthorized' }, 401)
+
+  const { texts, from, to } = (await req.json()) as { texts: string[]; from: string; to: string }
+  if (!Array.isArray(texts) || !texts.length || texts.length > 200 || !TARGET[to] || !SOURCE[from]) return json({ error: 'invalid' }, 400)
+  if (texts.reduce((n, t) => n + String(t).length, 0) > 40000) return json({ error: 'too-long' }, 413)
+
+  const key = Deno.env.get('DEEPL_API_KEY')
+  if (!key) return json({ error: 'missing-key' }, 500)
+  const host = key.endsWith(':fx') ? 'https://api-free.deepl.com' : 'https://api.deepl.com'
+  const res = await fetch(`${host}/v2/translate`, {
+    method: 'POST',
+    headers: { Authorization: `DeepL-Auth-Key ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: texts.map(String), source_lang: SOURCE[from], target_lang: TARGET[to], preserve_formatting: true }),
+  })
+  if (!res.ok) return json({ error: 'deepl', status: res.status }, 502)
+  const out = (await res.json()) as { translations: { text: string }[] }
+  return json({ texts: out.translations.map((t) => t.text) })
+})
