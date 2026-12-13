@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react'
 import { sampleIn, themes, type InviteTemplate } from '../content/templates'
 import { useLang, useT } from '../i18n'
 import { Ornament } from './Ornament'
+import { LilyDivider, RingsLine } from './Ornaments'
+import { Countdown, eventInstant } from './Countdown'
 import './InviteCard.css'
 
 type Props = {
@@ -65,6 +67,14 @@ export function InviteCard({ template, variant = 'card', decorative = false, cla
 
         {variant === 'screen' && (
           <div className="invite__more">
+            <p className="invite__count-kicker">{t('site.invite.countdown')}</p>
+            <Countdown
+              className="invite__count"
+              target={eventInstant(template.sample.date, template.sample.time)}
+              labels={[t('site.invite.days'), t('site.invite.hours'), t('site.invite.minutes'), t('site.invite.seconds')]}
+            />
+            <LilyDivider className="invite__lily" />
+            <RingsLine className="invite__rings" />
             <p className="invite__section-title">{t('site.invite.sectionTitle')}</p>
             <p className="invite__text">{t('site.invite.moreText')}</p>
             <p className="invite__sample-note">{t('site.invite.sampleNote')}</p>

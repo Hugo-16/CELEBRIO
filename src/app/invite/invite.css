@@ -444,24 +444,51 @@
 .iv-sec--tinted {
   background: var(--iv-soft);
 }
-/* borda de papel rasgado entre seções coloridas */
+/* borda de papel rasgado entre seções coloridas (src/assets/ornaments/papel-rasgado.svg) */
 .iv-sec--tinted::before,
 .iv-sec--tinted::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  height: 14px;
+  height: 26px;
   background: var(--iv-soft);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14V7l4-2 5 3 6-4 5 2 7-3 4 4 6-3 5 2 6-4 5 3 7-2 4 3 6-3 5 2 6-3 5 4 7-3 4 2 6-3 5 2 3-1V14z'/%3E%3C/svg%3E") center / 100% 100%;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 14V7l4-2 5 3 6-4 5 2 7-3 4 4 6-3 5 2 6-4 5 3 7-2 4 3 6-3 5 2 6-3 5 4 7-3 4 2 6-3 5 2 3-1V14z'/%3E%3C/svg%3E") center / 100% 100%;
+  -webkit-mask: url('../../assets/ornaments/papel-rasgado.svg') center / 100% 100% no-repeat;
+  mask: url('../../assets/ornaments/papel-rasgado.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 .iv-sec--tinted::before {
-  top: -13px;
+  top: -25px;
 }
 .iv-sec--tinted::after {
-  bottom: -13px;
+  bottom: -25px;
   transform: scaleY(-1);
+  z-index: 1;
+}
+/* ornamentos SVG da Celebrio */
+.iv-corner {
+  position: absolute;
+  top: 0.9rem;
+  width: clamp(5.5rem, 30cqw, 8.5rem);
+  color: var(--iv-accent);
+  opacity: 0.75;
+}
+.iv-corner--l {
+  left: 0.7rem;
+}
+.iv-corner--r {
+  right: 0.7rem;
+}
+.iv-divider {
+  width: min(15rem, 70cqw);
+  margin-top: 0.4rem;
+  color: var(--iv-accent);
+  opacity: 0.85;
+}
+.iv-rings {
+  width: min(8.5rem, 40cqw);
+  color: var(--iv-accent);
+  opacity: 0.9;
 }
 .iv-heading {
   display: grid;
@@ -548,22 +575,17 @@
   font: 400 2.1rem/1.1 var(--iv-script);
 }
 .iv-count__grid {
-  display: flex;
-  gap: clamp(0.8rem, 5cqw, 1.6rem);
+  width: 100%;
+  --cd-paper: var(--iv-paper);
+  --cd-ink: var(--iv-ink);
+  --cd-accent: var(--iv-accent);
+  --cd-font: var(--iv-serif);
+  --cd-label-font: var(--iv-sans);
+  --cd-size: clamp(1.6rem, 9cqw, 2.3rem);
+  --cd-gap: clamp(0.45rem, 3cqw, 0.8rem);
 }
-.iv-count__grid span {
-  display: grid;
-  gap: 0.3rem;
-}
-.iv-count__grid strong {
-  font: 500 clamp(2.2rem, 12cqw, 3rem) / 1 var(--iv-serif);
-  font-variant-numeric: tabular-nums;
-}
-.iv-count__grid small {
-  font: 600 0.62rem/1 var(--iv-sans);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  opacity: 0.75;
+.iv-count {
+  padding-top: 5.5rem;
 }
 .iv-count__date {
   margin: 0.6rem 0 0;

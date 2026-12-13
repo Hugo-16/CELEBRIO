@@ -150,6 +150,11 @@ const dict: DeepPartial<DictSite> = {
       moreText:
         'Esta área mostra como informações extra, como mapa, dress code, lista de presentes ou recados, podem aparecer no convite.',
       sampleNote: 'Convite de demonstração · dados de exemplo',
+      countdown: 'Faltam',
+      days: 'dias',
+      hours: 'horas',
+      minutes: 'min',
+      seconds: 'seg',
     },
     preview: {
       close: 'Fechar pré-visualização',
