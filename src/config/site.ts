@@ -57,7 +57,7 @@ export const siteConfig = {
    */
   /** Preço único: todos os modelos custam o mesmo valor, sem variações */
   pricing: {
-    invitePrice: 30,
+    invitePrice: 57.9,
     currency: 'BRL',
   },
 

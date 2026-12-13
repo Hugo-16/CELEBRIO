@@ -1,0 +1,28 @@
+.langsw {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: inherit;
+  font: 500 0.82rem/1 var(--font-sans);
+  letter-spacing: 0.04em;
+}
+.langsw__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  pointer-events: none;
+}
+.langsw select {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0.38rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.langsw select:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
