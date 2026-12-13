@@ -18,6 +18,14 @@ export type Route =
   | { name: 'models'; category: string; style?: InviteStyle }
   | { name: 'detail'; category: string; template: string }
   | { name: 'customize'; category: string; template: string }
+  | { name: 'create'; template?: string; category?: string }
+  | { name: 'signin'; returnTo: string }
+  | { name: 'panel'; inviteId?: string; section: PanelSection }
+  | { name: 'guest'; slug: string; token: string | null }
+  | { name: 'preview'; inviteId: string }
+
+export const PANEL_SECTIONS = ['inicio', 'convite', 'parceiro', 'convidados', 'confirmacoes', 'mesas', 'fotos', 'pagamento'] as const
+export type PanelSection = (typeof PANEL_SECTIONS)[number]
 
 const BASE = 'convites'
 
@@ -27,6 +35,24 @@ export function parseHash(hash: string): Route {
 
   const [path, query = ''] = raw.slice(1).split('?')
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
+  const q = new URLSearchParams(query)
+  switch (parts[0]) {
+    case 'criar':
+      return { name: 'create', template: q.get('modelo') ?? undefined, category: q.get('evento') ?? undefined }
+    case 'entrar':
+      return { name: 'signin', returnTo: q.get('voltar') || '#/painel' }
+    case 'painel': {
+      const [, inviteId, section] = parts
+      const sec = (PANEL_SECTIONS as readonly string[]).includes(section ?? '') ? (section as PanelSection) : 'inicio'
+      return { name: 'panel', inviteId, section: sec }
+    }
+    case 'c':
+      if (parts[1]) return { name: 'guest', slug: parts[1], token: q.get('g') }
+      return { name: 'home' }
+    case 'previa':
+      if (parts[1]) return { name: 'preview', inviteId: parts[1] }
+      return { name: 'home' }
+  }
   if (parts[0] !== BASE) return { name: 'home' }
 
   const [, category, template, step] = parts
@@ -46,6 +72,28 @@ export const paths = {
   models: (category: string, style?: string) => `#/${BASE}/${category}${style ? `?estilo=${style}` : ''}`,
   detail: (category: string, template: string) => `#/${BASE}/${category}/${template}`,
   customize: (category: string, template: string) => `#/${BASE}/${category}/${template}/personalizar`,
+  create: (template?: string, category?: string) => {
+    const q = new URLSearchParams()
+    if (template) q.set('modelo', template)
+    if (category) q.set('evento', category)
+    const qs = q.toString()
+    return `#/criar${qs ? `?${qs}` : ''}`
+  },
+  signin: (returnTo = '#/painel') => `#/entrar?voltar=${encodeURIComponent(returnTo)}`,
+  panel: (inviteId?: string, section: PanelSection = 'inicio') =>
+    inviteId ? `#/painel/${inviteId}${section === 'inicio' ? '' : `/${section}`}` : '#/painel',
+  guest: (slug: string, token?: string | null) => `#/c/${slug}${token ? `?g=${token}` : ''}`,
+  preview: (inviteId: string) => `#/previa/${inviteId}`,
+}
+
+/** Link absoluto (para compartilhar) de uma rota do site */
+export function absoluteUrl(hash: string) {
+  return window.location.origin + window.location.pathname + hash
+}
+
+export function navigate(hash: string) {
+  if (window.location.hash === hash) return
+  window.location.hash = hash
 }
 
 /** Chave que muda só quando a página muda (não com filtros nem âncoras) */
@@ -57,6 +105,15 @@ export function routeKey(route: Route) {
       return 'events'
     case 'models':
       return `models/${route.category}`
+    case 'create':
+    case 'signin':
+      return route.name
+    case 'panel':
+      return `panel/${route.inviteId ?? ''}/${route.section}`
+    case 'guest':
+      return `guest/${route.slug}`
+    case 'preview':
+      return `preview/${route.inviteId}`
     default:
       return `${route.name}/${route.category}/${route.template}`
   }

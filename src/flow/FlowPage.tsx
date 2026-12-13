@@ -8,7 +8,7 @@ import { FlowLayout } from './FlowLayout'
 import { ModelsPage } from './ModelsPage'
 
 /** Escolhe a etapa do fluxo a partir da rota */
-export function FlowPage({ route }: { route: Exclude<Route, { name: 'home' }> }) {
+export function FlowPage({ route }: { route: Extract<Route, { name: 'events' | 'models' | 'detail' | 'customize' }> }) {
   if (route.name === 'events') return <EventsPage />
 
   const category = findCategory(route.category)

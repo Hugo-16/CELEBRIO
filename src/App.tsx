@@ -15,11 +15,18 @@ import { FinalCta } from './components/FinalCta'
 import { Footer } from './components/Footer'
 import { RibbonTrail } from './components/RibbonTrail'
 import { FlowPage } from './flow/FlowPage'
+import { Wizard } from './app/wizard/Wizard'
+import { SignIn } from './app/auth/SignIn'
+import { PanelPage } from './app/panel/PanelLayout'
+import { GuestPage } from './app/invite/GuestPage'
+import { PreviewPage } from './app/invite/PreviewPage'
+import { useLang } from './i18n'
 
 export default function App() {
   const main = useRef<HTMLElement>(null)
   const route = useRoute()
   const key = routeKey(route)
+  useLang() // redesenha o site ao trocar de idioma
   useReveal(main, [key])
 
   // troca de página: volta ao topo; na página inicial, rola até a âncora pedida
@@ -34,6 +41,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, route.name === 'home' ? route.anchor : ''])
+
+  // convite do convidado e prévia: tela cheia, sem o cabeçalho do site
+  if (route.name === 'guest') return <GuestPage slug={route.slug} token={route.token} />
+  if (route.name === 'preview') return <PreviewPage inviteId={route.inviteId} />
+  // painel: layout próprio
+  if (route.name === 'panel') return <PanelPage inviteId={route.inviteId} section={route.section} />
 
   return (
     <>
@@ -61,9 +74,15 @@ export default function App() {
             <Faq />
             <FinalCta />
           </>
-        ) : (
+        ) : route.name === 'create' ? (
+          <Wizard template={route.template} category={route.category} />
+        ) : route.name === 'signin' ? (
+          <SignIn returnTo={route.returnTo} />
+        ) : route.name === 'customize' ? (
+          <Wizard template={route.template} category={route.category} />
+        ) : route.name === 'events' || route.name === 'models' || route.name === 'detail' ? (
           <FlowPage route={route} />
-        )}
+        ) : null}
       </main>
       <Footer />
       <RibbonTrail enabled={siteConfig.effects.ribbonTrail} />

@@ -1,0 +1,234 @@
+import { useState } from 'react'
+import { useT } from '../../i18n'
+import { absoluteUrl, paths } from '../../lib/router'
+import { backend, type Guest } from '../backend'
+import { randomToken } from '../backend/defaults'
+import { Toggle } from '../ui'
+import type { PanelCtx } from './PanelLayout'
+
+/** Convidados: convites pessoais (um link por família) ou link aberto */
+export function Guests({ ctx }: { ctx: PanelCtx }) {
+  const t = useT()
+  const { invite, guests } = ctx
+  const [editing, setEditing] = useState<Guest | null>(null)
+  const [copied, setCopied] = useState('')
+  const [filter, setFilter] = useState('')
+
+  const copy = (text: string, id: string) =>
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(id)
+      setTimeout(() => setCopied(''), 1600)
+    })
+
+  const blank = (): Guest => ({
+    id: crypto.randomUUID(),
+    inviteId: invite.id,
+    token: randomToken(),
+    label: '',
+    people: [{ name: '', kid: false }],
+    plusOne: false,
+    kids: false,
+    tableId: null,
+    viaOpenLink: false,
+    response: null,
+    createdAt: new Date().toISOString(),
+  })
+
+  const openLink = absoluteUrl(paths.guest(invite.slug))
+  const names = invite.content.names.filter(Boolean).join(' & ')
+  const list = guests.filter((g) => !filter || (g.label + g.people.map((p) => p.name).join(' ')).toLowerCase().includes(filter.toLowerCase()))
+
+  return (
+    <div className="pg">
+      <div className="pg__head">
+        <div>
+          <h1 className="pnl__h1">{t('panel.nav.convidados')}</h1>
+          <p className="pg__lead">{t('guests.lead')}</p>
+        </div>
+        <button type="button" className="btn btn--primary btn--small" onClick={() => setEditing(blank())}>
+          + {t('guests.add')}
+        </button>
+      </div>
+
+      <div className="pg__card pg__modes">
+        <h2 className="pg__h2">{t('guests.how')}</h2>
+        <div className="pg__grid2">
+          <div className="pg__mode">
+            <strong>{t('guests.personal')}</strong> <span className="pnl__badge">{t('guests.recommended')}</span>
+            <p>{t('guests.personalText')}</p>
+          </div>
+          <div className="pg__mode">
+            <strong>{t('guests.open')}</strong>
+            <p>{t('guests.openText')}</p>
+            <Toggle label={t('guests.openToggle')} checked={invite.openLink} onChange={(openLink) => ctx.update({ openLink })} />
+            {invite.openLink && (
+              <div className="pg__copy">
+                <code>{openLink}</code>
+                <button type="button" className="btn btn--small" onClick={() => copy(openLink, 'open')}>
+                  {copied === 'open' ? t('common.copied') : t('common.copy')}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+        {!invite.paid && <p className="pg__warn">{t('guests.notPublished')}</p>}
+      </div>
+
+      {guests.length > 4 && <input className="fld__input" type="search" placeholder={t('guests.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />}
+
+      {!guests.length ? (
+        <p className="pg__empty">{t('guests.empty')}</p>
+      ) : (
+        <table className="pg__table">
+          <thead>
+            <tr>
+              <th>{t('guests.invite')}</th>
+              <th>{t('guests.people')}</th>
+              <th>{t('guests.status')}</th>
+              <th>
+                <span className="visually-hidden">{t('guests.actions')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((g) => {
+              const link = absoluteUrl(paths.guest(invite.slug, g.token))
+              const yes = g.response?.people.filter((p) => p.attending).length ?? 0
+              const wa = `https://wa.me/?text=${encodeURIComponent(t('guests.whatsapp', { names, link }))}`
+              return (
+                <tr key={g.id}>
+                  <td>
+                    <strong>{g.label || g.people.map((p) => p.name).join(', ')}</strong>
+                    {g.viaOpenLink && <small className="pg__tag">{t('guests.viaOpen')}</small>}
+                  </td>
+                  <td>
+                    {g.people.length}
+                    {g.plusOne ? ' +1' : ''}
+                    {g.kids ? ` · ${t('guests.withKids')}` : ''}
+                  </td>
+                  <td>
+                    {!g.response ? (
+                      <span className="pg__st pg__st--wait">{t('guests.pending')}</span>
+                    ) : yes ? (
+                      <span className="pg__st pg__st--yes">{t('guests.yes', { n: yes })}</span>
+                    ) : (
+                      <span className="pg__st pg__st--no">{t('guests.no')}</span>
+                    )}
+                  </td>
+                  <td className="pg__actions">
+                    <button type="button" className="btn btn--small" onClick={() => copy(link, g.id)}>
+                      {copied === g.id ? t('common.copied') : t('guests.copyLink')}
+                    </button>
+                    <a className="btn btn--small" href={wa} target="_blank" rel="noopener noreferrer">
+                      WhatsApp
+                    </a>
+                    <button type="button" className="btn btn--small" onClick={() => setEditing(g)}>
+                      {t('common.edit')}
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      )}
+
+      {editing && (
+        <GuestDialog
+          guest={editing}
+          kidsAllowed={invite.content.kidsAllowed}
+          onClose={() => setEditing(null)}
+          onSave={async (g) => {
+            await backend.guests.save(g)
+            await ctx.reloadGuests()
+            setEditing(null)
+          }}
+          onDelete={
+            guests.some((x) => x.id === editing.id)
+              ? async () => {
+                  await backend.guests.remove(editing.id)
+                  await ctx.reloadGuests()
+                  setEditing(null)
+                }
+              : undefined
+          }
+        />
+      )}
+    </div>
+  )
+}
+
+function GuestDialog({ guest, kidsAllowed, onClose, onSave, onDelete }: { guest: Guest; kidsAllowed: boolean; onClose: () => void; onSave: (g: Guest) => Promise<void>; onDelete?: () => Promise<void> }) {
+  const t = useT()
+  const [g, setG] = useState(guest)
+  const [busy, setBusy] = useState(false)
+  const people = g.people
+  const valid = people.some((p) => p.name.trim())
+  return (
+    <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+      <div className="dlg__box">
+        <h2 id="dlg-title">{onDelete ? t('guests.editTitle') : t('guests.add')}</h2>
+        <p className="fld__hint">{t('guests.who')}</p>
+        {people.map((p, i) => (
+          <div key={i} className="dlg__person">
+            <input
+              className="fld__input"
+              placeholder={t('guests.fullName')}
+              value={p.name}
+              autoFocus={i === 0}
+              onChange={(e) => setG({ ...g, people: people.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })}
+            />
+            {kidsAllowed && (
+              <label className="iv-check">
+                <input type="checkbox" checked={p.kid} onChange={(e) => setG({ ...g, people: people.map((x, j) => (j === i ? { ...x, kid: e.target.checked } : x)) })} />
+                {t('guests.kid')}
+              </label>
+            )}
+            {people.length > 1 && (
+              <button type="button" className="dlg__x" aria-label={t('common.remove')} onClick={() => setG({ ...g, people: people.filter((_, j) => j !== i) })}>
+                ×
+              </button>
+            )}
+          </div>
+        ))}
+        <button type="button" className="iv-link" onClick={() => setG({ ...g, people: [...people, { name: '', kid: false }] })}>
+          + {t('guests.addPerson')}
+        </button>
+        <input className="fld__input" placeholder={t('guests.labelPh')} value={g.label} onChange={(e) => setG({ ...g, label: e.target.value })} aria-label={t('guests.label')} />
+        {kidsAllowed && (
+          <label className="iv-check">
+            <input type="checkbox" checked={g.kids} onChange={(e) => setG({ ...g, kids: e.target.checked })} />
+            {t('guests.canBringKids')}
+          </label>
+        )}
+        <label className="iv-check">
+          <input type="checkbox" checked={g.plusOne} onChange={(e) => setG({ ...g, plusOne: e.target.checked })} />
+          {t('guests.plusOne')}
+        </label>
+        <div className="dlg__actions">
+          {onDelete && (
+            <button type="button" className="btn btn--small dlg__del" onClick={() => window.confirm(t('guests.confirmDelete')) && onDelete()}>
+              {t('common.remove')}
+            </button>
+          )}
+          <span className="pnl__spacer" />
+          <button type="button" className="btn btn--small" onClick={onClose}>
+            {t('common.cancel')}
+          </button>
+          <button
+            type="button"
+            className="btn btn--primary btn--small"
+            disabled={!valid || busy}
+            onClick={async () => {
+              setBusy(true)
+              await onSave({ ...g, people: people.filter((p) => p.name.trim()), kids: g.kids || people.some((p) => p.kid) })
+              setBusy(false)
+            }}
+          >
+            {busy ? t('common.saving') : t('common.save')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
