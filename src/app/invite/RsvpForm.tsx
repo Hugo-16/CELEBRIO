@@ -66,7 +66,7 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   if (!editing && state === 'sent') {
     const yes = people.filter((p) => p.attending)
     return (
-      <div className="iv-rsvp__done" data-reveal>
+      <div className="iv-rsvp__done" data-iv-reveal>
         <p className="iv-rsvp__thanks">{L('rsvp.thanks', c.rsvp.thanks) || t('invite.rsvp.thanks')}</p>
         <p className="iv-note">
           {yes.length ? t('invite.rsvp.summaryYes', { names: yes.map((p) => p.name).join(', ') }) : t('invite.rsvp.summaryNo')}

@@ -42,11 +42,11 @@ export function GuestPhotos({ date, before, after, mode, paid, t, onUpload, load
 
   return (
     <div className="iv-photos">
-      <p className="iv-note" data-reveal>
+      <p className="iv-note" data-iv-reveal>
         {started ? after : before}
       </p>
       {canUpload && (
-        <div className="iv-photos__upload" data-reveal>
+        <div className="iv-photos__upload" data-iv-reveal>
           <input className="iv-input" placeholder={t('invite.photos.yourName')} value={name} onChange={(e) => setName(e.target.value)} />
           <button type="button" className="iv-btn" onClick={() => input.current?.click()} disabled={busy > 0}>
             {busy > 0 ? t('invite.photos.sending', { n: busy }) : t('invite.photos.send')}

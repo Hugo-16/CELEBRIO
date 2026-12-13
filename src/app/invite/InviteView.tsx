@@ -55,7 +55,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     if (!opened) return
     const root = scroller.current
     if (!root) return
-    const els = root.querySelectorAll<HTMLElement>('[data-reveal]')
+    const els = root.querySelectorAll<HTMLElement>('[data-iv-reveal]')
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -102,9 +102,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     story: () =>
       c.story.photo || c.story.text ? (
         <section key="story" className="iv-sec iv-story">
-          {c.story.photo && <img src={c.story.photo} alt="" className="iv-story__photo" data-reveal />}
+          {c.story.photo && <img src={c.story.photo} alt="" className="iv-story__photo" data-iv-reveal />}
           {c.story.text && (
-            <p className="iv-story__text" data-reveal>
+            <p className="iv-story__text" data-iv-reveal>
               {L('story.text', c.story.text)}
             </p>
           )}
@@ -119,7 +119,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           <Venue label={t('invite.venues.ceremony')} v={v.ceremony} mapLabel={t('invite.venues.map')} />
           {v.reception.enabled && v.reception.name && <Venue label={t('invite.venues.reception')} v={v.reception} mapLabel={t('invite.venues.map')} />}
           {v.notes && (
-            <p className="iv-note" data-reveal>
+            <p className="iv-note" data-iv-reveal>
               {L('venues.notes', v.notes)}
             </p>
           )}
@@ -132,7 +132,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           <Heading num={num()} title={t('invite.stays.title')} />
           <div className="iv-stays">
             {c.stays.map((s, i) => (
-              <article key={i} className="iv-card" data-reveal>
+              <article key={i} className="iv-card" data-iv-reveal>
                 <h4>{s.name}</h4>
                 {s.description && <p>{L(`stays.${i}.description`, s.description)}</p>}
                 {s.link && (
@@ -151,9 +151,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       return (
         <section key="program" className="iv-sec">
           <Heading num={num()} title={t('invite.program.title')} />
-          <ol className="iv-timeline" data-reveal>
+          <ol className="iv-timeline" data-iv-reveal>
             {items.map((it, i) => (
-              <li key={i} className="iv-timeline__item" data-reveal style={{ '--d': `${i * 90}ms` } as CSSProperties}>
+              <li key={i} className="iv-timeline__item" data-iv-reveal style={{ '--d': `${i * 90}ms` } as CSSProperties}>
                 <span className="iv-timeline__time">{it.time}</span>
                 <span className="iv-timeline__dot" aria-hidden="true" />
                 <span className="iv-timeline__body">
@@ -171,19 +171,19 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         <section key="dress" className="iv-sec iv-sec--tinted">
           <Heading num={num()} title={t('invite.dress.title')} />
           {c.dress.title && (
-            <p className="iv-dress__title" data-reveal>
+            <p className="iv-dress__title" data-iv-reveal>
               {L('dress.title', c.dress.title)}
             </p>
           )}
           {c.dress.note && (
-            <p className="iv-note" data-reveal>
+            <p className="iv-note" data-iv-reveal>
               {L('dress.note', c.dress.note)}
             </p>
           )}
           {!!c.dress.colors.length && (
             <ul className="iv-swatches" aria-label={t('invite.dress.colors')}>
               {c.dress.colors.map((col, i) => (
-                <li key={i} style={{ background: col, '--d': `${i * 70}ms` } as CSSProperties} data-reveal title={col} />
+                <li key={i} style={{ background: col, '--d': `${i * 70}ms` } as CSSProperties} data-iv-reveal title={col} />
               ))}
             </ul>
           )}
@@ -194,13 +194,13 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         <section key="gifts" className="iv-sec">
           <Heading num={num()} title={L('gifts.title', c.gifts.title) || t('invite.gifts.title')} />
           {c.gifts.text && (
-            <p className="iv-note" data-reveal>
+            <p className="iv-note" data-iv-reveal>
               {L('gifts.text', c.gifts.text)}
             </p>
           )}
           {c.gifts.pixKey && <PixKey pix={c.gifts.pixKey} holder={c.gifts.holder} t={t} />}
           {c.gifts.link && (
-            <a href={c.gifts.link} target="_blank" rel="noopener noreferrer" className="iv-btn" data-reveal>
+            <a href={c.gifts.link} target="_blank" rel="noopener noreferrer" className="iv-btn" data-iv-reveal>
               {t('invite.gifts.list')}
             </a>
           )}
@@ -208,7 +208,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       ) : null,
     rsvp: () => (
       <section key="rsvp" className="iv-sec iv-rsvp" data-nav="confirmar">
-        <span className="iv-rsvp__env" aria-hidden="true" data-reveal />
+        <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />
         <Heading num={num()} title={L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title')} />
         <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
       </section>
@@ -220,7 +220,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           <div className="iv-faq">
             {c.faq.map((f, i) =>
               f.q ? (
-                <details key={i} data-reveal>
+                <details key={i} data-iv-reveal>
                   <summary>{L(`faq.${i}.q`, f.q)}</summary>
                   <p>{L(`faq.${i}.a`, f.a)}</p>
                 </details>
@@ -325,7 +325,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         {visible.map((s) => sections[s]())}
         <footer className="iv-foot">
           {template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
-          <p className="iv-foot__message" data-reveal>
+          <p className="iv-foot__message" data-iv-reveal>
             {L('footer.message', c.footer.message) || t('invite.footer.message')}
           </p>
           <p className="iv-foot__names">{names.join(' & ')}</p>
@@ -351,7 +351,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
 
 function Heading({ num, title }: { num: string; title: string }) {
   return (
-    <div className="iv-heading" data-reveal>
+    <div className="iv-heading" data-iv-reveal>
       <span className="iv-heading__num">{num}</span>
       <h2>{title}</h2>
     </div>
@@ -361,7 +361,7 @@ function Heading({ num, title }: { num: string; title: string }) {
 function Venue({ label, v, mapLabel }: { label: string; v: { name: string; time: string; address: string; maps: string }; mapLabel: string }) {
   const href = v.maps || (v.address || v.name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v.name, v.address].filter(Boolean).join(', '))}` : '')
   return (
-    <article className="iv-venue" data-reveal>
+    <article className="iv-venue" data-iv-reveal>
       <p className="iv-eyebrow">{label}</p>
       <h3>{v.name}</h3>
       <p className="iv-venue__meta">
@@ -394,13 +394,13 @@ function Countdown({ date, title, phrase, t, lang }: { date: string; title: stri
   ] as const
   return (
     <section className="iv-sec iv-count iv-sec--tinted">
-      <p className="iv-eyebrow" data-reveal>
+      <p className="iv-eyebrow" data-iv-reveal>
         {t('invite.countdown.eyebrow')}
       </p>
-      <h2 className="iv-count__title" data-reveal>
+      <h2 className="iv-count__title" data-iv-reveal>
         {title}
       </h2>
-      <div className="iv-count__grid" data-reveal>
+      <div className="iv-count__grid" data-iv-reveal>
         {parts.map(([v, label]) => (
           <span key={label}>
             <strong>{String(v).padStart(2, '0')}</strong>
@@ -409,7 +409,7 @@ function Countdown({ date, title, phrase, t, lang }: { date: string; title: stri
         ))}
       </div>
       {phrase && <p className="iv-note">{phrase}</p>}
-      <p className="iv-count__date" data-reveal>
+      <p className="iv-count__date" data-iv-reveal>
         {formatDate(date, lang, { dateStyle: 'full' })}
       </p>
     </section>
@@ -419,7 +419,7 @@ function Countdown({ date, title, phrase, t, lang }: { date: string; title: stri
 function PixKey({ pix, holder, t }: { pix: string; holder: string; t: (k: string) => string }) {
   const [copied, setCopied] = useState(false)
   return (
-    <div className="iv-pix" data-reveal>
+    <div className="iv-pix" data-iv-reveal>
       <p className="iv-eyebrow">{t('invite.gifts.pix')}</p>
       <code>{pix}</code>
       {holder && <p className="iv-pix__holder">{holder}</p>}

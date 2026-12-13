@@ -29,7 +29,7 @@
 }
 .flow__head {
   max-width: 46rem;
-  margin: clamp(1.5rem, 1rem + 2vw, 2.5rem) 0 clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+  margin: clamp(1.25rem, 0.9rem + 1.5vw, 2rem) 0 clamp(1.25rem, 1rem + 1.2vw, 2rem);
 }
 .flow__title {
   font-size: var(--step-4);
@@ -45,8 +45,9 @@
   max-width: 40rem;
 }
 .flow__welcome {
-  margin: -0.75rem 0 1.75rem;
+  margin: -0.5rem 0 1.25rem;
   font-size: var(--step-2);
+  line-height: 1.25;
   color: var(--wine);
 }
 .flow__count {
