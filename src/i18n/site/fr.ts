@@ -150,6 +150,11 @@ const dict: DeepPartial<DictSite> = {
       moreText:
         "Cet espace montre comment des informations supplémentaires, comme le plan d'accès, le dress code, la liste de cadeaux ou des mots doux, peuvent apparaître sur le faire-part.",
       sampleNote: "Faire-part de démonstration · informations d'exemple",
+      countdown: 'Plus que',
+      days: 'jours',
+      hours: 'heures',
+      minutes: 'min',
+      seconds: 'sec',
     },
     preview: {
       close: "Fermer l'aperçu",

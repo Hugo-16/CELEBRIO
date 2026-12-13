@@ -152,6 +152,11 @@ const dict = {
       moreText:
         'Esta área mostra como informações extras, como mapa, traje, lista de presentes ou recados, podem aparecer no convite.',
       sampleNote: 'Convite de demonstração · dados de exemplo',
+      countdown: 'Faltam',
+      days: 'dias',
+      hours: 'horas',
+      minutes: 'min',
+      seconds: 'seg',
     },
     preview: {
       close: 'Fechar prévia',

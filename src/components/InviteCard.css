@@ -190,6 +190,37 @@
   flex-direction: column;
   align-items: center;
 }
+.invite__count-kicker {
+  margin-bottom: 4cqw;
+  font-family: var(--font-sans);
+  font-size: max(8px, 2.8cqw);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--inv-accent);
+}
+.invite__count {
+  --cd-paper: color-mix(in srgb, var(--inv-paper) 70%, #fff);
+  --cd-ink: var(--inv-ink);
+  --cd-accent: var(--inv-accent);
+  --cd-size: 8cqw;
+  --cd-gap: 2.4cqw;
+  max-width: 86%;
+}
+.invite__count .cd__label {
+  font-size: max(7px, 2.2cqw);
+}
+.invite__lily {
+  width: 62%;
+  margin: 7cqw 0 3cqw;
+  color: var(--inv-accent);
+}
+.invite__rings {
+  width: 30%;
+  margin-bottom: 2cqw;
+  color: var(--inv-accent);
+  opacity: 0.85;
+}
 .invite__section-title {
   font-family: var(--font-script);
   font-size: 10cqw;

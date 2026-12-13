@@ -1,0 +1,68 @@
+/* Cartões da contagem regressiva. Cores vêm de --cd-paper, --cd-ink e --cd-accent. */
+.cd {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--cd-gap, 0.6rem);
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+}
+.cd__unit {
+  display: grid;
+  justify-items: center;
+  gap: 0.45em;
+}
+.cd__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--cd-paper, #fffaf1);
+  color: var(--cd-ink, #39418a);
+  border: 1px solid color-mix(in srgb, var(--cd-accent, #b09060) 45%, transparent);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.7) inset,
+    0 6px 14px -8px rgb(0 0 0 / 0.25);
+}
+/* filete interno, como cartão impresso */
+.cd__tile::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--cd-accent, #b09060) 22%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.cd__num {
+  font: 500 var(--cd-size, 1.9rem) / 1 var(--cd-font, 'Cormorant Garamond', serif);
+  font-variant-numeric: tabular-nums lining-nums;
+  animation: cd-tick 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cd__tile--wide .cd__num {
+  font-size: calc(var(--cd-size, 1.9rem) * 0.78);
+}
+.cd__label {
+  font: 600 0.58rem/1 var(--cd-label-font, 'DM Sans', sans-serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cd-label, currentColor);
+  opacity: 0.8;
+}
+@keyframes cd-tick {
+  from {
+    opacity: 0;
+    transform: translateY(-38%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd__num {
+    animation: none;
+  }
+}

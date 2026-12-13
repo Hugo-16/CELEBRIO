@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
+import { Countdown, eventInstant } from '../../components/Countdown'
 import { findTemplate, themes, type InviteTemplate } from '../../content/templates'
 import { Ornament } from '../../components/Ornament'
 import { formatDate, useT, type Lang } from '../../i18n'
@@ -98,7 +100,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const num = () => String(++n).padStart(2, '0')
 
   const sections: Record<SectionId, () => ReactNode> = {
-    countdown: () => (c.date ? <Countdown key="countdown" date={c.date} title={L('countdown.title', c.countdown.title) || t('invite.countdown.title')} phrase={L('countdown.phrase', c.countdown.phrase)} t={t} lang={lang} /> : null),
+    countdown: () => (c.date ? <CountdownSection key="countdown" date={c.date} time={c.venues.ceremony.time || c.program.items.find((i) => i.time)?.time || ''} title={L('countdown.title', c.countdown.title) || t('invite.countdown.title')} phrase={L('countdown.phrase', c.countdown.phrase)} t={t} lang={lang} /> : null),
     story: () =>
       c.story.photo || c.story.text ? (
         <section key="story" className="iv-sec iv-story">
@@ -150,6 +152,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       if (!items.length) return null
       return (
         <section key="program" className="iv-sec">
+          <RingsLine className="iv-rings" />
           <Heading num={num()} title={t('invite.program.title')} />
           <ol className="iv-timeline" data-iv-reveal>
             {items.map((it, i) => (
@@ -208,6 +211,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       ) : null,
     rsvp: () => (
       <section key="rsvp" className="iv-sec iv-rsvp" data-nav="confirmar">
+        <CornerFlourish className="iv-corner iv-corner--l" />
+        <CornerFlourish side="right" className="iv-corner iv-corner--r" />
         <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />
         <Heading num={num()} title={L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title')} />
         <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
@@ -354,6 +359,7 @@ function Heading({ num, title }: { num: string; title: string }) {
     <div className="iv-heading" data-iv-reveal>
       <span className="iv-heading__num">{num}</span>
       <h2>{title}</h2>
+      <LilyDivider className="iv-divider" />
     </div>
   )
 }
@@ -378,22 +384,12 @@ function Venue({ label, v, mapLabel }: { label: string; v: { name: string; time:
   )
 }
 
-function Countdown({ date, title, phrase, t, lang }: { date: string; title: string; phrase: string; t: (k: string) => string; lang: Lang }) {
-  const target = useMemo(() => new Date(`${date}T00:00:00`).getTime(), [date])
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(id)
-  }, [])
-  const diff = Math.max(0, target - now)
-  const parts = [
-    [Math.floor(diff / 86400000), t('invite.countdown.days')],
-    [Math.floor(diff / 3600000) % 24, t('invite.countdown.hours')],
-    [Math.floor(diff / 60000) % 60, t('invite.countdown.minutes')],
-    [Math.floor(diff / 1000) % 60, t('invite.countdown.seconds')],
-  ] as const
+function CountdownSection({ date, time, title, phrase, t, lang }: { date: string; time: string; title: string; phrase: string; t: (k: string) => string; lang: Lang }) {
+  const target = useMemo(() => eventInstant(date, time), [date, time])
   return (
     <section className="iv-sec iv-count iv-sec--tinted">
+      <CornerFlourish className="iv-corner iv-corner--l" />
+      <CornerFlourish side="right" className="iv-corner iv-corner--r" />
       <p className="iv-eyebrow" data-iv-reveal>
         {t('invite.countdown.eyebrow')}
       </p>
@@ -401,14 +397,13 @@ function Countdown({ date, title, phrase, t, lang }: { date: string; title: stri
         {title}
       </h2>
       <div className="iv-count__grid" data-iv-reveal>
-        {parts.map(([v, label]) => (
-          <span key={label}>
-            <strong>{String(v).padStart(2, '0')}</strong>
-            <small>{label}</small>
-          </span>
-        ))}
+        <Countdown
+          target={target}
+          labels={[t('invite.countdown.days'), t('invite.countdown.hours'), t('invite.countdown.minutes'), t('invite.countdown.seconds')]}
+        />
       </div>
       {phrase && <p className="iv-note">{phrase}</p>}
+      <LilyDivider className="iv-divider" />
       <p className="iv-count__date" data-iv-reveal>
         {formatDate(date, lang, { dateStyle: 'full' })}
       </p>
