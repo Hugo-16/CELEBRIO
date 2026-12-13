@@ -1,0 +1,473 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { findTemplate, themes, type InviteTemplate } from '../../content/templates'
+import { Ornament } from '../../components/Ornament'
+import { formatDate, useT, type Lang } from '../../i18n'
+import { localizedText } from '../translation'
+import type { Guest, PublicInvite, RsvpResponse, SectionId } from '../backend/types'
+import { Envelope } from './Envelope'
+import { RsvpForm } from './RsvpForm'
+import { GuestPhotos } from './GuestPhotos'
+import './invite.css'
+
+export type InviteViewMode = 'live' | 'preview' | 'editor'
+
+type Props = {
+  invite: PublicInvite['invite']
+  guest: Guest | null
+  lang: Lang
+  onLangChange: (l: Lang) => void
+  mode: InviteViewMode
+  /** no editor: mostrar o envelope de novo ("Ver a abertura") */
+  replayKey?: number
+  onSubmitRsvp?: (r: RsvpResponse, label?: string) => Promise<void>
+  onUploadPhoto?: (file: File, by: string) => Promise<void>
+  loadPhotos?: () => Promise<{ url: string; by: string }[]>
+  banner?: ReactNode
+}
+
+const NAV: { id: string; key: string }[] = [
+  { id: 'inicio', key: 'invite.nav.home' },
+  { id: 'local', key: 'invite.nav.venue' },
+  { id: 'confirmar', key: 'invite.nav.rsvp' },
+  { id: 'fotos', key: 'invite.nav.photos' },
+]
+
+const sectionAnchor: Partial<Record<SectionId, string>> = { venues: 'local', rsvp: 'confirmar', photos: 'fotos' }
+
+/** Convite que o convidado abre no celular (também usado na prévia do editor) */
+export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey = 0, onSubmitRsvp, onUploadPhoto, loadPhotos, banner }: Props) {
+  const t = useT(lang)
+  const c = invite.content
+  const template: InviteTemplate | undefined = findTemplate(invite.templateId)
+  const theme = themes[c.palette] ?? themes.creme
+  const L = useCallback((path: string, original: string) => localizedText(invite, lang, path, original), [invite, lang])
+  const [opened, setOpened] = useState(c.envelope.style === 'none' || mode === 'editor')
+  const scroller = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState('inicio')
+
+  // "Ver a abertura" no editor
+  useEffect(() => {
+    if (replayKey > 0 && c.envelope.style !== 'none') setOpened(false)
+  }, [replayKey, c.envelope.style])
+
+  // revela os blocos ao rolar (dentro do próprio convite, que é quem rola)
+  useEffect(() => {
+    if (!opened) return
+    const root = scroller.current
+    if (!root) return
+    const els = root.querySelectorAll<HTMLElement>('[data-reveal]')
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in')
+            io.unobserve(e.target)
+          }
+        }),
+      { root, rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    )
+    els.forEach((el) => io.observe(el))
+    // marca a seção atual na barra inferior
+    const spy = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive((e.target as HTMLElement).dataset.nav!)),
+      { root, rootMargin: '-45% 0px -50% 0px' },
+    )
+    root.querySelectorAll<HTMLElement>('[data-nav]').forEach((el) => spy.observe(el))
+    return () => {
+      io.disconnect()
+      spy.disconnect()
+    }
+  }, [opened, c, lang])
+
+  const goTo = (id: string) => {
+    const el = scroller.current?.querySelector<HTMLElement>(`[data-nav="${id}"]`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const names = c.names.filter(Boolean)
+  const visible = c.sections.order.filter((s) => !c.sections.hidden.includes(s))
+  const style = {
+    '--iv-paper': theme.paper,
+    '--iv-ink': theme.ink,
+    '--iv-accent': theme.accent,
+    '--iv-soft': theme.soft,
+    '--iv-backdrop': theme.backdrop,
+  } as CSSProperties
+
+  let n = 0
+  const num = () => String(++n).padStart(2, '0')
+
+  const sections: Record<SectionId, () => ReactNode> = {
+    countdown: () => (c.date ? <Countdown key="countdown" date={c.date} title={L('countdown.title', c.countdown.title) || t('invite.countdown.title')} phrase={L('countdown.phrase', c.countdown.phrase)} t={t} lang={lang} /> : null),
+    story: () =>
+      c.story.photo || c.story.text ? (
+        <section key="story" className="iv-sec iv-story">
+          {c.story.photo && <img src={c.story.photo} alt="" className="iv-story__photo" data-reveal />}
+          {c.story.text && (
+            <p className="iv-story__text" data-reveal>
+              {L('story.text', c.story.text)}
+            </p>
+          )}
+        </section>
+      ) : null,
+    venues: () => {
+      const v = c.venues
+      if (!v.ceremony.name && !v.reception.name) return null
+      return (
+        <section key="venues" className="iv-sec" data-nav="local">
+          <Heading num={num()} title={t('invite.venues.title')} />
+          <Venue label={t('invite.venues.ceremony')} v={v.ceremony} mapLabel={t('invite.venues.map')} />
+          {v.reception.enabled && v.reception.name && <Venue label={t('invite.venues.reception')} v={v.reception} mapLabel={t('invite.venues.map')} />}
+          {v.notes && (
+            <p className="iv-note" data-reveal>
+              {L('venues.notes', v.notes)}
+            </p>
+          )}
+        </section>
+      )
+    },
+    stays: () =>
+      c.stays.length ? (
+        <section key="stays" className="iv-sec">
+          <Heading num={num()} title={t('invite.stays.title')} />
+          <div className="iv-stays">
+            {c.stays.map((s, i) => (
+              <article key={i} className="iv-card" data-reveal>
+                <h4>{s.name}</h4>
+                {s.description && <p>{L(`stays.${i}.description`, s.description)}</p>}
+                {s.link && (
+                  <a href={s.link} target="_blank" rel="noopener noreferrer" className="iv-link">
+                    {t('invite.stays.book')} →
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null,
+    program: () => {
+      const items = c.program.items.filter((i) => i.time || i.title)
+      if (!items.length) return null
+      return (
+        <section key="program" className="iv-sec">
+          <Heading num={num()} title={t('invite.program.title')} />
+          <ol className="iv-timeline" data-reveal>
+            {items.map((it, i) => (
+              <li key={i} className="iv-timeline__item" data-reveal style={{ '--d': `${i * 90}ms` } as CSSProperties}>
+                <span className="iv-timeline__time">{it.time}</span>
+                <span className="iv-timeline__dot" aria-hidden="true" />
+                <span className="iv-timeline__body">
+                  <strong>{L(`program.items.${c.program.items.indexOf(it)}.title`, it.title) || t(`invite.moments.${it.kind}`)}</strong>
+                  {it.description && <span>{L(`program.items.${c.program.items.indexOf(it)}.description`, it.description)}</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    },
+    dress: () =>
+      c.dress.title || c.dress.note || c.dress.colors.length ? (
+        <section key="dress" className="iv-sec iv-sec--tinted">
+          <Heading num={num()} title={t('invite.dress.title')} />
+          {c.dress.title && (
+            <p className="iv-dress__title" data-reveal>
+              {L('dress.title', c.dress.title)}
+            </p>
+          )}
+          {c.dress.note && (
+            <p className="iv-note" data-reveal>
+              {L('dress.note', c.dress.note)}
+            </p>
+          )}
+          {!!c.dress.colors.length && (
+            <ul className="iv-swatches" aria-label={t('invite.dress.colors')}>
+              {c.dress.colors.map((col, i) => (
+                <li key={i} style={{ background: col, '--d': `${i * 70}ms` } as CSSProperties} data-reveal title={col} />
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null,
+    gifts: () =>
+      c.gifts.title || c.gifts.text || c.gifts.pixKey || c.gifts.link ? (
+        <section key="gifts" className="iv-sec">
+          <Heading num={num()} title={L('gifts.title', c.gifts.title) || t('invite.gifts.title')} />
+          {c.gifts.text && (
+            <p className="iv-note" data-reveal>
+              {L('gifts.text', c.gifts.text)}
+            </p>
+          )}
+          {c.gifts.pixKey && <PixKey pix={c.gifts.pixKey} holder={c.gifts.holder} t={t} />}
+          {c.gifts.link && (
+            <a href={c.gifts.link} target="_blank" rel="noopener noreferrer" className="iv-btn" data-reveal>
+              {t('invite.gifts.list')}
+            </a>
+          )}
+        </section>
+      ) : null,
+    rsvp: () => (
+      <section key="rsvp" className="iv-sec iv-rsvp" data-nav="confirmar">
+        <span className="iv-rsvp__env" aria-hidden="true" data-reveal />
+        <Heading num={num()} title={L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title')} />
+        <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
+      </section>
+    ),
+    faq: () =>
+      c.faq.some((f) => f.q) ? (
+        <section key="faq" className="iv-sec">
+          <Heading num={num()} title={t('invite.faq.title')} />
+          <div className="iv-faq">
+            {c.faq.map((f, i) =>
+              f.q ? (
+                <details key={i} data-reveal>
+                  <summary>{L(`faq.${i}.q`, f.q)}</summary>
+                  <p>{L(`faq.${i}.a`, f.a)}</p>
+                </details>
+              ) : null,
+            )}
+          </div>
+        </section>
+      ) : null,
+    photos: () => (
+      <section key="photos" className="iv-sec iv-sec--tinted" data-nav="fotos">
+        <Heading num={num()} title={t('invite.photos.title')} />
+        <GuestPhotos
+          date={c.date}
+          before={L('photos.before', c.photos.before) || t('invite.photos.before')}
+          after={L('photos.after', c.photos.after) || t('invite.photos.after')}
+          mode={mode}
+          t={t}
+          paid={invite.paid}
+          onUpload={onUploadPhoto}
+          load={loadPhotos}
+          guestName={guest?.people[0]?.name ?? ''}
+        />
+      </section>
+    ),
+  }
+
+  const cover = (
+    <header className="iv-cover" data-nav="inicio">
+      {c.cover.photo ? (
+        /\.(mp4|webm)(\?|$)/i.test(c.cover.photo) ? (
+          <video className="iv-cover__media" src={c.cover.photo} autoPlay muted loop playsInline />
+        ) : (
+          <img className="iv-cover__media" src={c.cover.photo} alt="" />
+        )
+      ) : (
+        <div className="iv-cover__paper" aria-hidden="true">
+          <span className="iv-cover__frame" />
+          {template && <Ornament type={template.ornament} className="iv-cover__ornament" />}
+        </div>
+      )}
+      <div className={`iv-cover__content ${c.cover.photo ? 'iv-cover__content--photo' : ''}`}>
+        {c.cover.parents && <p className="iv-cover__parents">{L('cover.parents', c.cover.parents)}</p>}
+        <p className="iv-cover__phrase">{L('cover.phrase', c.cover.phrase) || t(`invite.cover.phrase.${invite.category}`)}</p>
+        <h1 className="iv-cover__names">
+          {c.cover.show === 'initials' ? (
+            names.map((x) => x[0]).join(' & ')
+          ) : (
+            names.map((x, i) => (
+              <span key={i}>
+                {i > 0 && <span className="iv-cover__amp">&amp;</span>}
+                <span className="iv-cover__name">{x}</span>
+              </span>
+            ))
+          )}
+        </h1>
+        {c.cover.celebrating && <p className="iv-cover__celebrating">{L('cover.celebrating', c.cover.celebrating)}</p>}
+        {c.date && (
+          <p className="iv-cover__date">
+            <span>{formatDate(c.date, lang, { day: '2-digit', month: '2-digit' })}</span>
+            <span className="iv-cover__sep" aria-hidden="true" />
+            <span>{c.date.slice(0, 4)}</span>
+          </p>
+        )}
+        {c.city && <p className="iv-cover__city">{c.city}</p>}
+        {c.cover.quote && <blockquote className="iv-cover__quote">{L('cover.quote', c.cover.quote)}</blockquote>}
+      </div>
+      <button type="button" className="iv-cover__cue" onClick={() => goTo(visible.includes('venues') ? 'local' : 'confirmar')}>
+        {t('invite.scroll')}
+        <span aria-hidden="true">↓</span>
+      </button>
+    </header>
+  )
+
+  return (
+    <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'}`} style={style} lang={lang}>
+      {!opened && (
+        <Envelope
+          key={replayKey}
+          envelope={c.envelope}
+          names={names}
+          tapLabel={t('invite.envelope.tap')}
+          skipLabel={t('invite.envelope.skip')}
+          onOpened={() => setOpened(true)}
+        />
+      )}
+      <div ref={scroller} className={`iv__scroll ${opened ? 'is-open' : ''}`}>
+        <div className="iv__top">
+          <span className="iv__mono" aria-hidden="true">
+            {names.map((x) => x[0]).join('&')}
+          </span>
+          {invite.languages.length > 1 && (
+            <select className="iv__lang" value={lang} onChange={(e) => onLangChange(e.target.value as Lang)} aria-label={t('common.language')}>
+              {invite.languages.map((l) => (
+                <option key={l} value={l}>
+                  {l.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        {cover}
+        {visible.map((s) => sections[s]())}
+        <footer className="iv-foot">
+          {template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
+          <p className="iv-foot__message" data-reveal>
+            {L('footer.message', c.footer.message) || t('invite.footer.message')}
+          </p>
+          <p className="iv-foot__names">{names.join(' & ')}</p>
+          {c.footer.contact && <p className="iv-foot__contact">{c.footer.contact}</p>}
+          <p className="iv-foot__brand">Celebrio</p>
+        </footer>
+        <div className="iv__navspace" />
+      </div>
+      {opened && (
+        <nav className="iv-nav" aria-label={t('invite.nav.label')}>
+          {NAV.filter((x) => x.id === 'inicio' || visible.some((s) => sectionAnchor[s] === x.id)).map((x) => (
+            <button key={x.id} type="button" className={active === x.id ? 'is-active' : ''} onClick={() => goTo(x.id)}>
+              {t(x.key)}
+            </button>
+          ))}
+        </nav>
+      )}
+      {opened && c.music.custom && <MusicButton src={c.music.custom} label={t('invite.music')} />}
+      {banner}
+    </div>
+  )
+}
+
+function Heading({ num, title }: { num: string; title: string }) {
+  return (
+    <div className="iv-heading" data-reveal>
+      <span className="iv-heading__num">{num}</span>
+      <h2>{title}</h2>
+    </div>
+  )
+}
+
+function Venue({ label, v, mapLabel }: { label: string; v: { name: string; time: string; address: string; maps: string }; mapLabel: string }) {
+  const href = v.maps || (v.address || v.name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([v.name, v.address].filter(Boolean).join(', '))}` : '')
+  return (
+    <article className="iv-venue" data-reveal>
+      <p className="iv-eyebrow">{label}</p>
+      <h3>{v.name}</h3>
+      <p className="iv-venue__meta">
+        {v.time && <strong>{v.time}</strong>}
+        {v.time && v.address && ' · '}
+        {v.address}
+      </p>
+      {href && (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="iv-link">
+          {mapLabel} →
+        </a>
+      )}
+    </article>
+  )
+}
+
+function Countdown({ date, title, phrase, t, lang }: { date: string; title: string; phrase: string; t: (k: string) => string; lang: Lang }) {
+  const target = useMemo(() => new Date(`${date}T00:00:00`).getTime(), [date])
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  const diff = Math.max(0, target - now)
+  const parts = [
+    [Math.floor(diff / 86400000), t('invite.countdown.days')],
+    [Math.floor(diff / 3600000) % 24, t('invite.countdown.hours')],
+    [Math.floor(diff / 60000) % 60, t('invite.countdown.minutes')],
+    [Math.floor(diff / 1000) % 60, t('invite.countdown.seconds')],
+  ] as const
+  return (
+    <section className="iv-sec iv-count iv-sec--tinted">
+      <p className="iv-eyebrow" data-reveal>
+        {t('invite.countdown.eyebrow')}
+      </p>
+      <h2 className="iv-count__title" data-reveal>
+        {title}
+      </h2>
+      <div className="iv-count__grid" data-reveal>
+        {parts.map(([v, label]) => (
+          <span key={label}>
+            <strong>{String(v).padStart(2, '0')}</strong>
+            <small>{label}</small>
+          </span>
+        ))}
+      </div>
+      {phrase && <p className="iv-note">{phrase}</p>}
+      <p className="iv-count__date" data-reveal>
+        {formatDate(date, lang, { dateStyle: 'full' })}
+      </p>
+    </section>
+  )
+}
+
+function PixKey({ pix, holder, t }: { pix: string; holder: string; t: (k: string) => string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="iv-pix" data-reveal>
+      <p className="iv-eyebrow">{t('invite.gifts.pix')}</p>
+      <code>{pix}</code>
+      {holder && <p className="iv-pix__holder">{holder}</p>}
+      <button
+        type="button"
+        className="iv-btn iv-btn--ghost"
+        onClick={() => {
+          navigator.clipboard?.writeText(pix).then(() => {
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1800)
+          })
+        }}
+      >
+        {copied ? t('invite.gifts.copied') : t('invite.gifts.copy')}
+      </button>
+    </div>
+  )
+}
+
+function MusicButton({ src, label }: { src: string; label: string }) {
+  const audio = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    // tenta tocar logo após a abertura (o toque no envelope libera o som)
+    audio.current
+      ?.play()
+      .then(() => setPlaying(true))
+      .catch(() => setPlaying(false))
+  }, [])
+  return (
+    <button
+      type="button"
+      className={`iv-music ${playing ? 'is-playing' : ''}`}
+      aria-label={label}
+      aria-pressed={playing}
+      onClick={() => {
+        const a = audio.current!
+        if (a.paused) a.play().then(() => setPlaying(true))
+        else {
+          a.pause()
+          setPlaying(false)
+        }
+      }}
+    >
+      <span />
+      <span />
+      <span />
+      <audio ref={audio} src={src} loop preload="auto" />
+    </button>
+  )
+}

@@ -10,8 +10,10 @@ import './styles/tokens.css'
 import './styles/global.css'
 import App from './App'
 import { ensureLatestVersion } from './lib/freshness'
+import { handleAuthReturn } from './app/session'
 
 ensureLatestVersion()
+handleAuthReturn()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

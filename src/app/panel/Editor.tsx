@@ -1,0 +1,604 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { templatesByCategory, themes, type ThemeName, templateTitle } from '../../content/templates'
+import { InviteCard } from '../../components/InviteCard'
+import { LANGS, langInfo, useT, type Lang } from '../../i18n'
+import { paths } from '../../lib/router'
+import {
+  backend,
+  DIETS,
+  MOMENT_KINDS,
+  type Diet,
+  type EnvelopeColor,
+  type EnvelopeStyle,
+  type EventFormat,
+  type FontPair,
+  type Invite,
+  type InviteContent,
+  type MomentKind,
+  type SectionId,
+} from '../backend'
+import { InviteView } from '../invite/InviteView'
+import { translatableEntries, translateInvite } from '../translation'
+import { Area, Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle } from '../ui'
+import type { PanelCtx } from './PanelLayout'
+
+type Draft = Pick<Invite, 'content' | 'languages' | 'templateId' | 'translations'>
+
+/** Configurar convite: formulário em seções com prévia ao vivo no celular */
+export function Editor({ ctx }: { ctx: PanelCtx }) {
+  const t = useT()
+  const { invite } = ctx
+  const [draft, setDraft] = useState<Draft>(() => ({ content: invite.content, languages: invite.languages, templateId: invite.templateId, translations: invite.translations }))
+  const [dirty, setDirty] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [note, setNote] = useState('')
+  const [previewLang, setPreviewLang] = useState<Lang>(invite.baseLang)
+  const [replay, setReplay] = useState(0)
+  const [query, setQuery] = useState('')
+  const c = draft.content
+
+  const setC = (patch: Partial<InviteContent>) => {
+    setDraft((d) => ({ ...d, content: { ...d.content, ...patch } }))
+    setDirty(true)
+  }
+  const setD = (patch: Partial<Draft>) => {
+    setDraft((d) => ({ ...d, ...patch }))
+    setDirty(true)
+  }
+
+  // avisa antes de sair com alterações não salvas
+  useEffect(() => {
+    if (!dirty) return
+    const h = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [dirty])
+
+  const save = async () => {
+    setStatus('saving')
+    setNote('')
+    try {
+      let next = await ctx.update({ content: draft.content, languages: draft.languages, templateId: draft.templateId, translations: draft.translations })
+      if (next.languages.length > 1) {
+        try {
+          const tr = await translateInvite(backend, next)
+          next = await ctx.update(tr)
+          setDraft((d) => ({ ...d, translations: next.translations }))
+          if (tr.count) setNote(t('editor.translated', { n: tr.count }))
+        } catch {
+          setNote(t('editor.translateUnavailable'))
+        }
+      }
+      setDirty(false)
+      setStatus('saved')
+      setTimeout(() => setStatus('idle'), 2000)
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  const preview = useMemo(() => ({ ...invite, ...draft }), [invite, draft])
+  const models = templatesByCategory(invite.category)
+  const match = (title: string) => !query || title.toLowerCase().includes(query.toLowerCase())
+  const sec = (key: string) => t(`editor.sections.${key}`)
+
+  const upload = async (file: File | undefined, apply: (url: string) => void) => {
+    if (!file) return
+    try {
+      apply(await backend.uploadImage(invite.id, file))
+    } catch {
+      setNote(t('editor.uploadError'))
+    }
+  }
+
+  const venue = (which: 'ceremony' | 'reception') => {
+    const v = c.venues[which]
+    const put = (p: Partial<typeof v>) => setC({ venues: { ...c.venues, [which]: { ...v, ...p } } })
+    return (
+      <>
+        <Field label={t('wizard.places.venue')} value={v.name} onChange={(name) => put({ name })} />
+        <div className="wiz__row">
+          <Field label={t('wizard.places.time')} type="time" value={v.time} onChange={(time) => put({ time })} />
+          <Field label={t('wizard.places.address')} value={v.address} onChange={(address) => put({ address })} />
+        </div>
+        <Field label={t('editor.venues.maps')} type="url" value={v.maps} onChange={(maps) => put({ maps })} hint={t('editor.venues.mapsHint')} />
+      </>
+    )
+  }
+
+  const panels: { key: string; render: () => React.ReactNode }[] = [
+    {
+      key: 'main',
+      render: () => (
+        <>
+          <div className="wiz__row">
+            <Field label={t('wizard.people.name1')} value={c.names[0] ?? ''} onChange={(v) => setC({ names: [v, c.names[1] ?? ''] })} />
+            <Field label={t('wizard.people.name2Optional')} value={c.names[1] ?? ''} onChange={(v) => setC({ names: [c.names[0] ?? '', v] })} />
+          </div>
+          <div className="wiz__row">
+            <Field label={t('wizard.people.date')} type="date" value={c.date} onChange={(date) => setC({ date })} hint={t('editor.main.dateHint')} />
+            <Field label={t('wizard.places.city')} value={c.city} onChange={(city) => setC({ city })} />
+          </div>
+          <Toggle label={t('wizard.people.kids')} hint={t('wizard.people.kidsHint')} checked={c.kidsAllowed} onChange={(kidsAllowed) => setC({ kidsAllowed })} />
+          <Choice<EventFormat>
+            label={t('wizard.people.format')}
+            value={c.format}
+            onChange={(format) => setC({ format })}
+            options={(['single', 'moments', 'multi'] as const).map((v) => ({ value: v, label: t(`format.${v}.label`), hint: t(`format.${v}.hint`) }))}
+          />
+        </>
+      ),
+    },
+    {
+      key: 'languages',
+      render: () => (
+        <>
+          <Chips<Lang>
+            label={t('wizard.people.languages')}
+            values={draft.languages}
+            onChange={(languages) => setD({ languages: languages.length ? languages : [invite.baseLang] })}
+            options={LANGS.map((l) => ({ value: l.code, label: l.label, locked: l.code === invite.baseLang }))}
+            hint={t('editor.languages.hint', { lang: langInfo(invite.baseLang).label })}
+          />
+          <TranslationReview draft={draft} baseLang={invite.baseLang} onChange={(translations) => setD({ translations })} />
+        </>
+      ),
+    },
+    {
+      key: 'music',
+      render: () => (
+        <>
+          {c.music.custom ? (
+            <div className="ed-media">
+              <audio src={c.music.custom} controls />
+              <button type="button" className="btn btn--small" onClick={() => setC({ music: { ...c.music, custom: '' } })}>
+                {t('common.remove')}
+              </button>
+            </div>
+          ) : (
+            <UploadButton label={t('editor.music.upload')} accept="audio/mpeg,audio/mp3" onFile={(f) => upload(f, (custom) => setC({ music: { ...c.music, custom } }))} />
+          )}
+          <p className="fld__hint">{t('editor.music.hint')}</p>
+        </>
+      ),
+    },
+    {
+      key: 'theme',
+      render: () => (
+        <>
+          <div className="fld">
+            <span className="fld__label">{t('wizard.model.model')}</span>
+            <div className="wiz__models wiz__models--small">
+              {models.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={draft.templateId === m.id}
+                  className={`wiz__model ${draft.templateId === m.id ? 'is-on' : ''}`}
+                  style={{ '--backdrop': themes[m.theme].backdrop } as CSSProperties}
+                  onClick={() => setD({ templateId: m.id })}
+                >
+                  <InviteCard template={m} decorative />
+                  <span>{templateTitle(m)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <Choice<ThemeName>
+            label={t('editor.theme.palette')}
+            value={c.palette}
+            onChange={(palette) => setC({ palette })}
+            columns={5}
+            options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
+          />
+          <Choice<FontPair>
+            label={t('editor.theme.fonts')}
+            value={c.fonts}
+            onChange={(fonts) => setC({ fonts })}
+            options={(['classic', 'modern', 'romantic'] as const).map((v) => ({ value: v, label: t(`fonts.${v}`) }))}
+          />
+          <Choice<EnvelopeStyle>
+            label={t('wizard.model.envelope')}
+            value={c.envelope.style}
+            onChange={(style) => setC({ envelope: { ...c.envelope, style } })}
+            columns={4}
+            options={(['ribbon', 'seal', 'plain', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.style.${v}`) }))}
+          />
+          {c.envelope.style !== 'none' && (
+            <>
+              <Choice<EnvelopeColor>
+                label={t('wizard.model.envelopeColor')}
+                value={c.envelope.color}
+                onChange={(color) => setC({ envelope: { ...c.envelope, color } })}
+                options={[
+                  { value: 'cream', label: t('envelope.color.cream'), swatch: 'var(--cream)' },
+                  { value: 'indigo', label: t('envelope.color.indigo'), swatch: 'var(--indigo)' },
+                  { value: 'wine', label: t('envelope.color.wine'), swatch: 'var(--wine)' },
+                ]}
+              />
+              <Choice<'initials' | 'names' | 'none'>
+                label={t('editor.theme.mark')}
+                value={c.envelope.mark}
+                onChange={(mark) => setC({ envelope: { ...c.envelope, mark } })}
+                options={(['initials', 'names', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.mark.${v}`) }))}
+              />
+              <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
+                {t('editor.replay')}
+              </button>
+            </>
+          )}
+        </>
+      ),
+    },
+    {
+      key: 'cover',
+      render: () => (
+        <>
+          <div className="fld">
+            <span className="fld__label">{t('editor.cover.photo')}</span>
+            {c.cover.photo ? (
+              <div className="ed-media">
+                <img src={c.cover.photo} alt="" />
+                <button type="button" className="btn btn--small" onClick={() => setC({ cover: { ...c.cover, photo: '' } })}>
+                  {t('common.remove')}
+                </button>
+              </div>
+            ) : (
+              <UploadButton label={t('editor.cover.upload')} accept="image/*,video/mp4" onFile={(f) => upload(f, (photo) => setC({ cover: { ...c.cover, photo } }))} />
+            )}
+            <p className="fld__hint">{t('editor.cover.photoHint')}</p>
+          </div>
+          <Field label={t('editor.cover.phrase')} value={c.cover.phrase} onChange={(phrase) => setC({ cover: { ...c.cover, phrase } })} placeholder={t(`invite.cover.phrase.${invite.category}`)} hint={t('editor.emptyDefault')} />
+          <Field label={t('editor.cover.parents')} value={c.cover.parents} onChange={(parents) => setC({ cover: { ...c.cover, parents } })} />
+          <Field label={t('editor.cover.celebrating')} value={c.cover.celebrating} onChange={(celebrating) => setC({ cover: { ...c.cover, celebrating } })} hint={t('editor.cover.celebratingHint')} />
+          <Area label={t('editor.cover.quote')} value={c.cover.quote} onChange={(quote) => setC({ cover: { ...c.cover, quote } })} />
+          <Choice<'names' | 'initials'>
+            label={t('editor.cover.show')}
+            value={c.cover.show}
+            onChange={(show) => setC({ cover: { ...c.cover, show } })}
+            columns={2}
+            options={[
+              { value: 'names', label: t('editor.cover.showNames') },
+              { value: 'initials', label: t('editor.cover.showInitials') },
+            ]}
+          />
+        </>
+      ),
+    },
+    {
+      key: 'order',
+      render: () => (
+        <ol className="ed-order">
+          {c.sections.order.map((s, i) => {
+            const hidden = c.sections.hidden.includes(s)
+            const move = (dir: -1 | 1) => {
+              const order = [...c.sections.order]
+              const j = i + dir
+              if (j < 0 || j >= order.length) return
+              ;[order[i], order[j]] = [order[j], order[i]]
+              setC({ sections: { ...c.sections, order } })
+            }
+            return (
+              <li key={s} className={hidden ? 'is-hidden' : ''}>
+                <span>{sec(s)}</span>
+                <button type="button" onClick={() => move(-1)} disabled={i === 0} aria-label={t('editor.order.up')}>
+                  ↑
+                </button>
+                <button type="button" onClick={() => move(1)} disabled={i === c.sections.order.length - 1} aria-label={t('editor.order.down')}>
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setC({
+                      sections: { ...c.sections, hidden: hidden ? c.sections.hidden.filter((x) => x !== s) : [...c.sections.hidden, s as SectionId] },
+                    })
+                  }
+                >
+                  {hidden ? t('editor.order.show') : t('editor.order.hide')}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      ),
+    },
+    {
+      key: 'countdown',
+      render: () => (
+        <>
+          <Field label={t('editor.countdown.title')} value={c.countdown.title} onChange={(title) => setC({ countdown: { ...c.countdown, title } })} placeholder={t('invite.countdown.title')} hint={t('editor.emptyDefault')} />
+          <Field label={t('editor.countdown.phrase')} value={c.countdown.phrase} onChange={(phrase) => setC({ countdown: { ...c.countdown, phrase } })} />
+        </>
+      ),
+    },
+    {
+      key: 'story',
+      render: () => (
+        <>
+          {c.story.photo ? (
+            <div className="ed-media">
+              <img src={c.story.photo} alt="" />
+              <button type="button" className="btn btn--small" onClick={() => setC({ story: { ...c.story, photo: '' } })}>
+                {t('common.remove')}
+              </button>
+            </div>
+          ) : (
+            <UploadButton label={t('editor.story.upload')} accept="image/*" onFile={(f) => upload(f, (photo) => setC({ story: { ...c.story, photo } }))} />
+          )}
+          <Area label={t('editor.story.text')} value={c.story.text} onChange={(text) => setC({ story: { ...c.story, text } })} rows={5} hint={t('editor.story.hint')} />
+        </>
+      ),
+    },
+    {
+      key: 'venues',
+      render: () => (
+        <>
+          <h4 className="ed-sub">{t('invite.venues.ceremony')}</h4>
+          {venue('ceremony')}
+          <Toggle label={t('wizard.places.reception')} checked={c.venues.reception.enabled} onChange={(enabled) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, enabled } } })} />
+          {c.venues.reception.enabled && venue('reception')}
+          <Area label={t('wizard.places.notes')} value={c.venues.notes} onChange={(notes) => setC({ venues: { ...c.venues, notes } })} />
+        </>
+      ),
+    },
+    {
+      key: 'stays',
+      render: () => (
+        <ListEditor
+          items={c.stays}
+          onChange={(stays) => setC({ stays })}
+          blank={{ name: '', description: '', link: '' }}
+          addLabel={t('editor.stays.add')}
+          hint={t('editor.stays.hint')}
+          render={(s, put) => (
+            <>
+              <Field label={t('editor.stays.name')} value={s.name} onChange={(name) => put({ name })} />
+              <Area label={t('editor.stays.description')} value={s.description} onChange={(description) => put({ description })} />
+              <Field label={t('editor.stays.link')} type="url" value={s.link} onChange={(link) => put({ link })} />
+            </>
+          )}
+        />
+      ),
+    },
+    {
+      key: 'program',
+      render: () => (
+        <ListEditor
+          items={c.program.items}
+          onChange={(items) => setC({ program: { items } })}
+          blank={{ time: '', kind: 'other' as MomentKind, title: '', description: '' }}
+          addLabel={t('editor.program.add')}
+          render={(m, put) => (
+            <>
+              <div className="wiz__row">
+                <Field label={t('wizard.places.time')} type="time" value={m.time} onChange={(time) => put({ time })} />
+                <div className="fld">
+                  <label className="fld__label">{t('editor.program.kind')}</label>
+                  <select className="fld__input" value={m.kind} onChange={(e) => put({ kind: e.target.value as MomentKind })}>
+                    {MOMENT_KINDS.map((k) => (
+                      <option key={k} value={k}>
+                        {t(`invite.moments.${k}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <Field label={t('editor.program.title')} value={m.title} onChange={(title) => put({ title })} placeholder={t(`invite.moments.${m.kind}`)} />
+              <Field label={t('editor.program.description')} value={m.description} onChange={(description) => put({ description })} />
+            </>
+          )}
+        />
+      ),
+    },
+    {
+      key: 'dress',
+      render: () => (
+        <>
+          <Field label={t('wizard.details.dressTitle')} value={c.dress.title} onChange={(title) => setC({ dress: { ...c.dress, title } })} placeholder={t('wizard.details.dressTitlePh')} />
+          <Area label={t('wizard.details.dressNote')} value={c.dress.note} onChange={(note) => setC({ dress: { ...c.dress, note } })} />
+          <ColorList label={t('wizard.details.colors')} colors={c.dress.colors} onChange={(colors) => setC({ dress: { ...c.dress, colors } })} hint={t('wizard.details.colorsHint')} />
+        </>
+      ),
+    },
+    {
+      key: 'gifts',
+      render: () => (
+        <>
+          <Field label={t('editor.gifts.title')} value={c.gifts.title} onChange={(title) => setC({ gifts: { ...c.gifts, title } })} placeholder={t('invite.gifts.title')} />
+          <Area label={t('editor.gifts.text')} value={c.gifts.text} onChange={(text) => setC({ gifts: { ...c.gifts, text } })} />
+          <div className="wiz__row">
+            <Field label={t('wizard.details.pix')} value={c.gifts.pixKey} onChange={(pixKey) => setC({ gifts: { ...c.gifts, pixKey } })} />
+            <Field label={t('wizard.details.holder')} value={c.gifts.holder} onChange={(holder) => setC({ gifts: { ...c.gifts, holder } })} />
+          </div>
+          <Field label={t('wizard.details.giftLink')} type="url" value={c.gifts.link} onChange={(link) => setC({ gifts: { ...c.gifts, link } })} />
+        </>
+      ),
+    },
+    {
+      key: 'rsvp',
+      render: () => (
+        <>
+          <p className="fld__hint">{t('editor.rsvp.intro')}</p>
+          <Field label={t('editor.rsvp.title')} value={c.rsvp.title} onChange={(title) => setC({ rsvp: { ...c.rsvp, title } })} placeholder={t('invite.rsvp.title')} />
+          <Field label={t('editor.rsvp.deadline')} type="date" value={c.rsvp.deadline} onChange={(deadline) => setC({ rsvp: { ...c.rsvp, deadline } })} />
+          <Field label={t('editor.rsvp.thanks')} value={c.rsvp.thanks} onChange={(thanks) => setC({ rsvp: { ...c.rsvp, thanks } })} placeholder={t('invite.rsvp.thanks')} />
+          <Toggle label={t('editor.rsvp.askMessage')} checked={c.rsvp.askMessage} onChange={(askMessage) => setC({ rsvp: { ...c.rsvp, askMessage } })} />
+          {c.rsvp.askMessage && <Field label={t('editor.rsvp.messageLabel')} value={c.rsvp.messageLabel} onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })} placeholder={t('invite.rsvp.message')} />}
+          <Toggle label={t('editor.rsvp.transport')} checked={c.rsvp.askTransport} onChange={(askTransport) => setC({ rsvp: { ...c.rsvp, askTransport } })} />
+          <Chips<Diet> label={t('editor.rsvp.diets')} values={c.rsvp.diets} onChange={(diets) => setC({ rsvp: { ...c.rsvp, diets } })} options={DIETS.map((d) => ({ value: d, label: t(`diets.${d}`) }))} />
+          <Toggle label={t('editor.rsvp.dietNotes')} checked={c.rsvp.askDietNotes} onChange={(askDietNotes) => setC({ rsvp: { ...c.rsvp, askDietNotes } })} />
+        </>
+      ),
+    },
+    {
+      key: 'faq',
+      render: () => (
+        <ListEditor
+          items={c.faq}
+          onChange={(faq) => setC({ faq })}
+          blank={{ q: '', a: '' }}
+          addLabel={t('editor.faq.add')}
+          render={(f, put) => (
+            <>
+              <Field label={t('editor.faq.q')} value={f.q} onChange={(q) => put({ q })} />
+              <Area label={t('editor.faq.a')} value={f.a} onChange={(a) => put({ a })} />
+            </>
+          )}
+        />
+      ),
+    },
+    {
+      key: 'photos',
+      render: () => (
+        <>
+          <p className="fld__hint">{t('editor.photos.hint')}</p>
+          <Field label={t('editor.photos.before')} value={c.photos.before} onChange={(before) => setC({ photos: { ...c.photos, before } })} placeholder={t('invite.photos.before')} />
+          <Field label={t('editor.photos.after')} value={c.photos.after} onChange={(after) => setC({ photos: { ...c.photos, after } })} placeholder={t('invite.photos.after')} />
+        </>
+      ),
+    },
+    {
+      key: 'footer',
+      render: () => (
+        <>
+          <Field label={t('wizard.details.closing')} value={c.footer.message} onChange={(message) => setC({ footer: { ...c.footer, message } })} placeholder={t('invite.footer.message')} />
+          <Field label={t('wizard.details.contactField')} value={c.footer.contact} onChange={(contact) => setC({ footer: { ...c.footer, contact } })} />
+        </>
+      ),
+    },
+  ]
+
+  return (
+    <div className="ed">
+      <div className="ed__form">
+        <div className="ed__head">
+          <h1 className="pnl__h1">{t('panel.nav.convite')}</h1>
+          <input className="fld__input ed__search" type="search" placeholder={t('editor.search')} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('editor.search')} />
+        </div>
+        {panels
+          .filter((p) => match(sec(p.key)))
+          .map((p, i) => (
+            <Panel key={p.key} title={sec(p.key)} defaultOpen={i === 0 || Boolean(query)}>
+              {p.render()}
+            </Panel>
+          ))}
+        <p className="fld__hint ed__help">{t('editor.help')}</p>
+      </div>
+      <aside className="ed__preview">
+        <LivePhone
+          footer={
+            <div className="livephone__actions">
+              <a href={paths.preview(invite.id)} target="_blank" rel="noopener" className="btn btn--small">
+                {t('editor.fullscreen')}
+              </a>
+            </div>
+          }
+        >
+          <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} />
+        </LivePhone>
+      </aside>
+      <div className="ed__bar">
+        {note && <span className="ed__note">{note}</span>}
+        {status === 'error' && <span className="ed__note ed__note--err">{t('common.error')}</span>}
+        <span className="pnl__spacer" />
+        <a href={paths.preview(invite.id)} target="_blank" rel="noopener" className="btn btn--small">
+          {t('editor.preview')}
+        </a>
+        <button type="button" className="btn btn--primary btn--small" onClick={save} disabled={status === 'saving' || (!dirty && status !== 'error')}>
+          {status === 'saving' ? t('common.saving') : status === 'saved' ? t('common.saved') : t('common.save')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function UploadButton({ label, accept, onFile }: { label: string; accept: string; onFile: (f: File | undefined) => void }) {
+  const ref = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn--small"
+        disabled={busy}
+        onClick={() => ref.current?.click()}
+      >
+        {busy ? '…' : label}
+      </button>
+      <input
+        ref={ref}
+        type="file"
+        accept={accept}
+        hidden
+        onChange={async (e) => {
+          setBusy(true)
+          await onFile(e.target.files?.[0])
+          setBusy(false)
+          e.target.value = ''
+        }}
+      />
+    </>
+  )
+}
+
+function ListEditor<T>({ items, onChange, blank, render, addLabel, hint }: { items: T[]; onChange: (v: T[]) => void; blank: T; render: (item: T, put: (p: Partial<T>) => void) => React.ReactNode; addLabel: string; hint?: string }) {
+  const t = useT()
+  return (
+    <div className="ed-list">
+      {hint && <p className="fld__hint">{hint}</p>}
+      {items.map((it, i) => (
+        <div key={i} className="ed-list__item">
+          <div className="ed-list__head">
+            <span>#{i + 1}</span>
+            <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))}>
+              {t('common.remove')}
+            </button>
+          </div>
+          {render(it, (p) => onChange(items.map((x, j) => (j === i ? { ...x, ...p } : x))))}
+        </div>
+      ))}
+      <button type="button" className="btn btn--small" onClick={() => onChange([...items, { ...blank }])}>
+        + {addLabel}
+      </button>
+    </div>
+  )
+}
+
+/** Revisão das traduções automáticas: o casal pode ajustar qualquer frase */
+function TranslationReview({ draft, baseLang, onChange }: { draft: Draft; baseLang: Lang; onChange: (t: Invite['translations']) => void }) {
+  const t = useT()
+  const targets = draft.languages.filter((l) => l !== baseLang)
+  const [lang, setLang] = useState<Lang | ''>(targets[0] ?? '')
+  const entries = translatableEntries(draft.content)
+  if (!targets.length) return null
+  const active = (targets.includes(lang as Lang) ? lang : targets[0]) as Lang
+  const tr = draft.translations[active] ?? {}
+  return (
+    <div className="ed-tr">
+      <div className="ed-tr__head">
+        <span className="fld__label">{t('editor.languages.review')}</span>
+        <select className="fld__input" value={active} onChange={(e) => setLang(e.target.value as Lang)}>
+          {targets.map((l) => (
+            <option key={l} value={l}>
+              {langInfo(l).label}
+            </option>
+          ))}
+        </select>
+      </div>
+      {!entries.length && <p className="fld__hint">{t('editor.languages.nothing')}</p>}
+      {entries.map(([path, text]) => (
+        <div key={path} className="ed-tr__row">
+          <p className="ed-tr__src">{text}</p>
+          <textarea
+            className="fld__input"
+            rows={2}
+            value={tr[path] ?? ''}
+            placeholder={t('editor.languages.pending')}
+            onChange={(e) => onChange({ ...draft.translations, [active]: { ...tr, [path]: e.target.value } })}
+          />
+        </div>
+      ))}
+    </div>
+  )
+}

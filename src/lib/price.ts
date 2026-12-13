@@ -1,7 +1,6 @@
 import { siteConfig } from '../config/site'
+import { formatMoney, getLang, type Lang } from '../i18n'
 
-/** Valor único dos convites (config/site.ts → pricing). Ex.: "R$ 30,00" */
-export const formatInvitePrice = () =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: siteConfig.pricing.currency }).format(
-    siteConfig.pricing.invitePrice,
-  )
+/** Valor único dos convites (config/site.ts → pricing), sempre em reais. Ex.: "R$ 57,90" */
+export const formatInvitePrice = (lang: Lang = getLang()) =>
+  formatMoney(siteConfig.pricing.invitePrice, siteConfig.pricing.currency, lang)

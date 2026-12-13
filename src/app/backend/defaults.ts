@@ -1,0 +1,106 @@
+import type { Lang } from '../../i18n/langs'
+import type { ThemeName } from '../../content/templates'
+import { SECTION_IDS, type Invite, type InviteContent } from './types'
+
+const venue = () => ({ name: '', time: '', address: '', maps: '' })
+
+/** Convite em branco. Textos vazios usam a frase padrão no idioma de quem lê. */
+export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
+  return {
+    names: ['', ''],
+    date: '',
+    city: '',
+    kidsAllowed: true,
+    format: 'single',
+    envelope: { style: 'ribbon', color: 'wine', mark: 'initials' },
+    palette,
+    fonts: 'classic',
+    music: { track: '', custom: '' },
+    cover: { photo: '', phrase: '', parents: '', celebrating: '', quote: '', show: 'names' },
+    sections: { order: [...SECTION_IDS], hidden: [] },
+    countdown: { title: '', phrase: '' },
+    story: { photo: '', text: '' },
+    venues: { ceremony: venue(), reception: { ...venue(), enabled: false }, notes: '' },
+    stays: [],
+    program: {
+      items: [
+        { time: '', kind: 'ceremony', title: '', description: '' },
+        { time: '', kind: 'dinner', title: '', description: '' },
+        { time: '', kind: 'party', title: '', description: '' },
+      ],
+    },
+    dress: { title: '', note: '', colors: [] },
+    gifts: { title: '', text: '', pixKey: '', holder: '', link: '' },
+    rsvp: {
+      deadline: '',
+      title: '',
+      thanks: '',
+      askMessage: true,
+      messageLabel: '',
+      diets: ['vegetarian', 'vegan', 'glutenFree', 'lactoseFree'],
+      askDietNotes: true,
+      askTransport: false,
+    },
+    faq: [],
+    photos: { before: '', after: '' },
+    footer: { message: '', contact: '' },
+  }
+}
+
+/** Preenche campos que faltam (convites salvos antes de um campo novo existir) */
+export function normalizeContent(c: Partial<InviteContent> | undefined): InviteContent {
+  const base = emptyContent(c?.palette)
+  if (!c) return base
+  const merged = { ...base, ...c } as InviteContent
+  for (const key of Object.keys(base) as (keyof InviteContent)[]) {
+    const b = base[key]
+    const v = c[key]
+    if (b && typeof b === 'object' && !Array.isArray(b) && v && typeof v === 'object' && !Array.isArray(v)) {
+      ;(merged as Record<string, unknown>)[key] = { ...b, ...v }
+    }
+  }
+  const order = merged.sections.order.filter((s) => SECTION_IDS.includes(s))
+  for (const s of SECTION_IDS) if (!order.includes(s)) order.push(s)
+  merged.sections = { ...merged.sections, order }
+  return merged
+}
+
+export function slugify(names: string[]) {
+  const base = names
+    .filter(Boolean)
+    .join('-e-')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  return `${base || 'convite'}-${Math.random().toString(36).slice(2, 6)}`
+}
+
+export const randomToken = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 16)
+
+export function newInvite(input: {
+  ownerId: string
+  category: string
+  templateId: string
+  baseLang: Lang
+  languages: Lang[]
+  content: InviteContent
+}): Invite {
+  const now = new Date().toISOString()
+  return {
+    id: crypto.randomUUID(),
+    slug: slugify(input.content.names),
+    translations: {},
+    translationSources: {},
+    tables: [],
+    openLink: false,
+    showTables: false,
+    paid: false,
+    paidAt: null,
+    createdAt: now,
+    updatedAt: now,
+    ...input,
+  }
+}

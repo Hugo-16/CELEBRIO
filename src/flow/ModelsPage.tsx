@@ -1,24 +1,29 @@
 import { useMemo, useState } from 'react'
-import { inviteStyles, type EventCategory, type InviteStyle } from '../content/events'
-import { copy } from '../content/copy'
+import { inviteStyles, styleLabel, type EventCategory, type InviteStyle } from '../content/events'
 import { templatesByCategory } from '../content/templates'
 import { paths, replaceHash } from '../lib/router'
+import { tx, useLang, useT } from '../i18n'
 import { InvitePreviewDialog } from '../components/InvitePreviewDialog'
 import { ArrowRight } from '../components/Icons'
 import { FlowLayout } from './FlowLayout'
 import { TemplateCard } from './TemplateCard'
+import { Slotted } from './Slotted'
 
 type Props = { category: EventCategory; initialStyle?: InviteStyle }
 
 /** Etapa 2: modelos de uma categoria, com filtros de estilo */
 export function ModelsPage({ category, initialStyle }: Props) {
+  const t = useT()
+  const { lang } = useLang()
+  const phrase = tx(category.phrase, lang)
+  const eyebrow = t('site.flow.models.eyebrow', { event: phrase })
   const all = useMemo(() => templatesByCategory(category.id), [category.id])
   const valid = inviteStyles.some((s) => s.id === initialStyle) ? initialStyle : undefined
   const [style, setStyle] = useState<InviteStyle | undefined>(valid)
   const [preview, setPreview] = useState<number | null>(null)
 
-  const list = style ? all.filter((t) => t.styles.includes(style)) : all
-  const countFor = (s: InviteStyle) => all.filter((t) => t.styles.includes(s)).length
+  const list = style ? all.filter((tpl) => tpl.styles.includes(style)) : all
+  const countFor = (s: InviteStyle) => all.filter((tpl) => tpl.styles.includes(s)).length
 
   const choose = (s?: InviteStyle) => {
     setStyle(s)
@@ -30,19 +35,19 @@ export function ModelsPage({ category, initialStyle }: Props) {
     <FlowLayout
       step={1}
       category={category.id}
-      back={{ href: paths.events(), label: 'Trocar o tipo de evento' }}
-      eyebrow={`Convites de ${category.phrase}`}
+      back={{ href: paths.events(), label: t('site.flow.models.back') }}
+      eyebrow={eyebrow}
       title={
-        <>
-          Modelos para <span className="script flow__script">{category.name.toLowerCase()}</span>
-        </>
+        <Slotted text={t('site.flow.models.title')}>
+          <span className="script flow__script">{tx(category.title, lang)}</span>
+        </Slotted>
       }
-      lead="Ficamos muito felizes em fazer parte desse momento! Veja os modelos, filtre pelo estilo que combina com você e toque em um convite para vê-lo no celular."
-      docTitle={`Convites de ${category.phrase}`}
+      lead={t('site.flow.models.lead')}
+      docTitle={eyebrow.charAt(0).toLocaleUpperCase(lang) + eyebrow.slice(1)}
     >
-      <div className="filters" role="group" aria-label="Filtrar por estilo">
+      <div className="filters" role="group" aria-label={t('site.flow.models.filter')}>
         <button type="button" className="chip" aria-pressed={!style} onClick={() => choose(undefined)}>
-          Todos <span className="chip__count">{all.length}</span>
+          {t('site.flow.models.all')} <span className="chip__count">{all.length}</span>
         </button>
         {inviteStyles.map((s) => {
           const n = countFor(s.id)
@@ -55,44 +60,44 @@ export function ModelsPage({ category, initialStyle }: Props) {
               onClick={() => choose(style === s.id ? undefined : s.id)}
               disabled={n === 0}
             >
-              {s.label} <span className="chip__count">{n}</span>
+              {styleLabel(s.id)} <span className="chip__count">{n}</span>
             </button>
           )
         })}
       </div>
 
       <p className="flow__count" aria-live="polite">
-        {list.length === 1 ? '1 modelo encontrado' : `${list.length} modelos encontrados`}
+        {list.length === 1 ? t('site.flow.models.foundOne') : t('site.flow.models.foundOther', { n: list.length })}
       </p>
 
       {list.length > 0 ? (
         <ul className="tgrid" role="list">
-          {list.map((t, i) => (
-            <li key={t.id}>
-              <TemplateCard template={t} onPreview={() => setPreview(i)} />
+          {list.map((tpl, i) => (
+            <li key={tpl.id}>
+              <TemplateCard template={tpl} onPreview={() => setPreview(i)} />
             </li>
           ))}
         </ul>
       ) : (
         <div className="flow__empty">
-          <p>Ainda estamos desenhando modelos neste estilo para {category.phrase}.</p>
+          <p>{t('site.flow.models.empty', { event: phrase })}</p>
           <button type="button" className="btn" onClick={() => choose(undefined)}>
-            Ver todos os modelos
+            {t('site.flow.models.seeAll')}
           </button>
         </div>
       )}
 
       <p className="gallery__note flow__note">
-        <span className="badge">Demonstração</span> {copy.gallery.note}
+        <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
       </p>
 
       <InvitePreviewDialog
         items={list}
         index={preview}
         onIndexChange={setPreview}
-        actions={(t) => (
-          <a href={paths.detail(t.category, t.id)} className="btn btn--primary">
-            Escolher este modelo
+        actions={(tpl) => (
+          <a href={paths.detail(tpl.category, tpl.id)} className="btn btn--primary">
+            {t('site.flow.models.choose')}
             <ArrowRight />
           </a>
         )}

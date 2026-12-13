@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { siteConfig } from '../config/site'
 import { paths } from '../lib/router'
+import { useLang, useT } from '../i18n'
 import { Logo } from './Logo'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { Close, Menu } from './Icons'
 import './Header.css'
 
+const MAX_FIT = 3
+
+/** Entrar no painel: depois do login, volta para #/painel */
+const SIGN_IN_HREF = paths.signin('#/painel')
+
 export function Header({ isHome = true }: { isHome?: boolean }) {
+  const t = useT()
+  const { lang } = useLang()
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const closeTimer = useRef<number | undefined>(undefined)
@@ -35,6 +44,62 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
   const [active, setActive] = useState('#inicio')
   const toggleRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+
+  /*
+   * Encaixe no desktop: os rótulos mudam de tamanho de idioma para idioma.
+   * 0 = tudo à mostra; 1 = sem o link "Início" (a logo já leva ao início);
+   * 2 = sem o botão principal; 3 = menu recolhido, como no celular.
+   * `needs` guarda a largura que faltou em cada nível, para voltar ao nível
+   * anterior quando a tela crescer.
+   */
+  const [fit, setFit] = useState(0)
+  const fitRef = useRef(0)
+  const needs = useRef<number[]>([])
+  const needsKey = useRef('')
+  // idioma novo ou fontes carregadas: mede de novo a partir do layout completo
+  const [fonts, setFonts] = useState(0)
+  const measureKey = `${lang}/${fonts}`
+  const [measured, setMeasured] = useState(measureKey)
+  if (measured !== measureKey) {
+    setMeasured(measureKey)
+    setFit(0)
+  }
+  useEffect(() => {
+    const set = document.fonts
+    if (!set) return
+    const bump = () => setFonts((n) => n + 1)
+    set.ready.then(bump)
+    set.addEventListener('loadingdone', bump)
+    return () => set.removeEventListener('loadingdone', bump)
+  }, [])
+  useLayoutEffect(() => {
+    fitRef.current = fit
+    if (needsKey.current !== measured) {
+      needsKey.current = measured
+      needs.current = []
+    }
+    const bar = barRef.current
+    if (!bar) return
+    const check = () => {
+      if (!window.matchMedia('(min-width: 960px)').matches) return
+      // quanto o conteúdo passa da borda interna da barra
+      const box = bar.getBoundingClientRect()
+      const end = box.right - parseFloat(getComputedStyle(bar).paddingRight)
+      const right = Math.max(...[...bar.children].map((el) => el.getBoundingClientRect().right))
+      const missing = right - end
+      if (fit < MAX_FIT && missing > 0.5) {
+        needs.current[fit] = bar.clientWidth + missing
+        setFit(fit + 1)
+      } else if (fit > 0 && bar.clientWidth >= (needs.current[fit - 1] ?? Infinity)) {
+        setFit(fit - 1)
+      }
+    }
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [fit, measured])
 
   // Fundo do cabeçalho ao rolar
   useEffect(() => {
@@ -67,6 +132,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     panelRef.current?.querySelector<HTMLElement>('a')?.focus()
+    const focusSelector = 'a, select'
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -75,7 +141,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
       }
       // mantém o foco dentro do menu aberto
       if (e.key === 'Tab' && panelRef.current) {
-        const focusables = [toggleRef.current, ...panelRef.current.querySelectorAll<HTMLElement>('a')].filter(
+        const focusables = [toggleRef.current, ...panelRef.current.querySelectorAll<HTMLElement>(focusSelector)].filter(
           Boolean,
         ) as HTMLElement[]
         const first = focusables[0]
@@ -90,7 +156,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
       }
     }
     const onResize = () => {
-      if (window.matchMedia('(min-width: 960px)').matches) setOpen(false)
+      if (window.matchMedia('(min-width: 960px)').matches && fitRef.current < MAX_FIT) setOpen(false)
     }
     document.addEventListener('keydown', onKey)
     window.addEventListener('resize', onResize)
@@ -107,27 +173,35 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
   const current = isHome ? active : paths.events()
 
   return (
-    <header className={`header ${scrolled || open ? 'is-solid' : ''} ${open && !closing ? 'is-open' : ''}`}>
-      <div className="container header__bar">
-        <a href="#inicio" className="header__brand" aria-label={`${siteConfig.brand.name}, voltar ao início`} onClick={close}>
+    <header
+      className={`header is-fit-${fit} ${scrolled || open ? 'is-solid' : ''} ${open && !closing ? 'is-open' : ''}`}
+    >
+      <div className="container header__bar" ref={barRef}>
+        <a href="#inicio" className="header__brand" aria-label={t('site.brand.backHome', { brand: siteConfig.brand.name })} onClick={close}>
           <Logo />
         </a>
 
-        <nav className="header__nav" aria-label="Principal">
+        <nav className="header__nav" aria-label={t('site.header.mainNav')}>
           <ul>
             {siteConfig.nav.map((item) => (
-              <li key={item.href}>
+              <li key={item.href} className={item.id === 'home' ? 'header__nav-home' : undefined}>
                 <a href={item.href} aria-current={current === item.href ? 'location' : undefined}>
-                  {item.label}
+                  {t(`site.nav.${item.id}`)}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
 
-        <a href={paths.events()} className="btn btn--primary header__cta">
-          Escolher meu convite
-        </a>
+        <div className="header__actions">
+          <LanguageSwitcher className="header__lang" />
+          <a href={SIGN_IN_HREF} className="header__signin">
+            {t('site.header.signIn')}
+          </a>
+          <a href={paths.events()} className="btn btn--primary header__cta">
+            {t('site.header.cta')}
+          </a>
+        </div>
 
         <button
           ref={toggleRef}
@@ -135,7 +209,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
           className="header__toggle"
           aria-expanded={open && !closing}
           aria-controls="menu-mobile"
-          aria-label={open && !closing ? 'Fechar menu' : 'Abrir menu'}
+          aria-label={open && !closing ? t('site.header.closeMenu') : t('site.header.openMenu')}
           onClick={() => (open && !closing ? closeMenu() : openMenu())}
         >
           <span className="header__toggle-icon" key={open && !closing ? 'x' : 'm'}>
@@ -153,18 +227,24 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
           if (e.target === e.currentTarget) close()
         }}
       >
-        <nav aria-label="Menu" className="header__panel-inner">
+        <nav aria-label={t('site.header.menuNav')} className="header__panel-inner">
           <ul>
             {siteConfig.nav.map((item) => (
               <li key={item.href}>
                 <a href={item.href} onClick={close} aria-current={current === item.href ? 'location' : undefined}>
-                  {item.label}
+                  {t(`site.nav.${item.id}`)}
                 </a>
               </li>
             ))}
           </ul>
+          <div className="header__panel-extra">
+            <LanguageSwitcher className="header__lang" compact={false} />
+            <a href={SIGN_IN_HREF} className="header__signin" onClick={close}>
+              {t('site.header.signIn')}
+            </a>
+          </div>
           <a href={paths.events()} className="btn btn--primary" onClick={close}>
-            Escolher meu convite
+            {t('site.header.cta')}
           </a>
         </nav>
       </div>

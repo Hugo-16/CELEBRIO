@@ -1,6 +1,7 @@
 import { eventCategories } from '../content/events'
 import { templatesByCategory } from '../content/templates'
 import { paths } from '../lib/router'
+import { tx, useLang, useT } from '../i18n'
 import { Ornament } from './Ornament'
 import { ArrowRight } from './Icons'
 import './EventGrid.css'
@@ -8,6 +9,8 @@ import './EventGrid.css'
 /** Cartões das categorias de evento. Cada cartão leva aos modelos daquela categoria. */
 export function EventGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const Title = headingLevel === 2 ? 'h2' : 'h3'
+  const t = useT()
+  const { lang } = useLang()
   return (
     <ul className="events" role="list">
       {eventCategories.map((c, i) => {
@@ -19,10 +22,10 @@ export function EventGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
                 <Ornament type={c.motif} className="ecard__motif" />
               </span>
               <span className="ecard__body">
-                <Title className="ecard__name">{c.name}</Title>
-                <span className="ecard__tagline">{c.tagline}</span>
+                <Title className="ecard__name">{tx(c.name, lang)}</Title>
+                <span className="ecard__tagline">{tx(c.tagline, lang)}</span>
                 <span className="ecard__cta">
-                  {count === 1 ? '1 modelo' : `${count} modelos`}
+                  {count === 1 ? t('site.events.countOne') : t('site.events.countOther', { n: count })}
                   <ArrowRight />
                 </span>
               </span>

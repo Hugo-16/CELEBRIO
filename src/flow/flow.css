@@ -433,129 +433,11 @@
   font-weight: 500;
 }
 
-/* Personalização (placeholder configurável) */
-.custom {
-  display: grid;
-  gap: clamp(1.75rem, 1rem + 3vw, 3.5rem);
-  align-items: start;
-}
-@media (min-width: 860px) {
-  .custom {
-    grid-template-columns: 18rem 1fr;
-  }
-}
-.custom__summary {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 1rem;
-  align-items: center;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--paper);
-}
-@media (min-width: 860px) {
-  .custom__summary {
-    grid-template-columns: 1fr;
-    position: sticky;
-    top: calc(var(--header-h) + 1rem);
-  }
-}
-.custom__stage {
-  display: grid;
-  place-items: center;
-  padding: 0.9rem;
-  border-radius: var(--radius);
-  background-color: var(--backdrop);
-}
-.custom__stage .invite {
-  width: 88%;
-}
-.custom__name {
-  font-family: var(--font-serif);
-  font-size: var(--step-2);
-  line-height: 1.1;
-  margin-top: 0.2rem;
-}
-.custom__cat {
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-}
-.custom__change {
-  display: inline-block;
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
-}
-.custom__notice {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
-  border-radius: var(--radius-lg);
-  background: var(--cream);
-  color: var(--ink);
-}
-.custom__title {
-  font-size: var(--step-2);
-}
-.custom__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-.custom__next {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-.custom__next li {
-  display: grid;
-  grid-template-columns: 2.25rem 1fr;
-  gap: 0.9rem;
-  align-items: start;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-.custom__next strong {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-right: 0.6rem;
-}
-.custom__num {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background: var(--indigo-100);
-  color: var(--indigo);
-  font-family: var(--font-serif);
-  font-weight: 600;
-}
-.custom__ftext {
-  display: block;
-  margin-top: 0.2rem;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-}
-
 /* miniaturas: só o essencial do convite, para o texto não transbordar */
 .mini__stage .invite__text,
 .mini__stage .invite__city,
 .mini__stage .invite__subtitle {
   display: none;
-}
-@media (max-width: 859px) {
-  .custom__stage .invite__text,
-  .custom__stage .invite__city {
-    display: none;
-  }
 }
 @media (max-width: 400px) {
   .steps__label {
@@ -566,7 +448,4 @@
 
 .detail__price {
   margin-top: 1.25rem;
-}
-.custom__price {
-  margin-top: 0.75rem;
 }

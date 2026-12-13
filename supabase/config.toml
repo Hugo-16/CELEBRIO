@@ -1,0 +1,3 @@
+# Configuração mínima para o Supabase CLI (supabase link / functions deploy)
+[functions.mp-webhook]
+verify_jwt = false

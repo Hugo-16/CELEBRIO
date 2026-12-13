@@ -1,111 +1,111 @@
 import type { CSSProperties } from 'react'
 import { styleLabel, type EventCategory } from '../content/events'
-import { copy } from '../content/copy'
-import { templatesByCategory, themes, type InviteTemplate } from '../content/templates'
+import { templateTitle, templatesByCategory, themes, type InviteTemplate } from '../content/templates'
 import { paths } from '../lib/router'
 import { saveSelection } from '../lib/platform'
+import { tx, useLang, useT } from '../i18n'
 import { InviteCard } from '../components/InviteCard'
 import { PhoneFrame } from '../components/PhoneFrame'
 import { Price } from '../components/Price'
 import { ArrowRight } from '../components/Icons'
 import { FlowLayout } from './FlowLayout'
+import { Slotted } from './Slotted'
 
 type Props = { category: EventCategory; template: InviteTemplate }
 
-const paletteNames: Record<keyof typeof themes, string> = {
-  creme: 'Papel creme com detalhes em vinho',
-  champanhe: 'Papel champanhe com tinta vinho',
-  porcelana: 'Papel porcelana com detalhes em índigo',
-  indigo: 'Fundo índigo com letras em creme',
-  vinho: 'Fundo vinho com letras em creme',
-}
-
-/** Etapa 3: detalhes do modelo escolhido */
-export function DetailPage({ category, template: t }: Props) {
-  const others = templatesByCategory(category.id).filter((o) => o.id !== t.id)
+/** Etapa 3: detalhes do modelo escolhido. "Continuar" leva ao assistente de criação (#/criar). */
+export function DetailPage({ category, template: tpl }: Props) {
+  const t = useT()
+  const { lang } = useLang()
+  const others = templatesByCategory(category.id).filter((o) => o.id !== tpl.id)
+  const name = tx(category.name, lang)
+  const phrase = tx(category.phrase, lang)
+  const title = templateTitle(tpl, lang)
 
   return (
     <FlowLayout
       step={2}
       category={category.id}
-      template={t.id}
-      back={{ href: paths.models(category.id), label: `Voltar aos modelos de ${category.phrase}` }}
-      eyebrow={`${category.name} · ${t.styles.map(styleLabel).join(' · ')}`}
+      template={tpl.id}
+      back={{ href: paths.models(category.id), label: t('site.flow.detail.back', { event: phrase }) }}
+      eyebrow={`${name} · ${tpl.styles.map((s) => styleLabel(s)).join(' · ')}`}
       title={
-        <>
-          Modelo <span className="script flow__script">{t.name}</span>
-        </>
+        <Slotted text={t('site.flow.detail.title')}>
+          <span className="script flow__script">{title}</span>
+        </Slotted>
       }
-      lead="Ótima escolha! Confira os detalhes do convite com calma antes de seguir."
-      docTitle={`Modelo ${t.name}`}
+      lead={t('site.flow.detail.lead')}
+      docTitle={t('site.flow.detail.title', { name: title })}
     >
       <div className="detail">
-        <div className="detail__visual" style={{ '--backdrop': themes[t.theme].backdrop } as CSSProperties}>
+        <div className="detail__visual" style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
           <div className="detail__paper">
-            <InviteCard template={t} decorative />
+            <InviteCard template={tpl} decorative />
           </div>
           <div className="detail__phone">
-            <PhoneFrame label={`Convite ${t.name} no celular, com dados de exemplo`}>
-              <InviteCard key={t.id} template={t} variant="screen" />
+            <PhoneFrame label={t('site.flow.detail.phoneLabel', { name: title })}>
+              <InviteCard key={tpl.id} template={tpl} variant="screen" />
             </PhoneFrame>
           </div>
         </div>
 
         <div className="detail__info">
-          <p className="detail__desc">{t.description}</p>
+          <p className="detail__desc">{tx(tpl.description, lang)}</p>
           <Price className="detail__price" />
 
           <dl className="detail__facts">
             <div>
-              <dt>Evento</dt>
-              <dd>{category.name}</dd>
+              <dt>{t('site.flow.detail.event')}</dt>
+              <dd>{name}</dd>
             </div>
             <div>
-              <dt>Estilo</dt>
-              <dd>{t.styles.map(styleLabel).join(', ')}</dd>
+              <dt>{t('site.flow.detail.style')}</dt>
+              <dd>{tpl.styles.map((s) => styleLabel(s)).join(', ')}</dd>
             </div>
             <div>
-              <dt>Cores</dt>
-              <dd>{paletteNames[t.theme]}</dd>
+              <dt>{t('site.flow.detail.colors')}</dt>
+              <dd>{t(`site.palettes.${tpl.theme}`)}</dd>
             </div>
             <div>
-              <dt>Formato</dt>
-              <dd>Convite digital para celular, aberto por um link</dd>
+              <dt>{t('site.flow.detail.format')}</dt>
+              <dd>{t('site.flow.detail.formatValue')}</dd>
             </div>
           </dl>
 
-          <h2 className="detail__subtitle">O que vai no convite</h2>
+          <h2 className="detail__subtitle">{t('site.flow.detail.includesTitle')}</h2>
           <ul className="detail__list">
-            <li>{t.sample.names.length > 1 ? 'Nomes de quem celebra' : 'Nome de quem celebra ou título do evento'}</li>
-            <li>Data, dia da semana e horário</li>
-            <li>Local da celebração</li>
-            <li>Mensagem para os convidados</li>
-            <li>Informações extras, como traje, mapa ou recados</li>
+            <li>
+              {tpl.sample.names.length > 1 ? t('site.flow.detail.includesNames') : t('site.flow.detail.includesName')}
+            </li>
+            <li>{t('site.flow.detail.includesDate')}</li>
+            <li>{t('site.flow.detail.includesPlace')}</li>
+            <li>{t('site.flow.detail.includesMessage')}</li>
+            <li>{t('site.flow.detail.includesExtras')}</li>
           </ul>
 
           <div className="detail__actions">
             <a
-              href={paths.customize(category.id, t.id)}
+              href={paths.create(tpl.id, category.id)}
               className="btn btn--primary"
-              onClick={() => saveSelection(t)}
+              onClick={() => saveSelection(tpl)}
             >
-              Continuar com este modelo
+              {t('site.flow.detail.continue')}
               <ArrowRight />
             </a>
             <a href={paths.models(category.id)} className="btn">
-              Ver outros modelos
+              {t('site.flow.detail.others')}
             </a>
           </div>
 
           <p className="gallery__note">
-            <span className="badge">Demonstração</span> {copy.gallery.note}
+            <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
           </p>
         </div>
       </div>
 
       {others.length > 0 && (
         <div className="detail__others">
-          <h2 className="detail__subtitle">Outros modelos de {category.phrase}</h2>
+          <h2 className="detail__subtitle">{t('site.flow.detail.othersTitle', { event: phrase })}</h2>
           <ul className="mini" role="list">
             {others.map((o) => (
               <li key={o.id}>
@@ -117,7 +117,7 @@ export function DetailPage({ category, template: t }: Props) {
                   <span className="mini__stage">
                     <InviteCard template={o} decorative />
                   </span>
-                  <span className="mini__name">{o.name}</span>
+                  <span className="mini__name">{templateTitle(o, lang)}</span>
                 </a>
               </li>
             ))}

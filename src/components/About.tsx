@@ -1,9 +1,10 @@
-import { copy } from '../content/copy'
+import { useT } from '../i18n'
 import { LilyMark } from './LilyMark'
 import { FoldTitle } from './FoldTitle'
 import './About.css'
 
 export function About() {
+  const t = useT()
   return (
     <section id="sobre" className="section about" aria-labelledby="sobre-title">
       <div className="container about__grid">
@@ -13,16 +14,16 @@ export function About() {
           </div>
         </div>
         <div data-reveal>
-          <p className="eyebrow">{copy.about.eyebrow}</p>
+          <p className="eyebrow">{t('site.about.eyebrow')}</p>
           <h2 id="sobre-title" className="section-title">
-            <FoldTitle text={copy.about.title} />
+            <FoldTitle text={t('site.about.title')} />
           </h2>
-          {copy.about.text.map((p) => (
-            <p key={p.slice(0, 20)} className="about__text">
-              {p}
+          {(['p1', 'p2'] as const).map((p) => (
+            <p key={p} className="about__text">
+              {t(`site.about.${p}`)}
             </p>
           ))}
-          <p className="about__sign script">com carinho, Celebrio</p>
+          <p className="about__sign script">{t('site.about.sign')}</p>
         </div>
       </div>
     </section>

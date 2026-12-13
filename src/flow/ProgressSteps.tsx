@@ -1,4 +1,5 @@
 import { paths } from '../lib/router'
+import { useT } from '../i18n'
 
 export type FlowStep = 0 | 1 | 2 | 3
 
@@ -8,10 +9,11 @@ type Props = {
   template?: string
 }
 
-const labels = ['Evento', 'Modelo', 'Detalhes', 'Personalização']
+const steps = ['event', 'model', 'details', 'personalize'] as const
 
 /** Indicador de etapas. Etapas já concluídas viram links para voltar. */
 export function ProgressSteps({ current, category, template }: Props) {
+  const t = useT()
   const hrefFor = (i: number) => {
     if (i === 0) return paths.events()
     if (i === 1 && category) return paths.models(category)
@@ -20,9 +22,10 @@ export function ProgressSteps({ current, category, template }: Props) {
   }
 
   return (
-    <nav className="steps" aria-label="Etapas da escolha do convite">
+    <nav className="steps" aria-label={t('site.flow.steps.nav')}>
       <ol>
-        {labels.map((label, i) => {
+        {steps.map((id, i) => {
+          const label = t(`site.flow.steps.${id}`)
           const state = i < current ? 'done' : i === current ? 'current' : 'todo'
           const href = state === 'done' ? hrefFor(i) : undefined
           const content = (
@@ -37,16 +40,14 @@ export function ProgressSteps({ current, category, template }: Props) {
                 )}
               </span>
               <span className="steps__label">
-                <span className="visually-hidden">
-                  Etapa {i + 1} de {labels.length}:{' '}
-                </span>
+                <span className="visually-hidden">{t('site.flow.steps.stepOf', { n: i + 1, total: steps.length })} </span>
                 {label}
-                {state === 'done' && <span className="visually-hidden"> (concluída)</span>}
+                {state === 'done' && <span className="visually-hidden"> {t('site.flow.steps.done')}</span>}
               </span>
             </>
           )
           return (
-            <li key={label} className={`steps__item is-${state}`} aria-current={state === 'current' ? 'step' : undefined}>
+            <li key={id} className={`steps__item is-${state}`} aria-current={state === 'current' ? 'step' : undefined}>
               {href ? (
                 <a href={href} className="steps__link">
                   {content}

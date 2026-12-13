@@ -1,4 +1,5 @@
 import { siteConfig } from '../config/site'
+import { useT } from '../i18n'
 import { Logo } from './Logo'
 import { Ornament } from './Ornament'
 import './Footer.css'
@@ -6,6 +7,7 @@ import './Footer.css'
 const YEAR = new Date().getFullYear()
 
 export function Footer() {
+  const t = useT()
   const { contact, social } = siteConfig
   const hasContact = Boolean(contact.email || contact.whatsapp)
   return (
@@ -14,18 +16,18 @@ export function Footer() {
         <Ornament type="line" className="footer__line" />
         <div className="footer__grid">
           <div className="footer__brand">
-            <a href="#inicio" className="footer__logo" aria-label={`${siteConfig.brand.name}, voltar ao início`}>
+            <a href="#inicio" className="footer__logo" aria-label={t('site.brand.backHome', { brand: siteConfig.brand.name })}>
               <Logo />
             </a>
-            <p className="footer__desc">{siteConfig.brand.descriptor}.</p>
+            <p className="footer__desc">{t('site.brand.descriptor')}.</p>
           </div>
 
-          <nav aria-label="Rodapé" className="footer__nav">
-            <p className="footer__label">Navegação</p>
+          <nav aria-label={t('site.footer.nav')} className="footer__nav">
+            <p className="footer__label">{t('site.footer.navigation')}</p>
             <ul>
               {siteConfig.nav.map((n) => (
                 <li key={n.href}>
-                  <a href={n.href}>{n.label}</a>
+                  <a href={n.href}>{t(`site.nav.${n.id}`)}</a>
                 </li>
               ))}
             </ul>
@@ -33,7 +35,7 @@ export function Footer() {
 
           {(hasContact || social.length > 0) && (
             <div className="footer__nav">
-              <p className="footer__label">Contato</p>
+              <p className="footer__label">{t('site.footer.contact')}</p>
               <ul>
                 {contact.email && (
                   <li>
@@ -60,9 +62,9 @@ export function Footer() {
         </div>
         <div className="footer__bottom">
           <p>
-            © {YEAR} {siteConfig.brand.name}. Modelos exibidos são demonstrações.
+            © {YEAR} {siteConfig.brand.name}. {t('site.footer.demo')}
           </p>
-          <a href="#inicio">Voltar ao topo ↑</a>
+          <a href="#inicio">{t('site.footer.top')}</a>
         </div>
       </div>
     </footer>

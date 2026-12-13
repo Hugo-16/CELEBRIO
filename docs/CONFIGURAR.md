@@ -1,0 +1,104 @@
+# Como ligar contas, Google, tradução e pagamento
+
+Enquanto nada disto estiver configurado, a plataforma funciona em **modo demonstração**:
+o cliente cria o convite, "entra", edita, cadastra convidados e até "paga", mas tudo fica
+salvo só no navegador dele. Siga os passos abaixo, na ordem, para virar o serviço real.
+
+Custo inicial: zero. Supabase, DeepL (até 500 mil caracteres por mês) e Google têm
+planos grátis; o Mercado Pago cobra só a taxa de cada venda.
+
+---
+
+## 1. Supabase (contas, banco de dados e fotos)
+
+1. Crie uma conta em https://supabase.com e um projeto novo (região **São Paulo**).
+   Guarde a senha do banco num lugar seguro.
+2. No projeto, abra **SQL Editor › New query**, cole todo o conteúdo de
+   `supabase/migrations/0001_plataforma.sql` e clique em **Run**.
+   Isso cria as tabelas (convites, convidados, fotos, pagamentos), as regras de acesso
+   e as duas pastas de arquivos.
+3. Em **Project Settings › API**, copie:
+   - **Project URL** (ex.: `https://abcd1234.supabase.co`)
+   - **anon public key**
+   Essas duas são públicas por natureza e podem ir para o site.
+   **Nunca** coloque a `service_role key` no site nem no GitHub.
+4. Em **Authentication › URL Configuration**:
+   - **Site URL**: `https://hugo-16.github.io/CELEBRIO/`
+   - **Redirect URLs**: adicione `https://hugo-16.github.io/CELEBRIO/**` e,
+     para testar no computador, `http://localhost:5173/**`
+5. Em **Authentication › Providers › Email**, deixe ligado (é o "link mágico" por e-mail).
+
+## 2. Entrar com Google
+
+1. Acesse https://console.cloud.google.com, crie um projeto (ex.: "Celebrio").
+2. **APIs e serviços › Tela de consentimento OAuth**: tipo **Externo**, nome "Celebrio",
+   seu e-mail de suporte, e publique o app (status "Em produção").
+3. **APIs e serviços › Credenciais › Criar credenciais › ID do cliente OAuth**:
+   - Tipo: **Aplicativo da Web**
+   - Origens JavaScript autorizadas: `https://hugo-16.github.io`
+   - URIs de redirecionamento autorizados:
+     `https://SEU-PROJETO.supabase.co/auth/v1/callback`
+     (o endereço exato aparece no Supabase, no passo seguinte)
+4. Copie o **ID do cliente** e a **Chave secreta**.
+5. No Supabase, **Authentication › Providers › Google**: ligue, cole os dois valores e salve.
+
+## 3. Publicar o site já conectado
+
+No GitHub, em **Settings › Secrets and variables › Actions › aba Variables**, crie:
+
+| Nome | Valor |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Project URL do passo 1.3 |
+| `VITE_SUPABASE_ANON_KEY` | anon public key do passo 1.3 |
+
+Depois rode **Actions › Deploy no GitHub Pages › Run workflow** (ou faça qualquer
+push na `main`). A partir daí o login com Google e o banco de verdade já funcionam.
+
+## 4. Tradução automática dos convites (DeepL)
+
+1. Crie uma conta em https://www.deepl.com/pro-api (plano **API Free**).
+2. Copie a chave de autenticação (a grátis termina em `:fx`).
+
+## 5. Pagamento (Mercado Pago, Pix e cartão)
+
+1. Em https://www.mercadopago.com.br/developers/panel crie uma aplicação
+   (produto: **Checkout Pro**).
+2. Em **Credenciais de produção**, copie o **Access Token** (`APP_USR-...`).
+   Para testar antes, use as credenciais de teste.
+3. Em **Webhooks**, cadastre a URL
+   `https://SEU-PROJETO.supabase.co/functions/v1/mp-webhook`
+   com o evento **Pagamentos**.
+
+## 6. Enviar as funções do servidor
+
+Precisa do Supabase CLI no computador (https://supabase.com/docs/guides/cli).
+Na pasta do projeto:
+
+```bash
+supabase login
+supabase link --project-ref SEU-PROJETO
+
+supabase secrets set \
+  DEEPL_API_KEY="sua-chave-deepl" \
+  MP_ACCESS_TOKEN="APP_USR-..." \
+  SITE_URL="https://hugo-16.github.io/CELEBRIO/" \
+  SITE_ORIGIN="https://hugo-16.github.io" \
+  INVITE_PRICE="57.90"
+
+supabase functions deploy translate
+supabase functions deploy create-checkout
+supabase functions deploy mp-webhook --no-verify-jwt
+```
+
+Se preferir, eu (Claude) posso rodar esses comandos por você no seu computador.
+
+## O que cada peça faz
+
+| Peça | Para quê |
+| --- | --- |
+| Supabase Auth | Contas, "Entrar com Google" e link por e-mail |
+| Tabelas + regras (RLS) | Cada casal só vê e edita os próprios convites; convidados só leem o convite publicado e respondem a confirmação |
+| Storage | Fotos do casal (`invite-media`) e fotos enviadas pelos convidados (`guest-photos`) |
+| `translate` | Traduz os textos do convite para as línguas escolhidas (DeepL) |
+| `create-checkout` | Abre o pagamento de R$ 57,90 no Mercado Pago |
+| `mp-webhook` | Recebe a confirmação do Mercado Pago e publica o convite (só o servidor consegue marcar como pago) |

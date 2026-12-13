@@ -1,29 +1,33 @@
-import { copy } from '../content/copy'
 import { faq } from '../content/faq'
+import { tx, useLang, useT } from '../i18n'
+import { formatInvitePrice } from '../lib/price'
 import { Plus } from './Icons'
 import { FoldTitle } from './FoldTitle'
 import './Faq.css'
 
 export function Faq() {
+  const t = useT()
+  const { lang } = useLang()
+  const price = formatInvitePrice(lang)
   return (
     <section id="perguntas" className="section faq" aria-labelledby="faq-title">
       <div className="container faq__grid">
         <div className="section-head" data-reveal>
-          <p className="eyebrow">{copy.faq.eyebrow}</p>
+          <p className="eyebrow">{t('site.faq.eyebrow')}</p>
           <h2 id="faq-title" className="section-title">
-            <FoldTitle text={copy.faq.title} />
+            <FoldTitle text={t('site.faq.title')} />
           </h2>
         </div>
         <div className="faq__list" data-reveal>
           {faq.map((item) => (
-            <details key={item.q} className="faq__item" name="faq">
+            <details key={item.id} className="faq__item" name="faq">
               <summary>
-                <span>{item.q}</span>
+                <span>{tx(item.q, lang)}</span>
                 <span className="faq__icon" aria-hidden="true">
                   <Plus />
                 </span>
               </summary>
-              <p className="faq__answer">{item.a}</p>
+              <p className="faq__answer">{tx(item.a, lang).replace('{price}', price)}</p>
             </details>
           ))}
         </div>

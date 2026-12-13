@@ -25,11 +25,13 @@ caminhos relativos, então funciona também dentro de uma subpasta.
 | O quê | Arquivo |
 | --- | --- |
 | Contato, redes sociais, link de lista de espera, navegação, efeitos | `src/config/site.ts` |
-| Textos das seções | `src/content/copy.ts` |
+| Textos do site e do painel, nas 6 línguas | `src/i18n/site/*.ts` e `src/i18n/app/*.ts` |
 | Categorias de evento e estilos dos filtros | `src/content/events.ts` |
 | Modelos de convite por categoria (nomes, cores, dados de exemplo) | `src/content/templates.ts` |
 | Ilustrações das categorias e dos convites | `src/components/EventMotifs.tsx` e `src/components/Ornament.tsx` |
-| Integrações futuras (personalização, pagamento, RSVP) | `platform` em `src/config/site.ts` e `src/lib/platform.ts` |
+| Preço do convite | `pricing.invitePrice` em `src/config/site.ts` |
+| Plataforma (criação, painel, convite do convidado) | `src/app/` |
+| Banco, login, tradução e pagamento | `supabase/` (veja `docs/CONFIGURAR.md`) |
 | Perguntas frequentes | `src/content/faq.ts` |
 | Cores, fontes, espaçamentos e curvas de animação | `src/styles/tokens.css` e `src/lib/motion.ts` |
 
@@ -57,13 +59,21 @@ Rotas por hash, que funcionam no GitHub Pages sem configuração extra (`src/lib
 1. `#/convites`: escolha do tipo de evento
 2. `#/convites/<categoria>?estilo=<estilo>`: modelos da categoria, com filtros
 3. `#/convites/<categoria>/<modelo>`: detalhes do modelo
-4. `#/convites/<categoria>/<modelo>/personalizar`: personalização e contratação
+4. `#/criar?modelo=<modelo>`: assistente de criação em 4 passos (sem login)
+5. `#/entrar`: login com Google ou link por e-mail
+6. `#/painel/<id>/<seção>`: painel com editor, convidados, confirmações, mesas, fotos e pagamento
+7. `#/c/<endereço>?g=<código>`: convite do convidado (envelope animado e confirmação)
 
 Para incluir um modelo novo, basta acrescentar um item em `src/content/templates.ts`
 com o `category` de uma categoria existente. Ele aparece na listagem, nos filtros e
-ganha página própria automaticamente. A etapa 4 mostra "em breve" enquanto
-`platform.personalization` e `platform.checkout` estiverem desligados; ao ligar e
-informar a URL, o botão leva o cliente para o serviço com `?modelo=` e `?evento=`.
+ganha página própria automaticamente.
+
+## Modo demonstração e servidor
+
+Sem as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`, a plataforma roda em
+**modo demonstração**: tudo fica salvo só no navegador e o pagamento é simulado.
+Com elas, usa o Supabase (contas, Google, banco, fotos), a tradução automática (DeepL)
+e o Mercado Pago. O passo a passo está em [`docs/CONFIGURAR.md`](docs/CONFIGURAR.md).
 
 ## Estrutura
 

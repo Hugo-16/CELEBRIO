@@ -1,6 +1,6 @@
 import { useRef } from 'react'
-import { copy } from '../content/copy'
-import { findTemplate, styleSummary, templates } from '../content/templates'
+import { useT } from '../i18n'
+import { findTemplate, styleSummary, templateTitle, templates } from '../content/templates'
 import { gsap, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
@@ -18,6 +18,7 @@ export function Featured() {
   const root = useRef<HTMLElement>(null)
   const tlRef = useRef<gsap.core.Timeline | null>(null)
   const featured = findTemplate('sereno') ?? templates[0]
+  const t = useT()
 
   useGSAP(
     () => {
@@ -60,26 +61,26 @@ export function Featured() {
     <section className="section featured" ref={root} aria-labelledby="destaque-title">
       <div className="container featured__grid">
         <div className="featured__copy" data-reveal>
-          <p className="eyebrow">{copy.featured.eyebrow}</p>
+          <p className="eyebrow">{t('site.featured.eyebrow')}</p>
           <h2 id="destaque-title" className="section-title">
-            <FoldTitle text={copy.featured.title} />
+            <FoldTitle text={t('site.featured.title')} />
           </h2>
-          <p className="section-lead">{copy.featured.lead}</p>
+          <p className="section-lead">{t('site.featured.lead')}</p>
           <ul className="featured__facts" role="list">
             <li>
-              <span>Modelo</span> {featured.name} · {styleSummary(featured)}
+              <span>{t('site.featured.model')}</span> {templateTitle(featured)} · {styleSummary(featured)}
             </li>
             <li>
-              <span>Paleta</span> ameixa profundo e amarelo suave
+              <span>{t('site.featured.palette')}</span> {t('site.featured.paletteValue')}
             </li>
             <li>
-              <span>Leitura</span> pensada para telas de celular
+              <span>{t('site.featured.reading')}</span> {t('site.featured.readingValue')}
             </li>
           </ul>
           {!reduced && (
             <button type="button" className="btn featured__replay" onClick={replay}>
               <Replay />
-              {copy.featured.replay}
+              {t('site.featured.replay')}
             </button>
           )}
         </div>
@@ -87,7 +88,7 @@ export function Featured() {
         <div className="featured__stage">
           <PhoneFrame
             className="featured__phone"
-            label={`Convite de demonstração do modelo ${featured.name} aberto no celular`}
+            label={t('site.featured.phoneLabel', { name: templateTitle(featured) })}
           >
             <div className="env-scene">
               <div className="env" aria-hidden="true">

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
-import { copy } from '../content/copy'
+import { tx, useLang, useT } from '../i18n'
 import { findCategory } from '../content/events'
-import { showcaseTemplates, styleSummary, themes } from '../content/templates'
+import { showcaseTemplates, styleSummary, templateTitle, themes } from '../content/templates'
 import { paths } from '../lib/router'
 import { InviteCard } from './InviteCard'
 import GlareHover from './reactbits/GlareHover'
@@ -12,28 +12,30 @@ import './Gallery.css'
 
 export function Gallery() {
   const [index, setIndex] = useState<number | null>(null)
+  const t = useT()
+  const { lang } = useLang()
 
   return (
     <section id="modelos" className="section gallery" aria-labelledby="modelos-title">
       <div className="container">
         <div className="section-head gallery__head" data-reveal>
-          <p className="eyebrow">{copy.gallery.eyebrow}</p>
+          <p className="eyebrow">{t('site.gallery.eyebrow')}</p>
           <h2 id="modelos-title" className="section-title">
-            <FoldTitle text={copy.gallery.title} />
+            <FoldTitle text={t('site.gallery.title')} />
           </h2>
-          <p className="section-lead">{copy.gallery.lead}</p>
+          <p className="section-lead">{t('site.gallery.lead')}</p>
         </div>
       </div>
 
       <ul className="gallery__list" role="list">
-        {showcaseTemplates.map((t, i) => (
-          <li key={t.id} className="gallery__item" data-reveal>
+        {showcaseTemplates.map((tpl, i) => (
+          <li key={tpl.id} className="gallery__item" data-reveal>
             <button
               type="button"
               className="gcard"
               onClick={() => setIndex(i)}
               aria-haspopup="dialog"
-              style={{ '--backdrop': themes[t.theme].backdrop } as CSSProperties}
+              style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}
             >
               <span className="gcard__stage">
                 {/* brilho acetinado de papel ao passar o mouse (GlareHover, React Bits) */}
@@ -51,17 +53,18 @@ export function Gallery() {
                   rimGlint={false}
                   transitionDuration={900}
                 >
-                  <InviteCard template={t} decorative className="gcard__invite" />
+                  <InviteCard template={tpl} decorative className="gcard__invite" />
                 </GlareHover>
               </span>
               <span className="gcard__body">
                 <span className="gcard__style">
-                  {findCategory(t.category)?.name ?? styleSummary(t)}
+                  {tx(findCategory(tpl.category)?.name, lang) || styleSummary(tpl)}
                 </span>
-                <span className="gcard__name">{t.name}</span>
-                <span className="gcard__desc">{t.description}</span>
+                <span className="gcard__name">{templateTitle(tpl, lang)}</span>
+                <span className="gcard__desc">{tx(tpl.description, lang)}</span>
                 <span className="gcard__cta">
-                  Ver prévia <span className="visually-hidden">do modelo {t.name}</span>
+                  {t('site.gallery.preview')}{' '}
+                  <span className="visually-hidden">{t('site.gallery.previewOf', { name: templateTitle(tpl, lang) })}</span>
                 </span>
               </span>
             </button>
@@ -71,11 +74,11 @@ export function Gallery() {
 
       <div className="container">
         <p className="gallery__note">
-          <span className="badge">Demonstração</span> {copy.gallery.note}
+          <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
         </p>
         <div className="gallery__more">
           <a href={paths.events()} className="btn btn--primary">
-            {copy.gallery.all}
+            {t('site.gallery.all')}
             <ArrowRight />
           </a>
         </div>
