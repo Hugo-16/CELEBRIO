@@ -530,14 +530,14 @@
 }
 
 /* revelação ao rolar: só opacidade e deslocamento (leve no celular) */
-[data-reveal] {
+[data-iv-reveal] {
   opacity: 0;
   transform: translateY(18px);
   transition:
     opacity 800ms var(--iv-ease) var(--d, 0ms),
     transform 800ms var(--iv-ease) var(--d, 0ms);
 }
-[data-reveal].is-in {
+[data-iv-reveal].is-in {
   opacity: 1;
   transform: none;
 }
@@ -1056,7 +1056,7 @@
     animation: none !important;
     transition: none !important;
   }
-  [data-reveal],
+  [data-iv-reveal],
   .iv-swatches li {
     opacity: 1;
     transform: none;
