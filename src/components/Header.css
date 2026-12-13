@@ -22,6 +22,7 @@
 }
 .header__brand {
   display: inline-flex;
+  flex-shrink: 0;
   text-decoration: none;
   border-radius: var(--radius-sm);
 }
@@ -37,7 +38,7 @@
 }
 .header__nav ul {
   display: flex;
-  gap: clamp(1rem, 0.2rem + 1.4vw, 2rem);
+  gap: clamp(0.75rem, 0.1rem + 0.75vw, 1.3rem);
 }
 .header__nav a {
   position: relative;
@@ -48,6 +49,7 @@
   color: var(--ink);
   text-decoration: none;
   letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 .header__nav a::after {
   content: '';
@@ -71,6 +73,49 @@
 
 .header__cta {
   display: none;
+}
+
+/* idioma + entrar + botão principal, à direita */
+.header__actions {
+  display: none;
+  align-items: center;
+  gap: 0.65rem;
+}
+.header__lang {
+  color: var(--ink);
+}
+.header__lang select {
+  border-color: var(--line);
+  padding: 0.32rem 0.55rem;
+}
+.header__lang select:hover {
+  border-color: var(--line-strong);
+}
+.header__signin {
+  position: relative;
+  display: inline-block;
+  padding: 0.5rem 0.1rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--wine);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.header__signin::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease);
+}
+.header__signin:hover::after {
+  transform: scaleX(1);
 }
 
 .header__toggle {
@@ -141,6 +186,29 @@
   display: inline-grid;
   animation: toggle-in 300ms var(--ease);
 }
+.header__panel-extra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.25rem 0;
+  border-top: 1px solid var(--line);
+  animation: menu-item-in 360ms var(--ease) both;
+  animation-delay: 290ms;
+}
+.header__panel-extra .header__lang select {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+}
+.header__panel .header__panel-extra .header__signin {
+  padding: 0.75rem 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--wine);
+}
+.header__panel.is-closing .header__panel-extra {
+  animation: none;
+}
 .header__panel li + li {
   border-top: 1px solid var(--line);
 }
@@ -205,16 +273,42 @@
 @media (min-width: 960px) {
   .header__nav {
     display: block;
+    flex-shrink: 0;
+  }
+  .header__actions {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .header__cta {
+    display: inline-flex;
+    min-height: 44px;
+    padding-inline: 1.15rem;
+    white-space: nowrap;
   }
   .header__toggle,
   .header__panel {
     display: none !important;
   }
-}
-@media (min-width: 1140px) {
-  .header__cta {
-    display: inline-flex;
-    min-height: 44px;
-    padding-inline: 1.25rem;
+  .header__bar {
+    gap: 0.75rem;
+  }
+  /* quando os rótulos do idioma não cabem (ver Header.tsx): sai o link
+     "Início", depois o botão principal; se ainda faltar espaço, o menu
+     recolhe como no celular */
+  .header:is(.is-fit-1, .is-fit-2) .header__nav-home {
+    display: none;
+  }
+  .header.is-fit-2 .header__cta {
+    display: none;
+  }
+  .header.is-fit-3 .header__nav,
+  .header.is-fit-3 .header__actions {
+    display: none;
+  }
+  .header.is-fit-3 .header__toggle {
+    display: inline-grid !important;
+  }
+  .header.is-fit-3 .header__panel:not([hidden]) {
+    display: block !important;
   }
 }

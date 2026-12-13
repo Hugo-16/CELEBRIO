@@ -1,6 +1,7 @@
 /** Textos da plataforma (criação, painel e convite) em português do Brasil. Define as chaves. */
 const dict = {
   common: {
+    skip: 'Pular para o conteúdo',
     language: 'Idioma',
     save: 'Salvar',
     saving: 'Salvando…',

@@ -1,44 +1,47 @@
-import { copy } from '../content/copy'
+import { useT } from '../i18n'
 import { FoldTitle } from './FoldTitle'
 import './Benefits.css'
 
+const items = ['mobile', 'yours', 'share']
+/** recursos do painel (confirmação de presença, lista de convidados) */
+const extras = ['rsvp', 'guests']
+
 export function Benefits() {
-  const now = copy.benefits.items.filter((b) => !b.soon)
-  const soon = copy.benefits.items.filter((b) => b.soon)
+  const t = useT()
   return (
     <section className="section benefits" aria-labelledby="dif-title">
       <div className="container benefits__grid">
         <div className="section-head" data-reveal>
-          <p className="eyebrow">{copy.benefits.eyebrow}</p>
+          <p className="eyebrow">{t('site.benefits.eyebrow')}</p>
           <h2 id="dif-title" className="section-title">
-            <FoldTitle text={copy.benefits.title} />
+            <FoldTitle text={t('site.benefits.title')} />
           </h2>
         </div>
 
         <ul className="benefits__list" role="list">
-          {now.map((b, i) => (
-            <li key={b.title} className="benefit" data-reveal>
+          {items.map((id, i) => (
+            <li key={id} className="benefit" data-reveal>
               <span className="benefit__mark" aria-hidden="true">
                 {['i', 'ii', 'iii'][i]}
               </span>
               <div>
-                <h3 className="benefit__title">{b.title}</h3>
-                <p className="benefit__text">{b.text}</p>
+                <h3 className="benefit__title">{t(`site.benefits.items.${id}.title`)}</h3>
+                <p className="benefit__text">{t(`site.benefits.items.${id}.text`)}</p>
               </div>
             </li>
           ))}
         </ul>
 
         <div className="benefits__soon" data-reveal>
-          <p className="benefits__soon-label">Próximos passos da plataforma</p>
+          <p className="benefits__soon-label">{t('site.benefits.extrasLabel')}</p>
           <ul role="list">
-            {soon.map((b) => (
-              <li key={b.title} className="soon">
+            {extras.map((id) => (
+              <li key={id} className="soon">
                 <div>
-                  <h3 className="soon__title">{b.title}</h3>
-                  <p className="soon__text">{b.text}</p>
+                  <h3 className="soon__title">{t(`site.benefits.extras.${id}.title`)}</h3>
+                  <p className="soon__text">{t(`site.benefits.extras.${id}.text`)}</p>
                 </div>
-                <span className="badge badge--soon">Em desenvolvimento</span>
+                <span className="badge badge--soon">{t('site.benefits.extrasBadge')}</span>
               </li>
             ))}
           </ul>

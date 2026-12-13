@@ -20,13 +20,14 @@ import { SignIn } from './app/auth/SignIn'
 import { PanelPage } from './app/panel/PanelLayout'
 import { GuestPage } from './app/invite/GuestPage'
 import { PreviewPage } from './app/invite/PreviewPage'
-import { useLang } from './i18n'
+import { useLang, useT } from './i18n'
 
 export default function App() {
   const main = useRef<HTMLElement>(null)
   const route = useRoute()
   const key = routeKey(route)
   useLang() // redesenha o site ao trocar de idioma
+  const t = useT()
   useReveal(main, [key])
 
   // troca de página: volta ao topo; na página inicial, rola até a âncora pedida
@@ -58,7 +59,7 @@ export default function App() {
           main.current?.focus()
         }}
       >
-        Pular para o conteúdo
+        {t('common.skip')}
       </a>
       <Header isHome={route.name === 'home'} />
       <main id="conteudo" ref={main} tabIndex={-1} key={key} className="page-enter">

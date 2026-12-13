@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
-import { formatSampleDate, themes, type InviteTemplate } from '../content/templates'
+import { sampleIn, themes, type InviteTemplate } from '../content/templates'
+import { useLang, useT } from '../i18n'
 import { Ornament } from './Ornament'
 import './InviteCard.css'
 
@@ -18,9 +19,11 @@ type Props = {
  * miniaturas, celular e destaque.
  */
 export function InviteCard({ template, variant = 'card', decorative = false, className = '' }: Props) {
-  const { sample } = template
+  const { lang } = useLang()
+  const t = useT()
+  const sample = sampleIn(template, lang)
   const theme = themes[template.theme]
-  const { date, weekday } = formatSampleDate(sample.date)
+  const { date, weekday } = sample
   const [first, second] = sample.names
   const style = {
     '--inv-paper': theme.paper,
@@ -62,12 +65,9 @@ export function InviteCard({ template, variant = 'card', decorative = false, cla
 
         {variant === 'screen' && (
           <div className="invite__more">
-            <p className="invite__section-title">A celebração</p>
-            <p className="invite__text">
-              Esta área mostra como informações extras, como mapa, traje, lista de presentes ou recados,
-              podem aparecer no convite.
-            </p>
-            <p className="invite__sample-note">Convite de demonstração · dados de exemplo</p>
+            <p className="invite__section-title">{t('site.invite.sectionTitle')}</p>
+            <p className="invite__text">{t('site.invite.moreText')}</p>
+            <p className="invite__sample-note">{t('site.invite.sampleNote')}</p>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ProgressSteps, type FlowStep } from './ProgressSteps'
 import { ChevronLeft } from '../components/Icons'
+import { translate } from '../i18n'
 import './flow.css'
 
 type Props = {
@@ -25,7 +26,7 @@ export function FlowLayout({ step, category, template, back, eyebrow, title, lea
     // leva o foco ao título da nova etapa (leitores de tela anunciam a troca)
     headingRef.current?.focus({ preventScroll: true })
     return () => {
-      document.title = 'Celebrio · Convites digitais'
+      document.title = translate('site.meta.title')
     }
   }, [docTitle])
 

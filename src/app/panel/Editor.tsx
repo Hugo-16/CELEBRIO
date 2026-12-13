@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { templatesByCategory, themes, type ThemeName } from '../../content/templates'
+import { templatesByCategory, themes, type ThemeName, templateTitle } from '../../content/templates'
 import { InviteCard } from '../../components/InviteCard'
 import { LANGS, langInfo, useT, type Lang } from '../../i18n'
 import { paths } from '../../lib/router'
@@ -179,7 +179,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
                   onClick={() => setD({ templateId: m.id })}
                 >
                   <InviteCard template={m} decorative />
-                  <span>{m.name}</span>
+                  <span>{templateTitle(m)}</span>
                 </button>
               ))}
             </div>

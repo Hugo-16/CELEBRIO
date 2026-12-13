@@ -9,7 +9,7 @@ export const siteConfig = {
   brand: {
     name: 'Celebrio',
     wordmark: 'CELEBRIO',
-    descriptor: 'Convites digitais para todas as celebrações',
+    /** descrição curta: o texto de cada idioma fica em src/i18n/site → site.brand.descriptor */
   },
 
   /** Endereço público do site (usado em metatags quando definido) */
@@ -38,36 +38,23 @@ export const siteConfig = {
     // { label: 'Pinterest', url: 'https://pinterest.com/...' },
   ] as { label: string; url: string }[],
 
-  /** Navegação principal (âncoras da página inicial) */
+  /**
+   * Navegação principal (âncoras da página inicial). O rótulo de cada item
+   * vem do dicionário do site: site.nav.<id> (src/i18n/site).
+   */
   nav: [
-    { label: 'Início', href: '#inicio' },
-    { label: 'Escolha seu evento', href: '#/convites' },
-    { label: 'Modelos', href: '#modelos' },
-    { label: 'Como funciona', href: '#como-funciona' },
-    { label: 'Sobre', href: '#sobre' },
-    { label: 'Perguntas frequentes', href: '#perguntas' },
+    { id: 'home', href: '#inicio' },
+    { id: 'events', href: '#/convites' },
+    { id: 'models', href: '#modelos' },
+    { id: 'how', href: '#como-funciona' },
+    { id: 'about', href: '#sobre' },
+    { id: 'faq', href: '#perguntas' },
   ],
 
-  /**
-   * Etapas futuras da plataforma. Enquanto um recurso estiver desligado, a
-   * etapa "Personalização" mostra um aviso claro de "em breve", com os
-   * contatos acima (quando preenchidos). Ao integrar um serviço, preencha a
-   * URL e ligue o recurso: o botão passa a levar o cliente para lá com o
-   * modelo escolhido (veja src/lib/platform.ts).
-   */
   /** Preço único: todos os modelos custam o mesmo valor, sem variações */
   pricing: {
     invitePrice: 57.9,
     currency: 'BRL',
-  },
-
-  platform: {
-    /** Editor de personalização. A URL recebe ?modelo=<id>&evento=<categoria> */
-    personalization: { enabled: false, url: '' },
-    /** Contratação e pagamento. A URL recebe os mesmos parâmetros */
-    checkout: { enabled: false, url: '' },
-    /** Confirmação de presença dos convidados */
-    rsvp: { enabled: false },
   },
 
   /** Efeitos visuais opcionais */

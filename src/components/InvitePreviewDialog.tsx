@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
-import { copy } from '../content/copy'
-import { styleSummary, type InviteTemplate } from '../content/templates'
+import { tx, useLang, useT } from '../i18n'
+import { styleSummary, templateTitle, type InviteTemplate } from '../content/templates'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
 import { Price } from './Price'
@@ -21,6 +21,8 @@ type Props = {
  * e na etapa "Escolha o modelo". Setas do teclado trocam de modelo.
  */
 export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Props) {
+  const t = useT()
+  const { lang } = useLang()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
 
@@ -78,7 +80,7 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
     >
       {current && (
         <div className="preview__body">
-          <button type="button" className="preview__close" onClick={close} aria-label="Fechar prévia">
+          <button type="button" className="preview__close" onClick={close} aria-label={t('site.preview.close')}>
             <Close />
           </button>
           <div className="preview__phone preview__swap" key={`p-${current.id}`}>
@@ -89,24 +91,24 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
           <div className="preview__info preview__swap" key={`i-${current.id}`}>
             <p className="gcard__style">{styleSummary(current)}</p>
             <h3 id="preview-title" className="preview__title">
-              Modelo {current.name}
+              {t('site.preview.title', { name: templateTitle(current, lang) })}
             </h3>
-            <p className="preview__desc">{current.description}</p>
+            <p className="preview__desc">{tx(current.description, lang)}</p>
             <Price className="preview__price" />
-            <p className="preview__hint">Role dentro do celular para ver o convite completo.</p>
+            <p className="preview__hint">{t('site.preview.hint')}</p>
             {actions && <div className="preview__actions">{actions(current)}</div>}
             <p className="gallery__note">
-              <span className="badge">Demonstração</span> {copy.gallery.note}
+              <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
             </p>
             {items.length > 1 && (
               <div className="preview__nav">
-                <button type="button" className="btn" onClick={() => go(-1)} aria-label="Modelo anterior">
+                <button type="button" className="btn" onClick={() => go(-1)} aria-label={t('site.preview.prev')}>
                   <ChevronLeft />
                 </button>
                 <span className="preview__count" aria-live="polite">
-                  {index! + 1} de {items.length}
+                  {t('site.preview.count', { n: index! + 1, total: items.length })}
                 </span>
-                <button type="button" className="btn" onClick={() => go(1)} aria-label="Próximo modelo">
+                <button type="button" className="btn" onClick={() => go(1)} aria-label={t('site.preview.next')}>
                   <ChevronRight />
                 </button>
               </div>

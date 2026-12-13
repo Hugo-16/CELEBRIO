@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import { styleLabel } from '../content/events'
-import { themes, type InviteTemplate } from '../content/templates'
+import { templateTitle, themes, type InviteTemplate } from '../content/templates'
 import { paths } from '../lib/router'
+import { tx, useLang, useT } from '../i18n'
 import { InviteCard } from '../components/InviteCard'
 import { ArrowRight } from '../components/Icons'
 
@@ -11,36 +12,38 @@ type Props = {
 }
 
 /** Cartão de modelo na etapa 2: imagem, nome, descrição, estilo e as duas ações */
-export function TemplateCard({ template: t, onPreview }: Props) {
-  const titleId = `modelo-${t.id}`
+export function TemplateCard({ template: tpl, onPreview }: Props) {
+  const t = useT()
+  const { lang } = useLang()
+  const titleId = `modelo-${tpl.id}`
   return (
     <article className="tcard" aria-labelledby={titleId}>
       <button
         type="button"
         className="tcard__stage"
         onClick={onPreview}
-        style={{ '--backdrop': themes[t.theme].backdrop } as CSSProperties}
-        aria-label={`Visualizar o convite ${t.name}`}
+        style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}
+        aria-label={t('site.flow.card.view', { name: templateTitle(tpl, lang) })}
         aria-haspopup="dialog"
       >
-        <InviteCard template={t} decorative className="tcard__invite" />
+        <InviteCard template={tpl} decorative className="tcard__invite" />
       </button>
       <div className="tcard__body">
-        <ul className="tcard__tags" aria-label="Estilos">
-          {t.styles.map((s) => (
+        <ul className="tcard__tags" aria-label={t('site.flow.card.styles')}>
+          {tpl.styles.map((s) => (
             <li key={s}>{styleLabel(s)}</li>
           ))}
         </ul>
         <h2 id={titleId} className="tcard__name">
-          {t.name}
+          {templateTitle(tpl, lang)}
         </h2>
-        <p className="tcard__desc">{t.description}</p>
+        <p className="tcard__desc">{tx(tpl.description, lang)}</p>
         <div className="tcard__actions">
           <button type="button" className="btn btn--small" onClick={onPreview} aria-haspopup="dialog">
-            Visualizar convite
+            {t('site.flow.card.preview')}
           </button>
-          <a href={paths.detail(t.category, t.id)} className="btn btn--primary btn--small">
-            Escolher este modelo
+          <a href={paths.detail(tpl.category, tpl.id)} className="btn btn--primary btn--small">
+            {t('site.flow.models.choose')}
             <ArrowRight />
           </a>
         </div>

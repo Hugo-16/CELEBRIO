@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { eventCategories } from '../../content/events'
-import { templatesByCategory, themes } from '../../content/templates'
+import { templatesByCategory, themes, templateTitle } from '../../content/templates'
 import { InviteCard } from '../../components/InviteCard'
 import { LANGS, useLang, useT, type Lang } from '../../i18n'
 import { paths, navigate } from '../../lib/router'
@@ -155,7 +155,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
                     onClick={() => set({ templateId: m.id, content: { ...c, palette: m.theme } })}
                   >
                     <InviteCard template={m} decorative />
-                    <span>{m.name}</span>
+                    <span>{templateTitle(m)}</span>
                   </button>
                 ))}
               </div>

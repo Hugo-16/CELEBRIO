@@ -1,11 +1,10 @@
 import { siteConfig } from '../config/site'
-import type { InviteTemplate } from '../content/templates'
+import { translate } from '../i18n'
+import { templateTitle, type InviteTemplate } from '../content/templates'
 
 /**
- * Ponto único de integração com as etapas futuras da plataforma
- * (personalização automatizada, pagamento e confirmação de presença).
- * As páginas do fluxo só conversam com estas funções, então ligar um
- * serviço novo não exige mexer nos componentes.
+ * Ligação entre o fluxo "Escolha seu convite" e o assistente de criação
+ * (#/criar): guarda o modelo escolhido e monta links de contato sobre ele.
  */
 
 export type Selection = {
@@ -40,32 +39,11 @@ export function readSelection(): Selection | null {
   }
 }
 
-function withParams(url: string, template: InviteTemplate) {
-  const u = new URL(url, window.location.href)
-  u.searchParams.set('modelo', template.id)
-  u.searchParams.set('evento', template.category)
-  return u.toString()
-}
-
-export type NextStep =
-  | { kind: 'personalization'; url: string }
-  | { kind: 'checkout'; url: string }
-  | { kind: 'coming-soon' }
-
-/** Para onde o botão "Continuar" da etapa de personalização deve levar */
-export function nextStepFor(template: InviteTemplate): NextStep {
-  const { personalization, checkout } = siteConfig.platform
-  if (personalization.enabled && personalization.url)
-    return { kind: 'personalization', url: withParams(personalization.url, template) }
-  if (checkout.enabled && checkout.url) return { kind: 'checkout', url: withParams(checkout.url, template) }
-  return { kind: 'coming-soon' }
-}
-
 /** Link de WhatsApp com mensagem pronta sobre o modelo (só se houver número configurado) */
-export function whatsappLinkFor(template: InviteTemplate, categoryName: string) {
+export function whatsappLinkFor(template: InviteTemplate, eventPhrase: string) {
   const base = siteConfig.contact.whatsapp
   if (!base) return ''
-  const text = `Olá, Celebrio! Gostei do modelo "${template.name}" para ${categoryName.toLowerCase()} e quero saber mais.`
+  const text = translate('site.contact.whatsapp', { name: templateTitle(template), event: eventPhrase })
   const u = new URL(base)
   u.searchParams.set('text', text)
   return u.toString()
@@ -75,28 +53,6 @@ export function whatsappLinkFor(template: InviteTemplate, categoryName: string) 
 export function emailLinkFor(template: InviteTemplate, categoryName: string) {
   const email = siteConfig.contact.email
   if (!email) return ''
-  const subject = `Convite ${template.name} (${categoryName})`
+  const subject = translate('site.contact.emailSubject', { name: templateTitle(template), event: categoryName })
   return `mailto:${email}?subject=${encodeURIComponent(subject)}`
 }
-
-/** Recursos que ainda não estão no ar, para exibir como "em breve" */
-export const upcomingFeatures = [
-  {
-    key: 'personalization',
-    title: 'Personalização',
-    text: 'Nomes, data, local, horário e mensagem direto no convite.',
-    live: () => siteConfig.platform.personalization.enabled,
-  },
-  {
-    key: 'checkout',
-    title: 'Contratação',
-    text: 'Escolha do pacote e pagamento seguro, tudo online.',
-    live: () => siteConfig.platform.checkout.enabled,
-  },
-  {
-    key: 'rsvp',
-    title: 'Confirmação de presença',
-    text: 'Respostas dos convidados reunidas em um só lugar.',
-    live: () => siteConfig.platform.rsvp.enabled,
-  },
-]

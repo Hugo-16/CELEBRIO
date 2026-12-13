@@ -1,30 +1,127 @@
+import type { Text } from '../i18n'
+
 /**
- * Perguntas frequentes. Respostas sobre temas comerciais ainda não definidos
- * (valores, prazos) são propositalmente neutras — edite aqui quando houver definição.
+ * Perguntas frequentes, em todos os idiomas (lidas com tx()).
+ * `{price}` é trocado pelo valor de config/site.ts → pricing, já formatado.
  */
-export const faq: { q: string; a: string }[] = [
+export const faq: { id: string; q: Text; a: Text }[] = [
   {
-    q: 'O que é um convite digital da Celebrio?',
-    a: 'É um convite pensado para ser aberto no celular, seja de casamento, aniversário, chá, formatura ou outra celebração: uma página com os nomes, a data, o local e os detalhes da festa, com a mesma delicadeza de um convite de papel.',
+    id: 'o-que-e',
+    q: {
+      'pt-BR': 'O que é um convite digital da Celebrio?',
+      es: '¿Qué es una invitación digital de Celebrio?',
+      en: 'What is a Celebrio digital invitation?',
+      it: "Che cos'è un invito digitale Celebrio?",
+      fr: "Qu'est-ce qu'un faire-part numérique Celebrio ?",
+    },
+    a: {
+      'pt-BR':
+        'É um convite pensado para ser aberto no celular, seja de casamento, aniversário, chá, formatura ou outra celebração: uma página com os nomes, a data, o local e os detalhes da festa, com a mesma delicadeza de um convite de papel.',
+      'pt-PT':
+        'É um convite pensado para ser aberto no telemóvel, seja de casamento, aniversário, chá, graduação ou outra celebração: uma página com os nomes, a data, o local e os detalhes da festa, com a mesma delicadeza de um convite em papel.',
+      es: 'Es una invitación pensada para abrirse en el móvil, ya sea de boda, cumpleaños, baby shower, graduación u otra celebración: una página con los nombres, la fecha, el lugar y los detalles de la fiesta, con la misma delicadeza de una invitación de papel.',
+      en: "It's an invitation designed to be opened on a phone, whether for a wedding, birthday, shower, graduation or any other celebration: a page with the names, date, venue and party details, with all the delicacy of a paper invitation.",
+      it: "È un invito pensato per essere aperto sullo smartphone, che sia per un matrimonio, un compleanno, un baby shower, una laurea o un'altra celebrazione: una pagina con i nomi, la data, il luogo e i dettagli della festa, con la stessa delicatezza di un invito di carta.",
+      fr: "C'est un faire-part pensé pour être ouvert sur le téléphone, qu'il s'agisse d'un mariage, d'un anniversaire, d'une baby shower, d'une remise de diplôme ou d'une autre célébration : une page avec les prénoms, la date, le lieu et les détails de la fête, avec toute la délicatesse d'un faire-part papier.",
+    },
   },
   {
-    q: 'Os modelos mostrados já estão disponíveis?',
-    a: 'Ainda não. Os modelos desta página são demonstrações das direções de estilo que a Celebrio está preparando. Os nomes, datas e locais são apenas exemplos.',
+    id: 'modelos',
+    q: {
+      'pt-BR': 'Os modelos mostrados já estão disponíveis?',
+      es: '¿Los modelos que se muestran ya están disponibles?',
+      en: 'Are the designs shown available now?',
+      it: 'I modelli mostrati sono già disponibili?',
+      fr: 'Les modèles présentés sont-ils déjà disponibles ?',
+    },
+    a: {
+      'pt-BR':
+        'Sim. Todos os modelos podem ser escolhidos e personalizados agora mesmo. Os nomes, datas e locais que aparecem nesta página são apenas exemplos.',
+      'pt-PT':
+        'Sim. Todos os modelos podem ser escolhidos e personalizados desde já. Os nomes, datas e locais que aparecem nesta página são apenas exemplos.',
+      es: 'Sí. Todos los modelos se pueden elegir y personalizar ahora mismo. Los nombres, fechas y lugares que aparecen en esta página son solo ejemplos.',
+      en: 'Yes. Every design can be chosen and personalized right now. The names, dates and venues on this page are just examples.',
+      it: 'Sì. Tutti i modelli si possono scegliere e personalizzare fin da subito. I nomi, le date e i luoghi di questa pagina sono solo esempi.',
+      fr: 'Oui. Tous les modèles peuvent être choisis et personnalisés dès maintenant. Les prénoms, dates et lieux de cette page ne sont que des exemples.',
+    },
   },
   {
-    q: 'Meus convidados precisam instalar algum aplicativo?',
-    a: 'Não. A proposta é que o convite seja aberto por um link, direto no navegador do celular ou do computador.',
+    id: 'aplicativo',
+    q: {
+      'pt-BR': 'Meus convidados precisam instalar algum aplicativo?',
+      'pt-PT': 'Os meus convidados precisam de instalar alguma aplicação?',
+      es: '¿Mis invitados necesitan instalar alguna aplicación?',
+      en: 'Do my guests need to install an app?',
+      it: "I miei ospiti devono installare un'app?",
+      fr: 'Mes invités doivent-ils installer une application ?',
+    },
+    a: {
+      'pt-BR': 'Não. O convite é aberto por um link, direto no navegador do celular ou do computador.',
+      'pt-PT': 'Não. O convite abre-se através de um link, diretamente no navegador do telemóvel ou do computador.',
+      es: 'No. La invitación se abre con un enlace, directamente en el navegador del móvil o del ordenador.',
+      en: 'No. The invitation opens from a link, right in the browser on a phone or computer.',
+      it: "No. L'invito si apre da un link, direttamente nel browser dello smartphone o del computer.",
+      fr: "Non. Le faire-part s'ouvre grâce à un lien, directement dans le navigateur du téléphone ou de l'ordinateur.",
+    },
   },
   {
-    q: 'Vai ser possível personalizar cores, textos e fotos?',
-    a: 'A personalização dos detalhes faz parte da experiência planejada: nomes, data, local, textos e elementos visuais. Os recursos exatos serão divulgados no lançamento.',
+    id: 'personalizar',
+    q: {
+      'pt-BR': 'É possível personalizar cores, textos e fotos?',
+      es: '¿Se pueden personalizar los colores, los textos y las fotos?',
+      en: 'Can I personalize colors, text and photos?',
+      it: 'Posso personalizzare colori, testi e foto?',
+      fr: 'Puis-je personnaliser les couleurs, les textes et les photos ?',
+    },
+    a: {
+      'pt-BR':
+        'Sim. No assistente de criação você preenche nomes, data, local e mensagem e escolhe as cores do convite; depois, no seu painel, pode ajustar os textos e acrescentar fotos. Tudo aparece na prévia antes de publicar.',
+      'pt-PT':
+        'Sim. No assistente de criação preenche os nomes, a data, o local e a mensagem e escolhe as cores do convite; depois, no seu painel, pode ajustar os textos e acrescentar fotografias. Tudo aparece na pré-visualização antes de publicar.',
+      es: 'Sí. En el asistente de creación completas los nombres, la fecha, el lugar y el mensaje, y eliges los colores de la invitación; después, en tu panel, puedes ajustar los textos y añadir fotos. Todo aparece en la vista previa antes de publicar.',
+      en: "Yes. In the creation assistant you fill in the names, date, venue and message and choose the invitation's colors; then, in your dashboard, you can fine-tune the text and add photos. Everything shows in the preview before you publish.",
+      it: "Sì. Nell'assistente di creazione inserisci nomi, data, luogo e messaggio e scegli i colori dell'invito; poi, nel tuo pannello, puoi rifinire i testi e aggiungere foto. Tutto appare nell'anteprima prima della pubblicazione.",
+      fr: "Oui. Dans l'assistant de création, vous saisissez les prénoms, la date, le lieu et le message, et vous choisissez les couleurs du faire-part ; ensuite, dans votre espace, vous pouvez ajuster les textes et ajouter des photos. Tout s'affiche dans l'aperçu avant la publication.",
+    },
   },
   {
-    q: 'A Celebrio terá confirmação de presença?',
-    a: 'A confirmação de presença e a organização da lista de convidados estão em desenvolvimento e ainda não fazem parte desta versão.',
+    id: 'confirmacao',
+    q: {
+      'pt-BR': 'A Celebrio tem confirmação de presença?',
+      es: '¿Celebrio tiene confirmación de asistencia?',
+      en: 'Does Celebrio include RSVPs?',
+      it: 'Celebrio prevede la conferma di partecipazione?',
+      fr: 'Celebrio propose-t-il la confirmation de présence ?',
+    },
+    a: {
+      'pt-BR':
+        'Sim. Os convidados confirmam presença no próprio convite, e as respostas ficam reunidas no seu painel, junto com a lista de convidados.',
+      'pt-PT':
+        'Sim. Os convidados confirmam a presença no próprio convite, e as respostas ficam reunidas no seu painel, juntamente com a lista de convidados.',
+      es: 'Sí. Los invitados confirman su asistencia en la propia invitación, y las respuestas quedan reunidas en tu panel, junto con la lista de invitados.',
+      en: 'Yes. Guests RSVP right on the invitation, and their replies are gathered in your dashboard, alongside your guest list.',
+      it: "Sì. Gli ospiti confermano la partecipazione direttamente dall'invito e le risposte vengono raccolte nel tuo pannello, insieme alla lista degli invitati.",
+      fr: 'Oui. Les invités confirment leur présence directement sur le faire-part, et les réponses sont réunies dans votre espace, avec la liste des invités.',
+    },
   },
   {
-    q: 'Quanto vai custar?',
-    a: 'Os valores ainda estão sendo definidos e serão divulgados junto com o lançamento.',
+    id: 'preco',
+    q: {
+      'pt-BR': 'Quanto custa?',
+      es: '¿Cuánto cuesta?',
+      en: 'How much does it cost?',
+      it: 'Quanto costa?',
+      fr: 'Combien ça coûte ?',
+    },
+    a: {
+      'pt-BR':
+        'Um pagamento único de {price} por convite, feito na hora de publicar. Você pode criar o convite e ver a prévia de graça antes de pagar, e não há assinatura nem mensalidade.',
+      'pt-PT':
+        'Um pagamento único de {price} por convite, feito no momento de publicar. Pode criar o convite e vê-lo em pré-visualização gratuitamente antes de pagar, e não há assinatura nem mensalidade.',
+      es: 'Un pago único de {price} por invitación, al momento de publicarla. Puedes crear la invitación y verla en vista previa gratis antes de pagar, y no hay suscripción ni cuotas mensuales.',
+      en: 'A one-time payment of {price} per invitation, made when you publish it. You can create your invitation and preview it for free before paying, and there is no subscription.',
+      it: "Un pagamento unico di {price} per invito, al momento della pubblicazione. Puoi creare l'invito e vederne l'anteprima gratuitamente prima di pagare, e non c'è nessun abbonamento.",
+      fr: "Un paiement unique de {price} par faire-part, au moment de le publier. Vous pouvez créer votre faire-part et le prévisualiser gratuitement avant de payer, sans aucun abonnement.",
+    },
   },
 ]

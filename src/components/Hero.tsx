@@ -1,7 +1,7 @@
-import { useRef } from 'react'
-import { copy } from '../content/copy'
+import { useEffect, useRef } from 'react'
+import { useT } from '../i18n'
 import { paths } from '../lib/router'
-import { templates } from '../content/templates'
+import { templateTitle, templates } from '../content/templates'
 import { gsap, isTouchDevice, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
@@ -14,6 +14,12 @@ export function Hero() {
   const root = useRef<HTMLElement>(null)
   const main = templates[0]
   const reduced = useReducedMotion()
+  const t = useT()
+
+  // título da aba na página inicial, no idioma atual
+  useEffect(() => {
+    document.title = t('site.meta.title')
+  }, [t])
 
   useGSAP(
     () => {
@@ -32,13 +38,14 @@ export function Hero() {
     <section id="inicio" className="hero" ref={root} aria-labelledby="hero-title">
       <div className="container hero__grid">
         <div className="hero__copy">
-          <p className="eyebrow">{copy.hero.eyebrow}</p>
+          <p className="eyebrow">{t('site.hero.eyebrow')}</p>
           <h1 id="hero-title" className="hero__title">
             {reduced ? (
-              copy.hero.title
+              t('site.hero.title')
             ) : (
               <SplitText
-                text={copy.hero.title}
+                key={t('site.hero.title')}
+                text={t('site.hero.title')}
                 tag="span"
                 className="hero__split"
                 splitType="words"
@@ -50,23 +57,23 @@ export function Hero() {
                 textAlign="inherit"
               />
             )}{' '}
-            <span className="script hero__script">{copy.hero.titleScript}</span>
+            <span className="script hero__script">{t('site.hero.titleScript')}</span>
           </h1>
-          <p className="hero__lead">{copy.hero.lead}</p>
+          <p className="hero__lead">{t('site.hero.lead')}</p>
           <div className="hero__actions">
             <a href={paths.events()} className="btn btn--primary">
-              {copy.hero.primaryCta}
+              {t('site.hero.primaryCta')}
               <ArrowRight />
             </a>
             <a href="#como-funciona" className="btn hero__secondary">
-              {copy.hero.secondaryCta}
+              {t('site.hero.secondaryCta')}
             </a>
           </div>
         </div>
 
         <div className="hero__visual">
           <div className="hero__phone">
-            <PhoneFrame label={`Prévia de convite digital no celular: modelo ${main.name}, com dados de exemplo`}>
+            <PhoneFrame label={t('site.hero.phoneLabel', { name: templateTitle(main) })}>
               <InviteCard template={main} variant="screen" decorative />
             </PhoneFrame>
           </div>

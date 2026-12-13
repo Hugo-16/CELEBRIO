@@ -15,6 +15,7 @@ export function FoldTitle({ text }: { text: string }) {
 
   return (
     <FoldText
+      key={text}
       text={text}
       className="fold-title"
       splitBy="word"
