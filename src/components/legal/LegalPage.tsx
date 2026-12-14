@@ -3,7 +3,7 @@ import { siteConfig } from '../../config/site'
 import { formatDate, useLang, useT, type Lang } from '../../i18n'
 import { paths } from '../../lib/router'
 import type { LegalTexts } from '../../content/legal/types'
-import { legalVars, missingLegalFields, rich } from './rich'
+import { isBlank, legalVars, rich } from './rich'
 import './Legal.css'
 
 export type LegalDocName = 'privacy' | 'terms'
@@ -46,7 +46,11 @@ export function LegalPage({ doc, section }: { doc: LegalDocName; section?: strin
   }
 
   const vars = legalVars(texts.lang)
-  const incomplete = missingLegalFields().length > 0
+  // parágrafos e seções que ficaram vazios (dados da empresa ainda em branco) não aparecem
+  const intro = data.intro.filter((p) => !isBlank(p, vars))
+  const sections = data.sections
+    .map((s) => ({ ...s, body: s.body.filter((p) => !isBlank(p, vars)) }))
+    .filter((s) => s.body.length > 0)
   const other: LegalDocName = doc === 'privacy' ? 'terms' : 'privacy'
 
   return (
@@ -55,12 +59,7 @@ export function LegalPage({ doc, section }: { doc: LegalDocName; section?: strin
         <h1 className="legal__title">{data.title}</h1>
         <p className="legal__updated">{t('legal.updated', { date: formatDate(siteConfig.legal.updatedAt, texts.lang) })}</p>
         {texts.data.translationNote && <p className="legal__note">{texts.data.translationNote}</p>}
-        {incomplete && (
-          <p className="legal__note legal__note--draft" role="note">
-            {t('legal.draftNote')}
-          </p>
-        )}
-        {data.intro.map((p, i) => (
+        {intro.map((p, i) => (
           <p key={i} className="legal__intro">
             {rich(p, vars)}
           </p>
@@ -70,7 +69,7 @@ export function LegalPage({ doc, section }: { doc: LegalDocName; section?: strin
       <nav className="legal__toc" aria-label={t('legal.contents')}>
         <p className="legal__toc-title">{t('legal.contents')}</p>
         <ol>
-          {data.sections.map((s) => (
+          {sections.map((s) => (
             <li key={s.id}>
               <a
                 href={`#legal-${s.id}`}
@@ -87,7 +86,7 @@ export function LegalPage({ doc, section }: { doc: LegalDocName; section?: strin
         </ol>
       </nav>
 
-      {data.sections.map((s) => (
+      {sections.map((s) => (
         <section key={s.id} id={`legal-${s.id}`} className="legal__section">
           <h2>{s.title}</h2>
           <Body paragraphs={s.body} vars={vars} />

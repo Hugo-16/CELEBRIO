@@ -7,7 +7,7 @@ const texts: LegalTexts = {
     title: 'Politique de confidentialité',
     intro: [
       'Cette politique explique quelles données personnelles Celebrio traite, dans quel but, avec qui elles sont partagées et comment exercer vos droits, conformément à la Loi générale brésilienne sur la protection des données personnelles (Loi 13.709/2018, « LGPD »).',
-      'Celebrio est exploitée par {company}, CNPJ {cnpj}, dont le siège est situé {address} (« Celebrio », « nous »).',
+      '[[Celebrio est exploitée par {company}[[, CNPJ {cnpj}]][[, dont le siège est situé {address}]] (« Celebrio », « nous »).]]',
     ],
     sections: [
       {
@@ -16,7 +16,7 @@ const texts: LegalTexts = {
         body: [
           'Celebrio est le **responsable du traitement** des données de votre compte et des paiements.',
           'Pour les données des invités, ce sont les hôtes (le couple ou la personne qui organise l’événement) qui décident qui inviter et quoi demander. Celebrio traite ces données pour fournir le service aux hôtes et suit leurs instructions, comme supprimer un invité ou une invitation.',
-          'Délégué à la protection des données (DPO) : {dpo}, à l’adresse {email}.',
+          '[[Délégué à la protection des données (DPO) : {dpo}[[, à l’adresse {email}]].]]',
         ],
       },
       {
@@ -84,7 +84,7 @@ const texts: LegalTexts = {
           '- la suppression des données traitées sur la base du consentement et le retrait du consentement ;',
           '- des informations sur les destinataires des données et sur la possibilité de ne pas consentir.',
           '**Hôtes :** dans [Mes données](#/minha-conta), vous pouvez télécharger une copie de tout ce que nous conservons sur vos invitations et supprimer votre compte.',
-          '**Invités :** vous pouvez demander aux hôtes de corriger ou de supprimer votre réponse, ou écrire à {email}. Indiquez le lien de l’invitation pour que nous retrouvions vos données.',
+          '**Invités :** vous pouvez demander aux hôtes de corriger ou de supprimer votre réponse[[, ou écrire à {email}. Indiquez le lien de l’invitation pour que nous retrouvions vos données]].',
           'Nous répondons sous 15 jours. Si vous n’êtes pas satisfait, vous pouvez aussi saisir l’Autorité nationale brésilienne de protection des données (ANPD), sur gov.br/anpd.',
         ],
       },
@@ -124,14 +124,14 @@ const texts: LegalTexts = {
       {
         id: 'contato',
         title: '12. Contact',
-        body: ['Pour toute question sur la confidentialité ou les données personnelles : {email}.'],
+        body: ['[[Pour toute question sur la confidentialité ou les données personnelles : {email}.]]'],
       },
     ],
   },
   terms: {
     title: 'Conditions d’utilisation',
     intro: [
-      'Ces conditions régissent l’utilisation du site et de la plateforme Celebrio, exploités par {company}, CNPJ {cnpj}, dont le siège est situé {address}. En créant un compte ou en achetant une invitation, vous les acceptez, ainsi que la [Politique de confidentialité](#/privacidade).',
+      'Ces conditions régissent l’utilisation du site et de la plateforme Celebrio[[, exploités par {company}[[, CNPJ {cnpj}]][[, dont le siège est situé {address}]]]]. En créant un compte ou en achetant une invitation, vous les acceptez, ainsi que la [Politique de confidentialité](#/privacidade).',
     ],
     sections: [
       {
@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'arrependimento',
         title: '4. Droit de rétractation et remboursement',
         body: [
-          'Vous pouvez renoncer à l’achat dans les 7 jours suivant le paiement, sans avoir à vous justifier (art. 49 du Code brésilien de protection du consommateur). Il suffit d’écrire à {email} en indiquant l’invitation. Le montant est intégralement remboursé par le même moyen de paiement et l’invitation repasse en brouillon.',
+          'Vous pouvez renoncer à l’achat dans les 7 jours suivant le paiement, sans avoir à vous justifier (art. 49 du Code brésilien de protection du consommateur). [[Il suffit d’écrire à {email} en indiquant l’invitation. ]]Le montant est intégralement remboursé par le même moyen de paiement et l’invitation repasse en brouillon.',
           'Si l’invitation ne peut pas être publiée en raison d’une défaillance de notre part, nous remboursons le montant payé.',
         ],
       },
@@ -221,13 +221,13 @@ const texts: LegalTexts = {
         id: 'lei',
         title: '12. Droit applicable et juridiction',
         body: [
-          'Ces conditions sont régies par le droit brésilien. Le tribunal compétent est celui de {forum}, sans préjudice du droit du consommateur d’agir devant le tribunal de son domicile.',
+          'Ces conditions sont régies par le droit brésilien.[[ Le tribunal compétent est celui de {forum}, sans préjudice du droit du consommateur d’agir devant le tribunal de son domicile.]]',
         ],
       },
       {
         id: 'contato',
         title: '13. Contact',
-        body: ['Questions, demandes de remboursement ou réclamations : {email}.'],
+        body: ['[[Questions, demandes de remboursement ou réclamations : {email}.]]'],
       },
     ],
   },

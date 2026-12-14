@@ -130,5 +130,6 @@ As páginas `#/privacidade`, `#/termos` e `#/minha-conta` já estão no site, na
 - `legal.dpoName` (encarregado de dados) e `legal.privacyEmail` (ou `contact.email`)
 - `legal.forum` (cidade do foro) e, ao mudar o texto, `legal.updatedAt`
 
-Enquanto algum desses campos estiver vazio, as páginas mostram "[a preencher]" e um aviso de
-documento em preparação. Os textos são um modelo: vale a revisão de um advogado.
+Campo vazio simplesmente não aparece: o trecho da frase que o usa some da página (por
+exemplo, sem CNPJ a frase fica só com a razão social). Os textos são um modelo: vale a
+revisão de um advogado.

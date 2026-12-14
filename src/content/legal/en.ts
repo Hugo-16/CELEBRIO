@@ -7,7 +7,7 @@ const texts: LegalTexts = {
     title: 'Privacy Policy',
     intro: [
       'This policy explains which personal data Celebrio processes, why, who it is shared with and how you can exercise your rights, under the Brazilian General Data Protection Law (Law 13,709/2018, "LGPD").',
-      'Celebrio is operated by {company}, CNPJ {cnpj}, registered at {address} ("Celebrio", "we").',
+      '[[Celebrio is operated by {company}[[, CNPJ {cnpj}]][[, registered at {address}]] ("Celebrio", "we").]]',
     ],
     sections: [
       {
@@ -16,7 +16,7 @@ const texts: LegalTexts = {
         body: [
           'Celebrio is the **controller** of your account data and payment data.',
           'For guest data, the hosts (the couple or whoever organizes the event) decide whom to invite and what to ask. Celebrio processes this data to provide the service to the hosts and follows their instructions, such as deleting a guest or an invitation.',
-          'Data Protection Officer (DPO): {dpo}, at {email}.',
+          '[[Data Protection Officer (DPO): {dpo}[[, at {email}]].]]',
         ],
       },
       {
@@ -84,7 +84,7 @@ const texts: LegalTexts = {
           '- deletion of data processed on the basis of consent, and withdrawal of consent;',
           '- information about who we share data with and about the possibility of not consenting.',
           '**Hosts:** in [My data](#/minha-conta) you can download a copy of everything we keep about your invitations and delete your account.',
-          '**Guests:** you can ask the hosts to correct or delete your answer, or write to {email}. Please include the invitation link so we can find your data.',
+          '**Guests:** you can ask the hosts to correct or delete your answer[[, or write to {email}. Please include the invitation link so we can find your data]].',
           'We reply within 15 days. If you are not satisfied, you can also complain to Brazil’s National Data Protection Authority (ANPD), at gov.br/anpd.',
         ],
       },
@@ -124,14 +124,14 @@ const texts: LegalTexts = {
       {
         id: 'contato',
         title: '12. Contact',
-        body: ['For anything about privacy or personal data: {email}.'],
+        body: ['[[For anything about privacy or personal data: {email}.]]'],
       },
     ],
   },
   terms: {
     title: 'Terms of Use',
     intro: [
-      'These terms govern the use of the Celebrio website and platform, operated by {company}, CNPJ {cnpj}, registered at {address}. By creating an account or buying an invitation, you agree to them and to the [Privacy Policy](#/privacidade).',
+      'These terms govern the use of the Celebrio website and platform[[, operated by {company}[[, CNPJ {cnpj}]][[, registered at {address}]]]]. By creating an account or buying an invitation, you agree to them and to the [Privacy Policy](#/privacidade).',
     ],
     sections: [
       {
@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'arrependimento',
         title: '4. Right of withdrawal and refunds',
         body: [
-          'You may cancel the purchase within 7 days of payment without giving a reason (art. 49 of the Brazilian Consumer Protection Code). Just write to {email} identifying the invitation. The full amount is refunded through the same payment method, and the invitation goes back to draft.',
+          'You may cancel the purchase within 7 days of payment without giving a reason (art. 49 of the Brazilian Consumer Protection Code). [[Just write to {email} identifying the invitation. ]]The full amount is refunded through the same payment method, and the invitation goes back to draft.',
           'If the invitation cannot be published because of a failure on our side, we refund the amount paid.',
         ],
       },
@@ -221,13 +221,13 @@ const texts: LegalTexts = {
         id: 'lei',
         title: '12. Governing law and jurisdiction',
         body: [
-          'These terms are governed by Brazilian law. The courts of {forum} have jurisdiction, without prejudice to the consumer’s right to bring proceedings in the courts of their own domicile.',
+          'These terms are governed by Brazilian law.[[ The courts of {forum} have jurisdiction, without prejudice to the consumer’s right to bring proceedings in the courts of their own domicile.]]',
         ],
       },
       {
         id: 'contato',
         title: '13. Contact',
-        body: ['Questions, refund requests or complaints: {email}.'],
+        body: ['[[Questions, refund requests or complaints: {email}.]]'],
       },
     ],
   },
