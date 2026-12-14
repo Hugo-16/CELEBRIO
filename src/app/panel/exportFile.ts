@@ -11,7 +11,9 @@ export function download(name: string, content: string, type = 'text/csv;charset
 // células que começam com = + - @ viram fórmula no Excel: o apóstrofo impede isso
 const cell = (v: string | number) => {
   const s = String(v ?? '')
-  return typeof v === 'string' && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s
+  // telefones (+55 11 ...) e números ficam como estão
+  if (typeof v !== 'string' || /^[+-]?[\d\s().-]+$/.test(s)) return s
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s
 }
 
 export const csv = (rows: (string | number)[][]) =>

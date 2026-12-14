@@ -87,10 +87,12 @@ const guestToRow = (g: Guest): Row => ({
   response: g.response,
 })
 
-const photoFromRow = (r: Row): Photo => ({
+// o endereço da foto é sempre montado aqui a partir do caminho no nosso Storage;
+// o campo url gravado no banco não é usado para exibir nada
+const photoFromRow = (sb: SupabaseClient) => (r: Row): Photo => ({
   id: r.id as string,
   inviteId: r.invite_id as string,
-  url: r.url as string,
+  url: sb.storage.from('guest-photos').getPublicUrl(r.path as string).data.publicUrl,
   by: (r.by_name as string) ?? '',
   at: r.created_at as string,
 })
@@ -216,7 +218,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     photos: {
       async list(inviteId) {
         const rows = check(await sb.from('photos').select('*').eq('invite_id', inviteId).order('created_at', { ascending: false }))
-        return (rows as Row[]).map(photoFromRow)
+        return (rows as Row[]).map(photoFromRow(sb))
       },
       async remove(id) {
         check(await sb.from('photos').delete().eq('id', id))
@@ -249,7 +251,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
       async listPhotos(slug) {
         const rows = check(await sb.rpc('public_photos', { p_slug: slug }))
-        return ((rows as Row[]) ?? []).map(photoFromRow)
+        return ((rows as Row[]) ?? []).map(photoFromRow(sb))
       },
     },
     payments: {

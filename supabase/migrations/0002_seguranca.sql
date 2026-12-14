@@ -11,6 +11,9 @@ alter table public.guests
   add constraint guests_response_size check (response is null or pg_column_size(response) < 25000);
 
 -- ---------- pagamentos: um registro por pagamento do Mercado Pago ----------
+-- (apaga repetidos antes, caso o webhook antigo já tenha gravado o mesmo aviso duas vezes)
+delete from public.payments a using public.payments b
+  where a.provider = b.provider and a.provider_id = b.provider_id and a.ctid < b.ctid;
 create unique index if not exists payments_provider_id_uidx on public.payments (provider, provider_id);
 
 -- ---------- funções internas não ficam expostas na API ----------
@@ -85,7 +88,8 @@ begin
   end if;
   if jsonb_typeof(p_response) <> 'object' or jsonb_typeof(p_response -> 'people') is distinct from 'array'
      or jsonb_array_length(p_response -> 'people') = 0
-     or jsonb_array_length(p_response -> 'people') > 30 or length(p_response::text) > 20000 then
+     or jsonb_array_length(p_response -> 'people') > 30 or length(p_response::text) > 20000
+     or (p_response ? 'message' and jsonb_typeof(p_response -> 'message') not in ('string', 'null')) then
     raise exception 'invalid-response';
   end if;
   if p_token is not null then
@@ -112,7 +116,10 @@ end $$;
 -- (que não enxerga convite nenhum), então nenhum envio passava. Esta função
 -- confere, com permissão própria, se o convite está publicado e se ainda cabe
 -- foto (até 2000 por convite).
-create or replace function public.guest_photo_upload_ok(p_folder text)
+-- fica no esquema "private", que a API do Supabase não expõe: ninguém chama direto
+create schema if not exists private;
+grant usage on schema private to anon, authenticated;
+create or replace function private.guest_photo_upload_ok(p_folder text)
 returns boolean language sql volatile security definer set search_path = public, storage as $$
   select exists (select 1 from invites i where i.id::text = p_folder and i.paid)
      and (select count(*) from storage.objects o
@@ -120,7 +127,8 @@ returns boolean language sql volatile security definer set search_path = public,
      -- até 120 fotos a cada 10 minutos por convite
      and public.hit_rate_limit('invite:' || p_folder || ':upload', 120, 600);
 $$;
-grant execute on function public.guest_photo_upload_ok(text) to anon, authenticated;
+revoke execute on function private.guest_photo_upload_ok(text) from public;
+grant execute on function private.guest_photo_upload_ok(text) to anon, authenticated;
 
 drop policy if exists guest_photos_insert on storage.objects;
 create policy guest_photos_insert on storage.objects for insert to anon, authenticated
@@ -128,7 +136,7 @@ create policy guest_photos_insert on storage.objects for insert to anon, authent
     bucket_id = 'guest-photos'
     and array_length(storage.foldername(name), 1) = 1
     and name ~* '\.(jpe?g|png|webp)$'
-    and public.guest_photo_upload_ok((storage.foldername(name))[1])
+    and private.guest_photo_upload_ok((storage.foldername(name))[1])
   );
 
 -- o endereço da foto não é mais aceito como veio do navegador: precisa ser o

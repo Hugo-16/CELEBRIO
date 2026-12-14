@@ -38,7 +38,10 @@ Deno.serve(async (req) => {
   let type = u.searchParams.get('type') ?? u.searchParams.get('topic')
   try {
     const body = await req.json()
-    id = body?.data?.id ?? id
+    const bodyId = body?.data?.id == null ? null : String(body.data.id)
+    // a assinatura cobre o id da URL: o do corpo precisa ser o mesmo
+    if (queryId && bodyId && bodyId !== queryId) return new Response('id mismatch', { status: 400 })
+    id = queryId ?? bodyId
     type = body?.type ?? type
   } catch {
     /* sem corpo */
@@ -81,7 +84,12 @@ Deno.serve(async (req) => {
     },
     { onConflict: 'provider,provider_id' },
   )
-  if (error) return new Response('ignored', { status: 200 }) // convite inexistente
+  if (error) {
+    // convite inexistente: não adianta o Mercado Pago repetir
+    if (error.code === '23503') return new Response('ignored', { status: 200 })
+    // qualquer outro erro: 500 para o Mercado Pago tentar de novo mais tarde
+    return new Response('db error', { status: 500 })
+  }
 
   if (pay.status === 'approved' && pay.currency_id === 'BRL' && pay.transaction_amount >= price - 0.001) {
     await admin.from('invites').update({ paid: true, paid_at: new Date().toISOString() }).eq('id', inviteId)

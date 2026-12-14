@@ -5,6 +5,13 @@
 const DEFAULT_PRICE = 57.9
 
 export function invitePrice(): number {
-  const raw = Number((Deno.env.get('INVITE_PRICE') ?? '').replace(',', '.'))
-  return Number.isFinite(raw) && raw >= 1 && raw <= 10000 ? Math.round(raw * 100) / 100 : DEFAULT_PRICE
+  const text = (Deno.env.get('INVITE_PRICE') ?? '').trim()
+  if (!text) return DEFAULT_PRICE
+  // aceita "57.90", "57,90", "R$ 1.234,56"
+  const clean = text.replace(/[^\d.,]/g, '')
+  const normalized = clean.includes(',') ? clean.replace(/\./g, '').replace(',', '.') : clean
+  const raw = Number(normalized)
+  if (Number.isFinite(raw) && raw >= 1 && raw <= 10000) return Math.round(raw * 100) / 100
+  console.warn(`INVITE_PRICE inválido ("${text}"); usando ${DEFAULT_PRICE}`)
+  return DEFAULT_PRICE
 }
