@@ -1,3 +1,7 @@
 # Configuração mínima para o Supabase CLI (supabase link / functions deploy)
 [functions.mp-webhook]
 verify_jwt = false
+
+# Radar de uso: protegido pelo cabeçalho x-radar-token (segredo RADAR_TOKEN), sem login
+[functions.usage-report]
+verify_jwt = false

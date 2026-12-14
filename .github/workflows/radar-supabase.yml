@@ -1,0 +1,30 @@
+# Radar diário do Supabase: mede banco, fotos e usuários ativos e abre um aviso
+# (issue atribuída ao dono do repositório) quando algum passar de 50% do plano grátis.
+# Fica desligado (só avisa no resumo) enquanto não houver o segredo RADAR_TOKEN.
+name: Radar do Supabase
+
+on:
+  schedule:
+    - cron: '0 11 * * *' # 8h em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/radar-uso.mjs
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          RADAR_TOKEN: ${{ secrets.RADAR_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ASSIGNEE: ${{ github.repository_owner }}
+          ALERT_AT: ${{ vars.RADAR_ALERT_AT || '0.5' }}
