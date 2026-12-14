@@ -109,7 +109,7 @@ const dict: DeepPartial<DictApp> = {
     color: { cream: 'Crema', indigo: 'Indaco', wine: 'Bordeaux' },
     mark: { initials: 'Iniziali', names: 'Nomi', none: 'Niente' },
   },
-  palette: { creme: 'Crema', champanhe: 'Champagne', porcelana: 'Porcellana', indigo: 'Indaco', vinho: 'Bordeaux' },
+  palette: { creme: 'Crema', champanhe: 'Champagne', porcelana: 'Porcellana', indigo: 'Indaco', vinho: 'Bordeaux', marfim: 'Avorio' },
   fonts: { classic: 'Classica', modern: 'Moderna', romantic: 'Romantica' },
   auth: {
     title: 'Accedi a Celebrio',

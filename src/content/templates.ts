@@ -14,6 +14,16 @@
 import { getLang, tx, type Lang, type Text } from '../i18n'
 import { styleLabel, type InviteStyle } from './events'
 import type { Motif } from './motifs'
+import lacoVideo from '../assets/convites/laco-cetim/abertura.mp4'
+import lacoPoster from '../assets/convites/laco-cetim/abertura-inicio.jpg'
+import lacoFinal from '../assets/convites/laco-cetim/abertura-fim.jpg'
+import lacoDivisor from '../assets/convites/laco-cetim/pecas/divisor.webp'
+import lacoArabesco from '../assets/convites/laco-cetim/pecas/arabesco.webp'
+import lacoAliancas from '../assets/convites/laco-cetim/pecas/aliancas.webp'
+import lacoCasal from '../assets/convites/laco-cetim/pecas/casal.webp'
+import lacoPapel from '../assets/convites/laco-cetim/pecas/papel.webp'
+import lacoLinho from '../assets/convites/laco-cetim/pecas/linho.webp'
+import lacoRasgado from '../assets/convites/laco-cetim/pecas/papel-rasgado.webp'
 
 /** Moldura do papel */
 export type Frame = 'line' | 'arch' | 'double' | 'corners' | 'none'
@@ -60,6 +70,14 @@ export const themes = {
     soft: 'var(--indigo-700)',
     backdrop: 'var(--indigo-700)',
   },
+  /** papel do modelo Laço de Cetim: marfim medido nas imagens do convite (#E6DFD3) */
+  marfim: {
+    paper: '#E6DFD3',
+    ink: 'var(--wine-700)',
+    accent: 'var(--wine)',
+    soft: '#D8D0C3',
+    backdrop: '#D8CFBF',
+  },
   vinho: {
     paper: 'var(--wine)',
     ink: 'var(--cream)',
@@ -87,6 +105,51 @@ export type InviteSample = {
   city: Text
 }
 
+/**
+ * Arte própria de um modelo (imagens e vídeo gerados), quando ele não é só
+ * SVG/CSS. A abertura em vídeo termina num quadro que se funde com `cover`.
+ */
+export type TemplateArt = {
+  opening: {
+    video: string
+    /** primeiro quadro do vídeo (aparece antes do toque) */
+    poster: string
+    /** último quadro em alta resolução, alinhado pixel a pixel com o vídeo */
+    last: string
+    /** tamanho do quadro do vídeo e quadros por segundo (as medidas abaixo usam esses pixels) */
+    frame: { width: number; height: number; fps: number }
+    /**
+     * Onde está o cartãozinho dos nomes em cada quadro, medido no vídeo:
+     * [quadro, esquerda, direita, topo, base, opacidade]. Entre as chaves, interpola.
+     */
+    label: [number, number, number, number, number, number][]
+    /**
+     * zoom final: a região do quadro (px, proporção 9:16) que vira a capa do
+     * convite. A capa mostra o mesmo `last` com o mesmo zoom, então as duas
+     * imagens são idênticas na troca.
+     */
+    zoom: { x: number; y: number; width: number; height: number }
+  }
+  /** peças geradas que substituem os ornamentos SVG no convite (PNG/WebP com fundo transparente) */
+  pieces?: ArtPieces
+}
+
+export type ArtPieces = {
+  /** divisor sob os títulos */
+  divider?: string
+  /** arabesco do canto esquerdo (o direito é espelhado) */
+  corner?: string
+  /** alianças da programação */
+  rings?: string
+  /** desenho do casal na seção do traje */
+  couple?: string
+  /** textura do papel (repetida) e do linho (seções coloridas) */
+  paper?: string
+  linen?: string
+  /** borda de papel rasgado (recorte com transparência) entre o papel e o linho */
+  torn?: string
+}
+
 export type InviteTemplate = {
   id: string
   /** nome em pt-BR (também usado pelo assistente de criação e pelo painel) */
@@ -102,6 +165,7 @@ export type InviteTemplate = {
   frame: Frame
   theme: ThemeName
   sample: InviteSample
+  art?: TemplateArt
 }
 
 const CITY: Text = {
@@ -159,6 +223,90 @@ export const templates: InviteTemplate[] = [
         fr: 'Chapelle des Jardins',
       },
       city: CITY,
+    },
+  },
+  {
+    id: 'laco-cetim',
+    name: 'Laço de Cetim',
+    title: {
+      'pt-BR': 'Laço de Cetim',
+      es: 'Lazo de Satén',
+      en: 'Satin Bow',
+      it: 'Fiocco di Raso',
+      fr: 'Nœud de Satin',
+    },
+    category: 'casamento',
+    styles: ['classico', 'luxuoso', 'floral'],
+    description: {
+      'pt-BR': 'Papel marfim com relevo, um laço de cetim vinho que se desfaz e abas que se abrem para flores em aquarela.',
+      'pt-PT': 'Papel marfim com relevo, um laço de cetim cor de vinho que se desfaz e abas que se abrem para flores em aguarela.',
+      es: 'Papel marfil con relieve, un lazo de satén burdeos que se deshace y solapas que se abren a flores en acuarela.',
+      en: 'Embossed ivory paper, a wine satin bow that comes undone and panels that open onto watercolour flowers.',
+      it: 'Carta avorio in rilievo, un fiocco di raso bordeaux che si scioglie e ante che si aprono su fiori ad acquerello.',
+      fr: 'Papier ivoire gaufré, un nœud de satin bordeaux qui se défait et des volets qui s’ouvrent sur des fleurs à l’aquarelle.',
+    },
+    ornament: 'lily',
+    frame: 'line',
+    theme: 'marfim',
+    sample: {
+      kicker: {
+        'pt-BR': 'Nosso casamento',
+        'pt-PT': 'O nosso casamento',
+        es: 'Nuestra boda',
+        en: 'Our wedding',
+        it: 'Il nostro matrimonio',
+        fr: 'Notre mariage',
+      },
+      names: ['Beatriz', 'Henrique'],
+      invitation: {
+        'pt-BR': 'Com muita alegria, convidam você para celebrar o seu casamento',
+        'pt-PT': 'Com muita alegria, convidam-no para celebrar o seu casamento',
+        es: 'Con mucha alegría, te invitan a celebrar su boda',
+        en: 'With great joy, they invite you to celebrate their wedding',
+        it: 'Con grande gioia, vi invitano a celebrare il loro matrimonio',
+        fr: 'Avec une grande joie, ils vous invitent à célébrer leur mariage',
+      },
+      date: '2027-05-15',
+      time: '16h',
+      place: {
+        'pt-BR': 'Igreja de Santa Clara',
+        es: 'Iglesia de Santa Clara',
+        en: 'Saint Clare Church',
+        it: 'Chiesa di Santa Chiara',
+        fr: 'Église Sainte-Claire',
+      },
+      city: CITY,
+    },
+    art: {
+      opening: {
+        video: lacoVideo,
+        poster: lacoPoster,
+        last: lacoFinal,
+        frame: { width: 720, height: 1280, fps: 24 },
+        // o cartão fica parado enquanto o laço cai, acompanha a aba direita e some quando ela vira
+        label: [
+          [0, 241, 480, 325, 451, 1],
+          [138, 241, 480, 325, 451, 1],
+          [146, 245, 483, 322, 447, 1],
+          [154, 251, 489, 319, 444, 1],
+          [160, 263, 501, 315, 441, 1],
+          [164, 275, 512, 312, 439, 1],
+          [168, 296, 522, 309, 440, 0.92],
+          [172, 349, 534, 301, 436, 0.6],
+          [176, 395, 555, 296, 432, 0.15],
+          [178, 421, 563, 292, 428, 0],
+        ],
+        zoom: { x: 148.095, y: 236.19, width: 424.286, height: 754.286 },
+      },
+      pieces: {
+        divider: lacoDivisor,
+        corner: lacoArabesco,
+        rings: lacoAliancas,
+        couple: lacoCasal,
+        paper: lacoPapel,
+        linen: lacoLinho,
+        torn: lacoRasgado,
+      },
     },
   },
   {
