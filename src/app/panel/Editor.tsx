@@ -3,13 +3,17 @@ import { templates, themes, type ThemeName, templateTitle } from '../../content/
 import { eventCategories } from '../../content/events'
 import { MUSIC_ACCEPT } from '../backend/audio'
 import { TypographyEditor } from './TypographyEditor'
+import { AgeBandsEditor, LevelSelect } from './RsvpOptionsEditor'
+import { newId } from '../rsvpOptions'
 import { InviteCard } from '../../components/InviteCard'
 import { LANGS, langInfo, useT, type Lang } from '../../i18n'
 import { paths } from '../../lib/router'
 import {
   backend,
   DIETS,
+  EXTRA_QUESTIONS,
   MOMENT_KINDS,
+  type AskLevel,
   type Diet,
   type EnvelopeColor,
   type EnvelopeStyle,
@@ -140,6 +144,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             <Field label={t('wizard.places.city')} value={c.city} onChange={(city) => setC({ city })} />
           </div>
           <Toggle label={t('wizard.people.kids')} hint={t('wizard.people.kidsHint')} checked={c.kidsAllowed} onChange={(kidsAllowed) => setC({ kidsAllowed })} />
+          {c.kidsAllowed && <AgeBandsEditor value={c.kidsAges} onChange={(kidsAges) => setC({ kidsAges })} />}
           <Choice<EventFormat>
             label={t('wizard.people.format')}
             value={c.format}
@@ -463,7 +468,43 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <Field label={t('editor.rsvp.thanks')} value={c.rsvp.thanks} onChange={(thanks) => setC({ rsvp: { ...c.rsvp, thanks } })} placeholder={t('invite.rsvp.thanks')} />
           <Toggle label={t('editor.rsvp.askMessage')} checked={c.rsvp.askMessage} onChange={(askMessage) => setC({ rsvp: { ...c.rsvp, askMessage } })} />
           {c.rsvp.askMessage && <Field label={t('editor.rsvp.messageLabel')} value={c.rsvp.messageLabel} onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })} placeholder={t('invite.rsvp.message')} />}
-          <Toggle label={t('editor.rsvp.transport')} checked={c.rsvp.askTransport} onChange={(askTransport) => setC({ rsvp: { ...c.rsvp, askTransport } })} />
+          <h4 className="ed-sub">{t('editor.rsvp.extra')}</h4>
+          <p className="fld__hint">{t('editor.rsvp.extraHint')}</p>
+          {EXTRA_QUESTIONS.map((k) => (
+            <LevelSelect key={k} label={t(`editor.rsvp.q.${k}`)} value={c.rsvp.questions[k]} onChange={(v) => setC({ rsvp: { ...c.rsvp, questions: { ...c.rsvp.questions, [k]: v } } })} />
+          ))}
+          <ListEditor
+            items={c.rsvp.custom}
+            onChange={(custom) => setC({ rsvp: { ...c.rsvp, custom } })}
+            blank={{ id: '', label: '', level: 'optional' as AskLevel }}
+            addLabel={t('editor.rsvp.customAdd')}
+            render={(x, put) => (
+              <>
+                <Field label={t('editor.rsvp.customLabel')} value={x.label} onChange={(label) => put({ label, id: x.id || newId() })} maxLength={160} />
+                <LevelSelect label={t('editor.rsvp.level')} value={x.level} onChange={(level) => put({ level, id: x.id || newId() })} />
+              </>
+            )}
+          />
+          <h4 className="ed-sub">{t('editor.rsvp.menu')}</h4>
+          <p className="fld__hint">{t('editor.rsvp.menuHint')}</p>
+          <ListEditor
+            items={c.rsvp.menu}
+            onChange={(menu) => setC({ rsvp: { ...c.rsvp, menu } })}
+            blank={{ id: '', name: '', options: [] as string[] }}
+            addLabel={t('editor.rsvp.menuAdd')}
+            render={(m, put) => (
+              <>
+                <Field label={t('editor.rsvp.course')} value={m.name} onChange={(name) => put({ name, id: m.id || newId() })} placeholder={t('editor.rsvp.coursePh')} maxLength={80} />
+                <Area
+                  label={t('editor.rsvp.options')}
+                  value={m.options.join('\n')}
+                  onChange={(v) => put({ options: v.split('\n').slice(0, 12), id: m.id || newId() })}
+                  rows={3}
+                  hint={t('editor.rsvp.optionsHint')}
+                />
+              </>
+            )}
+          />
           <Chips<Diet> label={t('editor.rsvp.diets')} values={c.rsvp.diets} onChange={(diets) => setC({ rsvp: { ...c.rsvp, diets } })} options={DIETS.map((d) => ({ value: d, label: t(`diets.${d}`) }))} />
           <Toggle label={t('editor.rsvp.dietNotes')} checked={c.rsvp.askDietNotes} onChange={(askDietNotes) => setC({ rsvp: { ...c.rsvp, askDietNotes } })} />
         </>

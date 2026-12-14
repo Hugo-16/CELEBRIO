@@ -25,7 +25,7 @@ const texts: LegalTexts = {
         body: [
           '**Conta dos anfitriões:** nome, e-mail, fotografia de perfil e identificador da conta Google (quando entra com o Google) ou apenas o e-mail (quando entra pela ligação enviada por e-mail).',
           '**Conteúdo do convite:** nomes de quem celebra, data, cidade, locais, textos, fotografias, músicas, dados para presentes (como a chave Pix e o nome do titular) e o nome e e-mail de quem convidar para editar o convite consigo.',
-          '**Convidados:** nomes, se a pessoa é criança e a faixa etária, a resposta de presença, restrições alimentares e observações, necessidade de transporte, mensagem aos anfitriões, mesa e as fotografias enviadas para o álbum com o nome de quem as enviou.',
+          '**Convidados:** nomes, se a pessoa é criança e a faixa etária, a resposta de presença, restrições alimentares e observações, necessidade de transporte, datas de chegada e partida, onde vai ficar alojado e número da reserva, prato escolhido no menu, respostas às perguntas dos anfitriões, mensagem aos anfitriões, mesa e as fotografias enviadas para o álbum com o nome de quem as enviou.',
           '**Pagamento:** o pagamento é feito no Mercado Pago. Recebemos apenas o resultado (aprovado, pendente ou recusado), o valor e o número da transação. Não recebemos nem guardamos dados de cartão.',
           '**Dados técnicos:** endereço IP, data e hora de acesso e informações do navegador registados pelos nossos fornecedores de alojamento, além do que fica guardado no seu próprio navegador (veja a secção de cookies).',
         ],

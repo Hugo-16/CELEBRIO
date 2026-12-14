@@ -1551,3 +1551,13 @@
 .ed-music audio {
   width: 100%;
 }
+.pg__menu h3 {
+  margin: 0.6rem 0 0.3rem;
+  font: 600 0.85rem var(--font-sans);
+  color: var(--wine);
+}
+.pg__extra {
+  display: block;
+  font-style: normal;
+  opacity: 0.85;
+}

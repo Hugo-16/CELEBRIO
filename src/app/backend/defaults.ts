@@ -41,7 +41,11 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
       diets: ['vegetarian', 'vegan', 'glutenFree', 'lactoseFree'],
       askDietNotes: true,
       askTransport: false,
+      questions: { transport: 'off', travel: 'off', stay: 'off', booking: 'off' },
+      custom: [],
+      menu: [],
     },
+    kidsAges: { preset: 'standard', custom: [] },
     faq: [],
     photos: { before: '', after: '' },
     footer: { message: '', contact: '' },
@@ -65,6 +69,9 @@ export function normalizeContent(c: Partial<InviteContent> | undefined): InviteC
   merged.sections = { ...merged.sections, order }
   merged.typography = Object.fromEntries(TEXT_ROLES.map((r) => [r, { ...base.typography[r], ...c.typography?.[r] }])) as InviteContent['typography']
   merged.music = { ...merged.music, loop: merged.music.loop !== false }
+  // convites antigos: "perguntar transporte" ligado vira pergunta opcional
+  if (!c.rsvp?.questions && c.rsvp?.askTransport) merged.rsvp = { ...merged.rsvp, questions: { ...merged.rsvp.questions, transport: 'optional' } }
+  merged.rsvp = { ...merged.rsvp, questions: { ...base.rsvp.questions, ...merged.rsvp.questions } }
   return merged
 }
 
