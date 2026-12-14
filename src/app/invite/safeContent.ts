@@ -26,9 +26,11 @@ export function safeContent(c: InviteContent): InviteContent {
     music: { ...c.music, custom: safeMedia(c.music.custom), loop: c.music?.loop !== false },
     cover: { ...c.cover, photo: safeMedia(c.cover.photo) },
     story: { ...c.story, photo: safeMedia(c.story.photo) },
+    footer: { ...c.footer, media: safeMedia(c.footer.media) },
+    layout: { numbered: c.layout?.numbered !== false, coverScale: Math.min(1.3, Math.max(0.8, Number(c.layout?.coverScale) || 1)) },
     venues: { ...c.venues, ceremony: venue(c.venues.ceremony), reception: venue(c.venues.reception) },
-    stays: c.stays.map((s) => ({ ...s, link: safeLink(s.link) })),
+    stays: c.stays.map((s) => ({ ...s, link: safeLink(s.link), deadline: /^\d{4}-\d{2}-\d{2}$/.test(s.deadline ?? '') ? s.deadline : '' })),
     gifts: { ...c.gifts, link: safeLink(c.gifts.link) },
-    dress: { ...c.dress, colors: c.dress.colors.filter((x) => /^#[0-9a-f]{3,8}$/i.test(x)) },
+    dress: { ...c.dress, photo: safeMedia(c.dress.photo), colors: c.dress.colors.filter((x) => /^#[0-9a-f]{3,8}$/i.test(x)) },
   }
 }

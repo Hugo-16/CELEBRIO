@@ -226,3 +226,49 @@ test('decorações por seção e logotipo próprio', async ({ page }) => {
   expect(saved.logo.image).toMatch(/^data:image\//)
   expect(errors).toEqual([])
 })
+
+test('programa, seções numeradas, capa e locais', async ({ page }) => {
+  const errors = collectErrors(page)
+  const id = await createInviteThroughWizard(page, { email: 'layout@exemplo.com' })
+  await page.goto(`#/painel/${id}/convite`)
+  const preview = page.locator('.ed__preview .iv')
+
+  // programa: estilo, título e linha acima
+  await openPanel(page, 'Programa')
+  const progPanel = page.locator('section.acc.is-open').filter({ hasText: 'Programa' })
+  await progPanel.locator('input[type=time]').first().fill('16:00')
+  await page.getByRole('radio', { name: 'Cartões com ícones' }).click()
+  await page.locator('section.acc.is-open').filter({ hasText: 'Programa' }).getByRole('textbox', { name: 'Título da seção' }).fill('Nosso dia')
+  await page.getByRole('textbox', { name: 'Linha pequena acima do título' }).fill('Sábado à tarde')
+  const prog = preview.locator('[data-sec="program"]')
+  await expect(prog.locator('.iv-timeline--cards')).toBeVisible()
+  await expect(prog.locator('.iv-timeline__icon').first()).toBeVisible()
+  await expect(prog.getByRole('heading', { name: 'Nosso dia' })).toBeVisible()
+  await expect(prog.getByText('Sábado à tarde')).toBeVisible()
+
+  // seções sem número
+  await expect(preview.locator('.iv-heading__num').first()).toBeVisible()
+  await openPanel(page, 'Ordenar e ocultar seções')
+  await page.getByText('Numerar as seções').click()
+  await expect(preview.locator('.iv-heading__num')).toHaveCount(0)
+
+  // capa: tamanho do texto
+  await openPanel(page, 'Capa')
+  await page.getByLabel(/Tamanho do texto da capa/).fill('1.2')
+  await expect.poll(() => preview.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--iv-cover-scale'))).toBe('1.2')
+
+  // locais: título e dicas em lista
+  await openPanel(page, 'Locais')
+  await page.locator('section.acc.is-open').filter({ hasText: 'Locais' }).getByRole('textbox', { name: 'Título da seção' }).fill('Chegando lá')
+  await page.getByRole('textbox', { name: 'Como chegar', exact: true }).fill('Estacionamento no local\nVan saindo do hotel às 15h')
+  await expect(preview.getByRole('heading', { name: 'Chegando lá' })).toBeVisible()
+  await expect(preview.locator('.iv-notes li')).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
+  const saved = (await readInvite(page)).content as unknown as { program: { style: string; title: string }; layout: { numbered: boolean; coverScale: number }; venuesTitle: string }
+  expect(saved.program).toEqual(expect.objectContaining({ style: 'cards', title: 'Nosso dia' }))
+  expect(saved.layout).toEqual({ numbered: false, coverScale: 1.2 })
+  expect(saved.venuesTitle).toBe('Chegando lá')
+  expect(errors).toEqual([])
+})
