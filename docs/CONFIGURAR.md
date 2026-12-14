@@ -17,7 +17,8 @@ planos grátis; o Mercado Pago cobra só a taxa de cada venda.
    `supabase/migrations/0001_plataforma.sql` e clique em **Run**.
    Isso cria as tabelas (convites, convidados, fotos, pagamentos), as regras de acesso
    e as duas pastas de arquivos. Depois, numa nova query, rode também
-   `supabase/migrations/0002_seguranca.sql` (reforços de segurança).
+   `supabase/migrations/0002_seguranca.sql` (reforços de segurança) e, por último,
+   `supabase/migrations/0003_radar_uso.sql` (medidor de uso para o radar do passo 8).
 3. Em **Project Settings › API**, copie:
    - **Project URL** (ex.: `https://abcd1234.supabase.co`)
    - **anon public key**
@@ -93,6 +94,7 @@ supabase functions deploy translate
 supabase functions deploy create-checkout
 supabase functions deploy mp-webhook --no-verify-jwt
 supabase functions deploy delete-account
+supabase functions deploy usage-report --no-verify-jwt
 ```
 
 Se preferir, eu (Claude) posso rodar esses comandos por você no seu computador.
@@ -109,6 +111,27 @@ Se preferir, eu (Claude) posso rodar esses comandos por você no seu computador.
 - Guarde a `service_role key` só nos segredos das funções. Ela nunca vai para o site,
   para o GitHub nem para variáveis `VITE_`.
 
+## 8. Radar diário de uso (plano grátis)
+
+Todo dia às 8h (Brasília) o GitHub roda **Actions › Radar do Supabase**, que mede o
+tamanho do banco (limite grátis 500 MB), as fotos no Storage (1 GB) e os usuários
+ativos no mês (50 mil). Se algum passar de **50%**, abre um aviso (issue com a etiqueta
+`radar-supabase`) atribuído a você; enquanto continuar acima, comenta lá todo dia.
+Abaixo disso, só registra os números no resumo da execução. De quebra, a consulta
+diária evita que o projeto grátis seja pausado por falta de uso.
+
+Para ligar:
+
+1. Gere um token aleatório (uma senha longa, 32+ caracteres, só letras e números).
+2. No computador: `supabase secrets set RADAR_TOKEN="o-token"`
+3. No GitHub, **Settings › Secrets and variables › Actions › aba Secrets › New repository
+   secret**: nome `RADAR_TOKEN`, valor o mesmo token.
+4. Rode **Actions › Radar do Supabase › Run workflow** uma vez para conferir.
+
+O token só dá acesso aos números de uso. Para mudar o ponto de alerta, crie a variável
+`RADAR_ALERT_AT` (ex.: `0.7` para 70%). A transferência de dados (egress, 5 GB/mês no
+grátis) não aparece por SQL: confira em **Organization › Usage** no painel do Supabase.
+
 ## O que cada peça faz
 
 | Peça | Para quê |
@@ -119,6 +142,7 @@ Se preferir, eu (Claude) posso rodar esses comandos por você no seu computador.
 | `translate` | Traduz os textos do convite para as línguas escolhidas (DeepL) |
 | `create-checkout` | Abre o pagamento de R$ 57,90 no Mercado Pago |
 | `mp-webhook` | Recebe a confirmação do Mercado Pago e publica o convite (só o servidor consegue marcar como pago) |
+| `usage-report` | Números de uso para o radar diário (só com o `RADAR_TOKEN`) |
 | `delete-account` | Botão "Excluir minha conta" em Meus dados (LGPD): apaga arquivos, convites e o usuário |
 
 ## Privacidade e termos (LGPD)
