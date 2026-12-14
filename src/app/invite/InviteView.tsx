@@ -4,6 +4,7 @@ import { Countdown, eventInstant } from '../../components/Countdown'
 import { findFont, loadFont } from '../../content/fonts'
 import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../../content/templates'
 import { Ornament } from '../../components/Ornament'
+import { MomentIcon } from '../../components/MomentIcon'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { formatDate, useT, type Lang } from '../../i18n'
@@ -223,6 +224,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const names = c.names.filter(Boolean)
   const visible = c.sections.order.filter((s) => !c.sections.hidden.includes(s))
   const style = {
+    '--iv-cover-scale': c.layout.coverScale,
     '--iv-paper': c.colors.paper || theme.paper,
     '--iv-ink': c.colors.ink || theme.ink,
     '--iv-accent': c.colors.accent || theme.accent,
@@ -241,13 +243,13 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   } as CSSProperties
 
   let n = 0
-  const num = () => String(++n).padStart(2, '0')
+  const num = () => (c.layout.numbered ? String(++n).padStart(2, '0') : '')
 
   const sections: Record<SectionId, () => ReactNode> = {
     countdown: () => (c.date ? <CountdownSection key="countdown" date={c.date} time={c.venues.ceremony.time || c.program.items.find((i) => i.time)?.time || ''} title={L('countdown.title', c.countdown.title) || t('invite.countdown.title')} phrase={L('countdown.phrase', c.countdown.phrase)} t={t} lang={lang} /> : null),
     story: () =>
       c.story.photo || c.story.text ? (
-        <section key="story" className="iv-sec iv-story">
+        <section key="story" className={`iv-sec iv-story iv-story--${c.story.align === 'left' ? 'left' : 'center'}`}>
           {c.story.photo && <img src={c.story.photo} alt="" className="iv-story__photo" data-iv-reveal />}
           {c.story.text && (
             <p className="iv-story__text" data-iv-reveal>
@@ -261,14 +263,10 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       if (!v.ceremony.name && !v.reception.name) return null
       return (
         <section key="venues" className="iv-sec" data-nav="local">
-          <Heading num={num()} title={t('invite.venues.title')} />
+          <Heading num={num()} title={L('venuesTitle', c.venuesTitle) || t('invite.venues.title')} />
           <Venue label={t('invite.venues.ceremony')} v={v.ceremony} mapLabel={t('invite.venues.map')} />
           {v.reception.enabled && v.reception.name && <Venue label={t('invite.venues.reception')} v={v.reception} mapLabel={t('invite.venues.map')} />}
-          {v.notes && (
-            <p className="iv-note" data-iv-reveal>
-              {L('venues.notes', v.notes)}
-            </p>
-          )}
+          {v.notes && <Notes text={L('venues.notes', v.notes)} />}
         </section>
       )
     },
@@ -281,6 +279,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
               <article key={i} className="iv-card" data-iv-reveal>
                 <h4>{s.name}</h4>
                 {s.description && <p>{L(`stays.${i}.description`, s.description)}</p>}
+                {s.deadline && <p className="iv-card__deadline">{t('invite.stays.deadline', { date: formatDate(s.deadline, lang, { day: 'numeric', month: 'long' }) })}</p>}
                 {s.link && (
                   <a href={s.link} target="_blank" rel="noopener noreferrer" className="iv-link">
                     {t('invite.stays.book')} →
@@ -297,12 +296,13 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       return (
         <section key="program" className="iv-sec">
           <Rings />
-          <Heading num={num()} title={t('invite.program.title')} />
-          <ol className="iv-timeline" data-iv-reveal>
+          <Heading num={num()} eyebrow={L('program.eyebrow', c.program.eyebrow)} title={L('program.title', c.program.title) || t('invite.program.title')} />
+          <ol className={`iv-timeline iv-timeline--${c.program.style}`} data-iv-reveal>
             {items.map((it, i) => (
               <li key={i} className="iv-timeline__item" data-iv-reveal style={{ '--d': `${i * 90}ms` } as CSSProperties}>
+                {c.program.style === 'cards' && <MomentIcon kind={it.kind} className="iv-timeline__icon" />}
                 <span className="iv-timeline__time">{it.time}</span>
-                <span className="iv-timeline__dot" aria-hidden="true" />
+                {c.program.style !== 'cards' && c.program.style !== 'list' && <span className="iv-timeline__dot" aria-hidden="true" />}
                 <span className="iv-timeline__body">
                   <strong>{L(`program.items.${c.program.items.indexOf(it)}.title`, it.title) || t(`invite.moments.${it.kind}`)}</strong>
                   {it.description && <span>{L(`program.items.${c.program.items.indexOf(it)}.description`, it.description)}</span>}
@@ -335,6 +335,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
               ))}
             </ul>
           )}
+          {c.dress.photo && <img src={c.dress.photo} alt="" className="iv-dress__photo" data-iv-reveal />}
         </section>
       ) : null,
     gifts: () =>
@@ -402,9 +403,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const menuLabel: Record<SectionId, () => string> = {
     countdown: () => t('invite.countdown.eyebrow'),
     story: () => t('invite.menu.story'),
-    venues: () => t('invite.venues.title'),
+    venues: () => L('venuesTitle', c.venuesTitle) || t('invite.venues.title'),
     stays: () => t('invite.stays.title'),
-    program: () => t('invite.program.title'),
+    program: () => L('program.title', c.program.title) || t('invite.program.title'),
     dress: () => t('invite.dress.title'),
     gifts: () => L('gifts.title', c.gifts.title) || t('invite.gifts.title'),
     rsvp: () => L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title'),
@@ -418,8 +419,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       {!c.cover.photo && art ? (
         <ArtCover art={art} className="iv-cover__art" />
       ) : c.cover.photo ? (
-        /\.(mp4|webm)(\?|$)/i.test(c.cover.photo) ? (
-          <video className="iv-cover__media" src={c.cover.photo} autoPlay muted loop playsInline />
+        isVideo(c.cover.photo) ? (
+          <ShortVideo className="iv-cover__media" src={c.cover.photo} />
         ) : (
           <img className="iv-cover__media" src={c.cover.photo} alt="" />
         )
@@ -522,7 +523,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         </div>
         {cover}
         {rendered.map(([id, el]) => cloneElement(el, { 'data-sec': id } as Record<string, string>))}
-        <footer className="iv-foot">
+        <footer className={`iv-foot ${c.footer.media ? 'iv-foot--media' : ''}`}>
+          {c.footer.media && <FootMedia src={c.footer.media} />}
           {c.decor.footer === 'hide' ? null : c.decor.footer ? <DecorImg src={c.decor.footer} className="iv-foot__ornament" /> : template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
           {c.logo.mode === 'custom' && <img src={c.logo.image} alt="" className="iv-foot__logo" />}
           <p className="iv-foot__message" data-iv-reveal>
@@ -604,10 +606,11 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   )
 }
 
-function Heading({ num, title }: { num: string; title: string }) {
+function Heading({ num, title, eyebrow }: { num: string; title: string; eyebrow?: string }) {
   return (
     <div className="iv-heading" data-iv-reveal>
-      <span className="iv-heading__num">{num}</span>
+      {num && <span className="iv-heading__num">{num}</span>}
+      {eyebrow && <p className="iv-eyebrow iv-heading__eyebrow">{eyebrow}</p>}
       <h2>{title}</h2>
       <Divider />
     </div>
@@ -682,3 +685,48 @@ function PixKey({ pix, holder, t }: { pix: string; holder: string; t: (k: string
     </div>
   )
 }
+
+/** notas: uma linha vira parágrafo; várias viram lista */
+function Notes({ text }: { text: string }) {
+  const lines = text
+    .split('\n')
+    .map((l) => l.replace(/^[-•*]\s*/, '').trim())
+    .filter(Boolean)
+  if (lines.length < 2)
+    return (
+      <p className="iv-note" data-iv-reveal>
+        {text}
+      </p>
+    )
+  return (
+    <ul className="iv-notes" data-iv-reveal>
+      {lines.map((l, i) => (
+        <li key={i}>{l}</li>
+      ))}
+    </ul>
+  )
+}
+
+/** vídeo curto, mudo, em loop nos primeiros 10 segundos */
+function ShortVideo({ src, className }: { src: string; className: string }) {
+  return (
+    <video
+      className={className}
+      src={src}
+      autoPlay
+      muted
+      loop
+      playsInline
+      onTimeUpdate={(e) => {
+        const v = e.currentTarget
+        if (v.currentTime > 10) v.currentTime = 0
+      }}
+    />
+  )
+}
+
+function FootMedia({ src }: { src: string }) {
+  return isVideo(src) ? <ShortVideo className="iv-foot__media" src={src} /> : <img className="iv-foot__media" src={src} alt="" aria-hidden="true" />
+}
+
+const isVideo = (src: string) => /\.(mp4|webm)(\?|$)|^data:video\//i.test(src)

@@ -16,6 +16,8 @@ import {
   EXTRA_QUESTIONS,
   MOMENT_KINDS,
   type AskLevel,
+  PROGRAM_STYLES,
+  type ProgramStyle,
   type Diet,
   type EnvelopeColor,
   type EnvelopeStyle,
@@ -317,6 +319,20 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <Field label={t('editor.cover.parents')} value={c.cover.parents} onChange={(parents) => setC({ cover: { ...c.cover, parents } })} />
           <Field label={t('editor.cover.celebrating')} value={c.cover.celebrating} onChange={(celebrating) => setC({ cover: { ...c.cover, celebrating } })} hint={t('editor.cover.celebratingHint')} />
           <Area label={t('editor.cover.quote')} value={c.cover.quote} onChange={(quote) => setC({ cover: { ...c.cover, quote } })} />
+          <div className="fld">
+            <label className="fld__label" htmlFor="ed-cover-scale">
+              {t('editor.cover.scale')} · {Math.round(c.layout.coverScale * 100)}%
+            </label>
+            <input
+              id="ed-cover-scale"
+              type="range"
+              min={0.8}
+              max={1.3}
+              step={0.05}
+              value={c.layout.coverScale}
+              onChange={(e) => setC({ layout: { ...c.layout, coverScale: Number(e.target.value) } })}
+            />
+          </div>
           <Choice<'names' | 'initials'>
             label={t('editor.cover.show')}
             value={c.cover.show}
@@ -333,6 +349,8 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
     {
       key: 'order',
       render: () => (
+        <>
+        <Toggle label={t('editor.order.numbered')} checked={c.layout.numbered} onChange={(numbered) => setC({ layout: { ...c.layout, numbered } })} />
         <ol className="ed-order">
           {c.sections.order.map((s, i) => {
             const hidden = c.sections.hidden.includes(s)
@@ -366,6 +384,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             )
           })}
         </ol>
+        </>
       ),
     },
     {
@@ -392,6 +411,16 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             <UploadButton label={t('editor.story.upload')} accept="image/*" onFile={(f) => upload(f, (photo) => setC({ story: { ...c.story, photo } }))} />
           )}
           <Area label={t('editor.story.text')} value={c.story.text} onChange={(text) => setC({ story: { ...c.story, text } })} rows={5} hint={t('editor.story.hint')} />
+          <Choice<'center' | 'left'>
+            label={t('editor.story.align')}
+            value={c.story.align}
+            onChange={(align) => setC({ story: { ...c.story, align } })}
+            columns={2}
+            options={[
+              { value: 'center', label: t('editor.story.alignCenter') },
+              { value: 'left', label: t('editor.story.alignLeft') },
+            ]}
+          />
         </>
       ),
     },
@@ -399,11 +428,12 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'venues',
       render: () => (
         <>
+          <Field label={t('editor.venues.title')} value={c.venuesTitle} onChange={(venuesTitle) => setC({ venuesTitle })} placeholder={t('invite.venues.title')} />
           <h4 className="ed-sub">{t('invite.venues.ceremony')}</h4>
           {venue('ceremony')}
           <Toggle label={t('wizard.places.reception')} checked={c.venues.reception.enabled} onChange={(enabled) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, enabled } } })} />
           {c.venues.reception.enabled && venue('reception')}
-          <Area label={t('wizard.places.notes')} value={c.venues.notes} onChange={(notes) => setC({ venues: { ...c.venues, notes } })} />
+          <Area label={t('wizard.places.notes')} value={c.venues.notes} onChange={(notes) => setC({ venues: { ...c.venues, notes } })} hint={t('editor.venues.notesHint')} />
         </>
       ),
     },
@@ -421,6 +451,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
               <Field label={t('editor.stays.name')} value={s.name} onChange={(name) => put({ name })} />
               <Area label={t('editor.stays.description')} value={s.description} onChange={(description) => put({ description })} />
               <Field label={t('editor.stays.link')} type="url" value={s.link} onChange={(link) => put({ link })} />
+              <Field label={t('editor.stays.deadline')} type="date" value={s.deadline ?? ''} onChange={(deadline) => put({ deadline })} hint={t('editor.stays.deadlineHint')} />
             </>
           )}
         />
@@ -429,9 +460,19 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
     {
       key: 'program',
       render: () => (
+        <>
+        <Choice<ProgramStyle>
+          label={t('editor.program.style')}
+          value={c.program.style}
+          onChange={(style) => setC({ program: { ...c.program, style } })}
+          columns={2}
+          options={PROGRAM_STYLES.map((v) => ({ value: v, label: t(`editor.program.styles.${v}`) }))}
+        />
+        <Field label={t('editor.program.sectionTitle')} value={c.program.title} onChange={(title) => setC({ program: { ...c.program, title } })} placeholder={t('invite.program.title')} />
+        <Field label={t('editor.program.eyebrow')} value={c.program.eyebrow} onChange={(eyebrow) => setC({ program: { ...c.program, eyebrow } })} hint={t('editor.program.eyebrowHint')} />
         <ListEditor
           items={c.program.items}
-          onChange={(items) => setC({ program: { items } })}
+          onChange={(items) => setC({ program: { ...c.program, items } })}
           blank={{ time: '', kind: 'other' as MomentKind, title: '', description: '' }}
           addLabel={t('editor.program.add')}
           render={(m, put) => (
@@ -454,6 +495,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             </>
           )}
         />
+        </>
       ),
     },
     {
@@ -463,6 +505,19 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <Field label={t('wizard.details.dressTitle')} value={c.dress.title} onChange={(title) => setC({ dress: { ...c.dress, title } })} placeholder={t('wizard.details.dressTitlePh')} />
           <Area label={t('wizard.details.dressNote')} value={c.dress.note} onChange={(note) => setC({ dress: { ...c.dress, note } })} />
           <ColorList label={t('wizard.details.colors')} colors={c.dress.colors} onChange={(colors) => setC({ dress: { ...c.dress, colors } })} hint={t('wizard.details.colorsHint')} />
+          <div className="fld">
+            <span className="fld__label">{t('editor.dress.photo')}</span>
+            {c.dress.photo ? (
+              <div className="ed-media">
+                <img src={c.dress.photo} alt="" />
+                <button type="button" className="btn btn--small" onClick={() => setC({ dress: { ...c.dress, photo: '' } })}>
+                  {t('common.remove')}
+                </button>
+              </div>
+            ) : (
+              <UploadButton label={t('editor.dress.upload')} accept="image/*" onFile={(f) => upload(f, (photo) => setC({ dress: { ...c.dress, photo } }))} testId="dress-photo" />
+            )}
+          </div>
         </>
       ),
     },
@@ -565,6 +620,20 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
         <>
           <Field label={t('wizard.details.closing')} value={c.footer.message} onChange={(message) => setC({ footer: { ...c.footer, message } })} placeholder={t('invite.footer.message')} />
           <Field label={t('wizard.details.contactField')} value={c.footer.contact} onChange={(contact) => setC({ footer: { ...c.footer, contact } })} />
+          <div className="fld">
+            <span className="fld__label">{t('editor.footer.media')}</span>
+            {c.footer.media ? (
+              <div className="ed-media">
+                {/^data:video|\.(mp4|webm)(\?|$)/i.test(c.footer.media) ? <video src={c.footer.media} muted /> : <img src={c.footer.media} alt="" />}
+                <button type="button" className="btn btn--small" onClick={() => setC({ footer: { ...c.footer, media: '' } })}>
+                  {t('common.remove')}
+                </button>
+              </div>
+            ) : (
+              <UploadButton label={t('editor.footer.upload')} accept="image/*,video/mp4" onFile={(f) => upload(f, (media) => setC({ footer: { ...c.footer, media } }))} testId="footer-media" />
+            )}
+            <p className="fld__hint">{t('editor.footer.mediaHint')}</p>
+          </div>
         </>
       ),
     },

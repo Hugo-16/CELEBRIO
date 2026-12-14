@@ -19,11 +19,13 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     typography: { names: { font: '', color: '' }, titles: { font: '', color: '' }, body: { font: '', color: '' } },
     decor: { cover: '', divider: '', corners: '', rings: '', footer: '' },
     logo: { mode: 'initials', image: '' },
+    layout: { numbered: true, coverScale: 1 },
+    venuesTitle: '',
     music: { track: '', custom: '', loop: true },
     cover: { photo: '', phrase: '', parents: '', celebrating: '', quote: '', show: 'names' },
     sections: { order: [...SECTION_IDS], hidden: [] },
     countdown: { title: '', phrase: '' },
-    story: { photo: '', text: '' },
+    story: { photo: '', text: '', align: 'center' },
     venues: { ceremony: venue(), reception: { ...venue(), enabled: false }, notes: '' },
     stays: [],
     program: {
@@ -32,8 +34,11 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
         { time: '', kind: 'dinner', title: '', description: '' },
         { time: '', kind: 'party', title: '', description: '' },
       ],
+      style: 'timeline',
+      title: '',
+      eyebrow: '',
     },
-    dress: { title: '', note: '', colors: [] },
+    dress: { title: '', note: '', colors: [], photo: '' },
     gifts: { title: '', text: '', pixKey: '', holder: '', link: '' },
     rsvp: {
       deadline: '',
@@ -51,7 +56,7 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     kidsAges: { preset: 'standard', custom: [] },
     faq: [],
     photos: { before: '', after: '' },
-    footer: { message: '', contact: '' },
+    footer: { message: '', contact: '', media: '' },
   }
 }
 

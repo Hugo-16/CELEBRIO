@@ -42,6 +42,9 @@ export type DecorSlot = (typeof DECOR_SLOTS)[number]
 /** '' = do modelo, 'hide' = escondido, senão o endereço da imagem enviada */
 export type DecorValue = string
 
+export const PROGRAM_STYLES = ['timeline', 'center', 'cards', 'list'] as const
+export type ProgramStyle = (typeof PROGRAM_STYLES)[number]
+
 export type EnvelopeStyle = 'ribbon' | 'seal' | 'plain' | 'none'
 export type EnvelopeColor = 'cream' | 'indigo' | 'wine'
 export type FontPair = 'classic' | 'modern' | 'romantic'
@@ -74,11 +77,23 @@ export type InviteContent = {
   cover: { photo: string; phrase: string; parents: string; celebrating: string; quote: string; show: 'names' | 'initials' }
   sections: { order: SectionId[]; hidden: SectionId[] }
   countdown: { title: string; phrase: string }
-  story: { photo: string; text: string }
+  story: { photo: string; text: string; align: 'left' | 'center' }
   venues: { ceremony: Venue; reception: Venue & { enabled: boolean }; notes: string }
-  stays: { name: string; description: string; link: string }[]
-  program: { items: { time: string; kind: MomentKind; title: string; description: string }[] }
-  dress: { title: string; note: string; colors: string[] }
+  /** deadline = até quando vale a tarifa especial (AAAA-MM-DD) */
+  stays: { name: string; description: string; link: string; deadline?: string }[]
+  program: {
+    items: { time: string; kind: MomentKind; title: string; description: string }[]
+    /** como o dia aparece: linha lateral, linha central, cartões com ícones ou lista simples */
+    style: ProgramStyle
+    title: string
+    /** linha pequena acima do título */
+    eyebrow: string
+  }
+  /** seções numeradas e tamanho do texto da capa (0,8 a 1,3) */
+  layout: { numbered: boolean; coverScale: number }
+  /** título da seção dos locais (vazio = padrão) */
+  venuesTitle: string
+  dress: { title: string; note: string; colors: string[]; photo: string }
   gifts: { title: string; text: string; pixKey: string; holder: string; link: string }
   rsvp: {
     deadline: string
@@ -97,7 +112,8 @@ export type InviteContent = {
   kidsAges: { preset: AgePreset; custom: string[] }
   faq: { q: string; a: string }[]
   photos: { before: string; after: string }
-  footer: { message: string; contact: string }
+  /** media = foto ou vídeo suave atrás do rodapé */
+  footer: { message: string; contact: string; media: string }
 }
 
 export type Translations = Partial<Record<Lang, Record<string, string>>>
