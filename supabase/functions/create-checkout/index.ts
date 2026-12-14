@@ -2,6 +2,7 @@
 // Segredos: MP_ACCESS_TOKEN, SITE_URL (ex.: https://hugo-16.github.io/CELEBRIO/), INVITE_PRICE (opcional, padrão 57.90)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cors, json } from '../_shared/cors.ts'
+import { allow, clientIp } from '../_shared/rateLimit.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -10,6 +11,9 @@ Deno.serve(async (req) => {
   const sb = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } })
   const { data: u } = await sb.auth.getUser()
   if (!u?.user) return json({ error: 'unauthorized' }, 401)
+  // até 10 tentativas de pagamento a cada 10 minutos por conta e 30 por IP
+  if (!(await allow(`user:${u.user.id}:checkout`, 10, 600)) || !(await allow(`ip:${clientIp(req)}:checkout`, 30, 600)))
+    return json({ error: 'rate-limited' }, 429)
 
   const body = (await req.json().catch(() => null)) as { inviteId?: unknown } | null
   const inviteId = typeof body?.inviteId === 'string' ? body.inviteId : ''

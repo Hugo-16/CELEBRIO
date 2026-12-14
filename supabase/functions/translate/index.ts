@@ -2,6 +2,7 @@
 // Segredo necessário: DEEPL_API_KEY (chave grátis termina em ":fx").
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cors, json } from '../_shared/cors.ts'
+import { allow, clientIp } from '../_shared/rateLimit.ts'
 
 const TARGET: Record<string, string> = { 'pt-BR': 'PT-BR', 'pt-PT': 'PT-PT', es: 'ES', en: 'EN-US', it: 'IT', fr: 'FR' }
 const SOURCE: Record<string, string> = { 'pt-BR': 'PT', 'pt-PT': 'PT', es: 'ES', en: 'EN', it: 'IT', fr: 'FR' }
@@ -12,6 +13,9 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } })
   const { data: user } = await sb.auth.getUser()
   if (!user?.user) return json({ error: 'unauthorized' }, 401)
+  // até 30 traduções por hora por conta e 60 por hora por IP
+  if (!(await allow(`user:${user.user.id}:translate`, 30, 3600)) || !(await allow(`ip:${clientIp(req)}:translate`, 60, 3600)))
+    return json({ error: 'rate-limited' }, 429)
 
   // só quem já tem um convite pode gastar a cota da DeepL
   const { data: own } = await sb.from('invites').select('id').limit(1)

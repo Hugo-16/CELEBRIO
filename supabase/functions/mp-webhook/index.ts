@@ -4,6 +4,7 @@
 // "assinatura secreta" de Suas integrações › Webhooks no Mercado Pago). Com ele, avisos sem
 // assinatura válida são recusados antes de qualquer consulta.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { allow, clientIp } from '../_shared/rateLimit.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const enc = new TextEncoder()
@@ -46,6 +47,9 @@ Deno.serve(async (req) => {
 
   const secret = Deno.env.get('MP_WEBHOOK_SECRET')
   if (secret && !(await validSignature(req, queryId ?? id, secret))) return new Response('invalid signature', { status: 401 })
+
+  // até 300 avisos por minuto por IP (o Mercado Pago manda bem menos que isso)
+  if (!(await allow(`ip:${clientIp(req)}:mp-webhook`, 300, 60))) return new Response('too many requests', { status: 429 })
 
   // nunca confiamos no corpo do aviso: buscamos o pagamento na API do Mercado Pago
   const res = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(id)}`, {
