@@ -15,6 +15,7 @@ A textura de papel é gerada por filtro SVG (`feTurbulence`) em `src/styles/toke
 | Allura (Robert Leuschke / TypeSETit) | logo, nomes, frases românticas | SIL Open Font License 1.1 |
 | Cormorant Garamond (Christian Thalmann) | títulos e textos editoriais | SIL Open Font License 1.1 |
 | DM Sans (Colophon Foundry / Google) | navegação, rótulos, textos pequenos | SIL Open Font License 1.1 |
+| Great Vibes, Parisienne, Pinyon Script, Alex Brush, Tangerine, Dancing Script, Playfair Display, EB Garamond, Libre Baskerville, Lora, Cinzel, Marcellus, Italiana, Montserrat, Raleway, Josefin Sans, Jost | opções do editor para nomes, títulos e textos do convite (src/content/fonts.ts); cada uma só é baixada quando usada | SIL Open Font License 1.1 |
 
 ## Bibliotecas
 

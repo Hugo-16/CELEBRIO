@@ -29,6 +29,12 @@ export type EnvelopeColor = 'cream' | 'indigo' | 'wine'
 export type FontPair = 'classic' | 'modern' | 'romantic'
 export type EventFormat = 'single' | 'moments' | 'multi'
 
+/** Tipos de texto que o casal personaliza (fonte e cor de cada um) */
+export const TEXT_ROLES = ['names', 'titles', 'body'] as const
+export type TextRole = (typeof TEXT_ROLES)[number]
+/** font = id de src/content/fonts.ts; vazio = a do modelo. color = HEX; vazio = a do modelo */
+export type TextStyle = { font: string; color: string }
+
 /** Tudo o que o cliente escreve e escolhe para o convite */
 export type InviteContent = {
   names: string[]
@@ -39,7 +45,9 @@ export type InviteContent = {
   envelope: { style: EnvelopeStyle; color: EnvelopeColor; mark: 'initials' | 'names' | 'none' }
   palette: ThemeName
   fonts: FontPair
-  music: { track: string; custom: string }
+  typography: Record<TextRole, TextStyle>
+  /** custom = endereço do áudio enviado; loop = recomeça ao terminar */
+  music: { track: string; custom: string; loop: boolean }
   cover: { photo: string; phrase: string; parents: string; celebrating: string; quote: string; show: 'names' | 'initials' }
   sections: { order: SectionId[]; hidden: SectionId[] }
   countdown: { title: string; phrase: string }

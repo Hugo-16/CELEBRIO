@@ -1,6 +1,9 @@
 import type { Backend } from './backend'
 import { newInvite, normalizeContent, randomToken } from './defaults'
 import { blobToDataUrl, shrinkImage } from './image'
+import { checkAudio } from './audio'
+
+const DEMO_MUSIC_MAX = 2 * 1024 * 1024
 import type { Guest, Invite, Member, Photo, User } from './types'
 
 /**
@@ -166,6 +169,12 @@ export function createDemoBackend(): Backend {
     },
     async uploadImage(_inviteId, file) {
       return blobToDataUrl(await shrinkImage(file, 1200, 0.78))
+    },
+    // no modo demonstração a música fica dentro do localStorage (cerca de 5 MB no total)
+    musicMaxBytes: DEMO_MUSIC_MAX,
+    async uploadMusic(_inviteId, file) {
+      const kind = await checkAudio(file, DEMO_MUSIC_MAX)
+      return blobToDataUrl(new Blob([file], { type: kind.mime }))
     },
     public: {
       async getInvite(slug, token) {

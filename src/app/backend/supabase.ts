@@ -2,6 +2,10 @@ import { createClient, type SupabaseClient, type User as SbUser } from '@supabas
 import type { Backend } from './backend'
 import { newInvite, normalizeContent, randomToken } from './defaults'
 import { shrinkImage } from './image'
+import { checkAudio } from './audio'
+
+/** igual ao file_size_limit do bucket invite-music (migration 0004) */
+const MUSIC_MAX = 10 * 1024 * 1024
 import type { Guest, Invite, Member, Photo, PublicInvite, User } from './types'
 
 /**
@@ -229,6 +233,13 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       const path = `${inviteId}/${crypto.randomUUID()}.${ext(blob)}`
       check(await sb.storage.from('invite-media').upload(path, blob, { contentType: blob.type || file.type }))
       return sb.storage.from('invite-media').getPublicUrl(path).data.publicUrl
+    },
+    musicMaxBytes: MUSIC_MAX,
+    async uploadMusic(inviteId, file) {
+      const kind = await checkAudio(file, MUSIC_MAX)
+      const path = `${inviteId}/${crypto.randomUUID()}.${kind.ext}`
+      check(await sb.storage.from('invite-music').upload(path, file, { contentType: kind.mime, cacheControl: '86400' }))
+      return sb.storage.from('invite-music').getPublicUrl(path).data.publicUrl
     },
     public: {
       async getInvite(slug, token) {

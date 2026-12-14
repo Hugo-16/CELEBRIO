@@ -6,7 +6,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cors, json } from '../_shared/cors.ts'
 
-const BUCKETS = ['invite-media', 'guest-photos']
+const BUCKETS = ['invite-media', 'invite-music', 'guest-photos']
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })

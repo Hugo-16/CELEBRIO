@@ -53,7 +53,7 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
 
   // Login por e-mail (no modo demonstração entra na hora)
   await expect(page).toHaveURL(/#\/entrar/)
-  await page.getByLabel('E-mail').fill(opts.email ?? 'ana@exemplo.com')
+  await page.getByRole('textbox', { name: 'Seu e-mail' }).fill(opts.email ?? 'ana@exemplo.com')
   await page.getByRole('button', { name: 'Receber link de acesso' }).click()
 
   await expect(page).toHaveURL(/#\/painel\/[\w-]+/)
