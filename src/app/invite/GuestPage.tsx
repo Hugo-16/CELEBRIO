@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { backend, type PublicInvite } from '../backend'
 import { matchLang, useLang, useT, type Lang } from '../../i18n'
+import { INVITE_TRANSLATION } from '../../config/site'
 import { InviteView } from './InviteView'
 
 /** Página pública do convite: #/c/<slug>?g=<token do convidado> */
@@ -15,7 +16,7 @@ export function GuestPage({ slug, token }: { slug: string; token: string | null 
       .getInvite(slug, token)
       .then((d) => {
         setData(d)
-        if (d) setLang(matchLang(navigator.languages ?? [navigator.language], d.invite.languages) ?? d.invite.baseLang)
+        if (d) setLang(INVITE_TRANSLATION ? (matchLang(navigator.languages ?? [navigator.language], d.invite.languages) ?? d.invite.baseLang) : d.invite.baseLang)
       })
       .catch(() => setData(null))
   }, [slug, token])

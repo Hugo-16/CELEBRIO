@@ -349,7 +349,7 @@ const dict: DeepPartial<DictApp> = {
     envelope: { tap: 'Tap to open', skip: 'Skip' },
     scroll: 'Scroll',
     nav: { label: 'Invitation sections', home: 'Home', venue: 'Venue', rsvp: 'RSVP', photos: 'Photos' },
-    menu: { open: 'Open the invitation menu', close: 'Close the menu', title: 'In this invitation', story: 'Our story' },
+    menu: { open: 'Open the invitation menu', close: 'Close the menu', title: 'In this invitation', story: 'Our story', replay: 'Replay the opening' },
     cover: {
       phrase: {
         casamento: 'With great love, we invite you to our wedding',

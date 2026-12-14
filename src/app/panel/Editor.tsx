@@ -22,6 +22,7 @@ import { translatableEntries, translateInvite } from '../translation'
 import { Area, Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle } from '../ui'
 import type { PanelCtx } from './PanelLayout'
 import { Flag, LanguageSwitcher } from '../../components/LanguageSwitcher'
+import { INVITE_TRANSLATION } from '../../config/site'
 
 type Draft = Pick<Invite, 'content' | 'languages' | 'templateId' | 'translations'>
 
@@ -478,6 +479,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <input className="fld__input ed__search" type="search" placeholder={t('editor.search')} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('editor.search')} />
         </div>
         {panels
+          .filter((p) => INVITE_TRANSLATION || p.key !== 'languages')
           .filter((p) => match(sec(p.key)))
           .map((p, i) => (
             <Panel key={p.key} title={sec(p.key)} defaultOpen={i === 0 || Boolean(query)}>

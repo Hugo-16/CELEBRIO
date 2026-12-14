@@ -93,7 +93,8 @@
   }
   .hero__visual {
     justify-self: center;
-    width: 360px;
+    /* o celular cabe inteiro abaixo do cabeçalho, sem encostar nele (9:19) */
+    width: clamp(260px, calc((100svh - var(--header-h) - 6rem) * 9 / 19), 360px);
   }
 }
 

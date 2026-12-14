@@ -347,7 +347,7 @@ const dict = {
     envelope: { tap: 'Toque para abrir', skip: 'Pular' },
     scroll: 'Role',
     nav: { label: 'Seções do convite', home: 'Início', venue: 'Local', rsvp: 'Confirmar', photos: 'Fotos' },
-    menu: { open: 'Abrir o menu do convite', close: 'Fechar o menu', title: 'Neste convite', story: 'Nossa história' },
+    menu: { open: 'Abrir o menu do convite', close: 'Fechar o menu', title: 'Neste convite', story: 'Nossa história', replay: 'Ver a abertura de novo' },
     cover: {
       phrase: {
         casamento: 'Com muito amor, convidamos você para o nosso casamento',

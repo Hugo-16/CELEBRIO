@@ -4,6 +4,7 @@ import { Countdown, eventInstant } from '../../components/Countdown'
 import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../../content/templates'
 import { Ornament } from '../../components/Ornament'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
+import { INVITE_TRANSLATION } from '../../config/site'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
 import type { Guest, PublicInvite, RsvpResponse, SectionId } from '../backend/types'
@@ -84,14 +85,17 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const [activeSec, setActiveSec] = useState('inicio')
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // "Ver a abertura" no editor
+  // "Ver a abertura" no editor (replayKey) ou pelo botão do próprio convite
+  const [localReplay, setLocalReplay] = useState(0)
+  const replay = replayKey + localReplay
+  const canReplay = c.envelope.style !== 'none'
   useEffect(() => {
-    if (replayKey > 0 && c.envelope.style !== 'none') {
+    if (replay > 0 && c.envelope.style !== 'none') {
       setOpened(false)
       setVideoOpening(Boolean(art))
       scroller.current?.scrollTo({ top: 0 })
     }
-  }, [replayKey, c.envelope.style, art])
+  }, [replay, c.envelope.style, art])
 
   // revela os blocos ao rolar (dentro do próprio convite, que é quem rola)
   useEffect(() => {
@@ -386,7 +390,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''}`} style={style} lang={lang}>
       {art && videoOpening && (
         <VideoOpening
-          key={replayKey}
+          key={replay}
           art={art}
           label={c.envelope.mark === 'names' ? names.join(' & ') : c.envelope.mark === 'initials' ? names.map((x) => x.trim()[0]?.toUpperCase()).join(' & ') : ''}
           tapLabel={t('invite.envelope.tap')}
@@ -397,7 +401,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       )}
       {!art && !opened && (
         <Envelope
-          key={replayKey}
+          key={replay}
           envelope={c.envelope}
           names={names}
           tapLabel={t('invite.envelope.tap')}
@@ -411,7 +415,15 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
             {names.map((x) => x[0]).join('&')}
           </span>
           <div className="iv__top-end">
-            {invite.languages.length > 1 && <LanguageSwitcher className="iv__lang" only={invite.languages} value={lang} onChange={onLangChange} />}
+            {INVITE_TRANSLATION && invite.languages.length > 1 && <LanguageSwitcher className="iv__lang" only={invite.languages} value={lang} onChange={onLangChange} />}
+            {canReplay && (
+              <button type="button" className="iv__menubtn" aria-label={t('invite.menu.replay')} title={t('invite.menu.replay')} onClick={() => setLocalReplay((r) => r + 1)}>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4.5 10a5.5 5.5 0 1 0 1.7-4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                  <path d="M5.6 2.8v3.4h3.4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            )}
             <button type="button" className="iv__menubtn" aria-label={t('invite.menu.open')} aria-expanded={menuOpen} aria-controls="iv-menu" onClick={() => setMenuOpen(true)}>
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M3.5 6h13M3.5 10h13M3.5 14h8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -464,6 +476,18 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
                 </li>
               ))}
             </ol>
+            {canReplay && (
+              <button
+                type="button"
+                className="iv-menu__replay"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setLocalReplay((r) => r + 1)
+                }}
+              >
+                ↻ {t('invite.menu.replay')}
+              </button>
+            )}
             <Divider />
             {c.date && <p className="iv-menu__date">{formatDate(c.date, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
           </nav>

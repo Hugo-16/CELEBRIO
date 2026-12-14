@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { LANGS, useLang, type Lang } from '../i18n'
+import { INVITE_TRANSLATION } from '../config/site'
 import { emptyContent } from '../app/backend/defaults'
 import { InviteView } from '../app/invite/InviteView'
 import type { PublicInvite } from '../app/backend/types'
@@ -49,7 +50,7 @@ function sampleInvite(): PublicInvite['invite'] {
     category: 'casamento',
     templateId: 'laco-cetim',
     baseLang: 'pt-BR',
-    languages: LANGS.map((l) => l.code),
+    languages: INVITE_TRANSLATION ? LANGS.map((l) => l.code) : ['pt-BR'],
     content: c,
     translations,
     openLink: false,
@@ -64,7 +65,8 @@ export default function HeroInvite() {
   const { lang: siteLang } = useLang()
   // o idioma escolhido no celular vale até o site trocar de idioma
   const [picked, setPicked] = useState<{ site: Lang; lang: Lang } | null>(null)
-  const lang = picked?.site === siteLang ? picked.lang : siteLang
+  // sem tradução de convites, o exemplo aparece no idioma em que foi escrito
+  const lang = !INVITE_TRANSLATION ? 'pt-BR' : picked?.site === siteLang ? picked.lang : siteLang
   const invite = useMemo(() => sampleInvite(), [])
   return <InviteView invite={invite} guest={null} lang={lang} onLangChange={(l) => setPicked({ site: siteLang, lang: l })} mode="preview" />
 }

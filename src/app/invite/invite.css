@@ -222,6 +222,19 @@
   color: var(--iv-accent);
   opacity: 0.7;
 }
+.iv-menu__replay {
+  align-self: flex-start;
+  margin-top: 1rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--iv-accent) 40%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--iv-accent);
+  font: 500 0.7rem/1 var(--iv-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
 .iv-menu .iv-divider {
   margin: 1.2rem auto 0;
 }

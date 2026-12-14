@@ -10,6 +10,7 @@ import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
 import { Choice, Chips, ColorList, Field, LivePhone, Toggle, Area } from '../ui'
 import { Flag } from '../../components/LanguageSwitcher'
+import { INVITE_TRANSLATION } from '../../config/site'
 
 const COUPLE_EVENTS = ['casamento', 'noivado', 'cha-de-panela', 'cha-revelacao']
 const STEPS = ['model', 'people', 'places', 'details'] as const
@@ -67,7 +68,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
         category: draft.category,
         templateId: draft.templateId,
         baseLang: draft.baseLang,
-        languages: draft.languages,
+        languages: INVITE_TRANSLATION ? draft.languages : [draft.baseLang],
         content: draft.content,
       })
       clearDraft()
@@ -91,7 +92,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
       category: draft.category,
       templateId: draft.templateId || models[0]?.id || '',
       baseLang: draft.baseLang,
-      languages: draft.languages,
+      languages: INVITE_TRANSLATION ? draft.languages : [draft.baseLang],
       content: draft.content,
       translations: {},
       openLink: false,
@@ -199,6 +200,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
               onChange={(format) => setC({ format })}
               options={(['single', 'moments', 'multi'] as const).map((v) => ({ value: v, label: t(`format.${v}.label`), hint: t(`format.${v}.hint`) }))}
             />
+            {INVITE_TRANSLATION && (
             <Chips<Lang>
               label={t('wizard.people.languages')}
               values={draft.languages}
@@ -206,6 +208,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
               options={LANGS.map((l) => ({ value: l.code, label: l.label, icon: <Flag lang={l.code} />, locked: l.code === draft.baseLang }))}
               hint={t('wizard.people.languagesHint', { lang: LANGS.find((l) => l.code === draft.baseLang)!.label })}
             />
+            )}
           </div>
         )}
 
