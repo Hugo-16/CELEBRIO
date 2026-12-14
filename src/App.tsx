@@ -49,14 +49,9 @@ export default function App() {
   // convite do convidado e prévia: tela cheia, sem o cabeçalho do site
   if (route.name === 'guest') return <GuestPage slug={route.slug} token={route.token} />
   if (route.name === 'preview') return <PreviewPage inviteId={route.inviteId} />
-  // painel: layout próprio
-  if (route.name === 'panel')
-    return (
-      <>
-        <PanelPage inviteId={route.inviteId} section={route.section} />
-        <CookieNotice />
-      </>
-    )
+  // painel: layout próprio (sem o aviso de cookies, que cobriria a barra de salvar no celular;
+  // quem chega aqui já aceitou os termos no login)
+  if (route.name === 'panel') return <PanelPage inviteId={route.inviteId} section={route.section} />
 
   return (
     <>
