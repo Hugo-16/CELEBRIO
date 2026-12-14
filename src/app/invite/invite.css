@@ -1094,6 +1094,12 @@
     color-mix(in srgb, var(--iv-paper) 85%, #fff);
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.3);
 }
+.iv-bouquet {
+  width: min(13rem, 58cqw);
+  height: auto;
+  margin-bottom: -0.4rem;
+  mix-blend-mode: multiply;
+}
 .iv-form {
   width: 100%;
   max-width: 400px;

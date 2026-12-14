@@ -24,6 +24,7 @@ import lacoCasal from '../assets/convites/laco-cetim/pecas/casal.webp'
 import lacoPapel from '../assets/convites/laco-cetim/pecas/papel.webp'
 import lacoLinho from '../assets/convites/laco-cetim/pecas/linho.webp'
 import lacoRasgado from '../assets/convites/laco-cetim/pecas/papel-rasgado.webp'
+import lacoBuque from '../assets/convites/laco-cetim/pecas/buque.webp'
 
 /** Moldura do papel */
 export type Frame = 'line' | 'arch' | 'double' | 'corners' | 'none'
@@ -148,6 +149,8 @@ export type ArtPieces = {
   linen?: string
   /** borda de papel rasgado (recorte com transparência) entre o papel e o linho */
   torn?: string
+  /** buquê em aquarela no centro da confirmação (fundo branco, entra com multiply) */
+  bouquet?: string
 }
 
 export type InviteTemplate = {
@@ -307,6 +310,7 @@ export const templates: InviteTemplate[] = [
         paper: lacoPapel,
         linen: lacoLinho,
         torn: lacoRasgado,
+        bouquet: lacoBuque,
       },
     },
   },
