@@ -5,6 +5,13 @@
  * estiver vazio (''), o site simplesmente não exibe o item correspondente,
  * em vez de mostrar um link inventado ou quebrado.
  */
+/**
+ * Tradução do conteúdo dos convites (DeepL + seletor de idioma no convite).
+ * Desligada por enquanto a pedido do Hugo (14/dez): o convite aparece só no
+ * idioma em que foi escrito. O site continua em 6 idiomas.
+ */
+export const INVITE_TRANSLATION = false
+
 export const siteConfig = {
   brand: {
     name: 'Celebrio',
