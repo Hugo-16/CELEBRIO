@@ -365,6 +365,23 @@
 .iv--art .iv-sec--tinted {
   background: var(--iv-soft) var(--iv-linen-tex, none) center / cover;
 }
+/* papel rasgado de verdade (foto recortada): o papel da página rasga por cima do linho */
+.iv--art.iv--torn .iv-sec--tinted::before,
+.iv--art.iv--torn .iv-sec--tinted:not(:has(+ .iv-foot))::after {
+  height: 12.5cqw;
+  background: var(--iv-torn-tex) center / 100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  z-index: 1;
+}
+.iv--art.iv--torn .iv-sec--tinted::before {
+  top: -6cqw;
+  transform: scaleY(-1);
+}
+.iv--art.iv--torn .iv-sec--tinted:not(:has(+ .iv-foot))::after {
+  bottom: -6cqw;
+  transform: none;
+}
 .iv-divider--art {
   width: min(17rem, 78cqw);
   height: auto;

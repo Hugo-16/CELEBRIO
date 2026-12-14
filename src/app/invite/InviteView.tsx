@@ -134,6 +134,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     '--iv-backdrop': theme.backdrop,
     ...(art?.pieces?.paper && { '--iv-paper-tex': `url(${art.pieces.paper})` }),
     ...(art?.pieces?.linen && { '--iv-linen-tex': `url(${art.pieces.linen})` }),
+    ...(art?.pieces?.torn && { '--iv-torn-tex': `url(${art.pieces.torn})` }),
   } as CSSProperties
 
   let n = 0
@@ -343,7 +344,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
 
   return (
     <Pieces.Provider value={art?.pieces}>
-      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''}`} style={style} lang={lang}>
+      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''}`} style={style} lang={lang}>
       {art && videoOpening && (
         <VideoOpening
           key={replayKey}
