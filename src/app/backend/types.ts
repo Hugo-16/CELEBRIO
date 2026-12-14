@@ -36,6 +36,12 @@ export type MenuCourse = { id: string; name: string; options: string[] }
 export const AGE_PRESETS = { standard: ['0-2', '3-5', '6-11', '12-17'], catering: ['0-3', '4-10', '11-17'], hotel: ['0-2', '3-12', '13-17'], upTo14: ['0-4', '5-14'] } as const
 export type AgePreset = keyof typeof AGE_PRESETS | 'custom'
 
+/** Ornamentos do convite que o casal pode manter, esconder ou trocar por um desenho próprio */
+export const DECOR_SLOTS = ['cover', 'divider', 'corners', 'rings', 'footer'] as const
+export type DecorSlot = (typeof DECOR_SLOTS)[number]
+/** '' = do modelo, 'hide' = escondido, senão o endereço da imagem enviada */
+export type DecorValue = string
+
 export type EnvelopeStyle = 'ribbon' | 'seal' | 'plain' | 'none'
 export type EnvelopeColor = 'cream' | 'indigo' | 'wine'
 export type FontPair = 'classic' | 'modern' | 'romantic'
@@ -56,8 +62,13 @@ export type InviteContent = {
   format: EventFormat
   envelope: { style: EnvelopeStyle; color: EnvelopeColor; mark: 'initials' | 'names' | 'none' }
   palette: ThemeName
+  /** ajuste de cada cor por cima da paleta (HEX; vazio = da paleta) */
+  colors: { paper: string; ink: string; accent: string; soft: string }
   fonts: FontPair
   typography: Record<TextRole, TextStyle>
+  decor: Record<DecorSlot, DecorValue>
+  /** marca na barra de cima e no rodapé */
+  logo: { mode: 'initials' | 'custom' | 'none'; image: string }
   /** custom = endereço do áudio enviado; loop = recomeça ao terminar */
   music: { track: string; custom: string; loop: boolean }
   cover: { photo: string; phrase: string; parents: string; celebrating: string; quote: string; show: 'names' | 'initials' }

@@ -41,7 +41,7 @@ export interface Backend {
     remove(id: string): Promise<void>
   }
   /** Imagens do casal (capa, história). Devolve a URL pública. */
-  uploadImage(inviteId: string, file: File): Promise<string>
+  uploadImage(inviteId: string, file: File, opts?: { transparent?: boolean }): Promise<string>
   /** Música do convite (só áudio, até `musicMaxBytes`). Devolve a URL pública. */
   uploadMusic(inviteId: string, file: File): Promise<string>
   musicMaxBytes: number

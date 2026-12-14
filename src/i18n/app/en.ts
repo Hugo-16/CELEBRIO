@@ -176,6 +176,7 @@ const dict: DeepPartial<DictApp> = {
       music: 'Music',
       typography: 'Fonts and colors',
       theme: 'Design, colors and envelope',
+      decor: 'Decorations and logo',
       cover: 'Cover',
       order: 'Reorder and hide sections',
       countdown: 'Countdown',
@@ -200,6 +201,8 @@ const dict: DeepPartial<DictApp> = {
     },
     music: { upload: 'Upload music', replace: 'Replace music', hint: 'MP3, M4A, AAC, OGG or WAV, up to {mb} MB. Plays from the opening to the end of the invitation, and guests can pause it with the music icon. Use music you have the right to share.', loop: 'Repeat the music', loopHint: 'On: starts again when it ends. Off: plays once.', errorType: 'This file does not look like audio. Upload MP3, M4A, AAC, OGG or WAV.', errorSize: 'The file is over {mb} MB. Upload a smaller version.' },
     theme: { palette: 'Colors', fonts: 'Typography', mark: 'On the envelope', all: 'All', modelsHint: 'Each event’s designs are ready-made combinations. Use any of them, from any event, then change fonts and colors as you like.' },
+    decor: { hint: 'For each ornament: keep the design’s, hide it or upload your own drawing (a PNG with a transparent background works best).', slots: { cover: 'Cover ornament', divider: 'Title dividers', corners: 'Band corners', rings: 'Rings', footer: 'Footer ornament' }, original: 'From the design', hide: 'Hide', upload: 'Upload drawing', replace: 'Replace drawing', logo: 'Logo (top bar and footer)', logoModes: { initials: 'Initials', none: 'None', custom: 'My logo' }, logoUpload: 'Upload logo', logoHint: 'Preferably a PNG with a transparent background.' },
+    colors: { fromColor: 'Create a palette from a color', fromPhoto: 'Create a palette from a photo', pickPhoto: 'Choose photo', photoHint: 'The photo stays on your device: we only use it to pick the colors.', photoError: 'We couldn’t read the colors of this photo. Try another one.', roles: { accent: 'Accent color', soft: 'Band color', paper: 'Background color', ink: 'Text color' }, reset: 'Back to the original colors' },
     typography: { pick: 'Pick a color', intro: 'Choose the font and color for each kind of text. "From the design" keeps the original look.', base: 'Base style', roles: { names: 'Names', titles: 'Titles', body: 'Text' }, font: 'Font', color: 'Color (HEX)', default: 'From the design', useDefault: 'Use the design’s color', invalid: 'Use the #RRGGBB format, for example #742428.', kinds: { script: 'Script', serif: 'Serif', sans: 'Sans serif' }, sampleTitle: 'Schedule', sampleBody: 'We would love to have you with us on this special day.' },
     replay: 'Watch the opening',
     cover: {

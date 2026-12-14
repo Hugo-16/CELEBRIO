@@ -176,6 +176,7 @@ const dict: DeepPartial<DictApp> = {
       music: 'Musique',
       typography: 'Polices et couleurs',
       theme: 'Modèle, couleurs et enveloppe',
+      decor: 'Décorations et logo',
       cover: 'Couverture',
       order: 'Ordonner et masquer les sections',
       countdown: 'Compte à rebours',
@@ -200,6 +201,8 @@ const dict: DeepPartial<DictApp> = {
     },
     music: { upload: 'Importer une musique', replace: 'Changer de musique', hint: 'MP3, M4A, AAC, OGG ou WAV, jusqu’à {mb} Mo. Elle joue de l’ouverture jusqu’à la fin de l’invitation, et l’invité peut la mettre en pause avec l’icône de musique. Utilisez une musique que vous avez le droit de partager.', loop: 'Répéter la musique', loopHint: 'Activé : elle recommence à la fin. Désactivé : elle joue une seule fois.', errorType: 'Ce fichier ne semble pas être un audio. Importez un MP3, M4A, AAC, OGG ou WAV.', errorSize: 'Le fichier dépasse {mb} Mo. Importez une version plus légère.' },
     theme: { palette: 'Couleurs', fonts: 'Typographie', mark: 'Sur l’enveloppe', all: 'Tous', modelsHint: 'Les modèles de chaque événement sont des ensembles prêts. Utilisez-en un, de n’importe quel événement, puis changez polices et couleurs comme vous voulez.' },
+    decor: { hint: 'Pour chaque ornement : gardez celui du modèle, masquez-le ou importez votre propre dessin (idéalement un PNG à fond transparent).', slots: { cover: 'Ornement de la couverture', divider: 'Séparateurs des titres', corners: 'Coins des bandeaux', rings: 'Alliances', footer: 'Ornement du pied de page' }, original: 'Du modèle', hide: 'Masquer', upload: 'Importer un dessin', replace: 'Changer le dessin', logo: 'Logo (barre du haut et pied de page)', logoModes: { initials: 'Initiales', none: 'Aucun', custom: 'Mon logo' }, logoUpload: 'Importer un logo', logoHint: 'De préférence un PNG à fond transparent.' },
+    colors: { fromColor: 'Créer une palette à partir d’une couleur', fromPhoto: 'Créer une palette à partir d’une photo', pickPhoto: 'Choisir une photo', photoHint: 'La photo reste sur votre appareil : elle sert seulement à extraire les couleurs.', photoError: 'Impossible de lire les couleurs de cette photo. Essayez-en une autre.', roles: { accent: 'Couleur d’accent', soft: 'Couleur des bandeaux', paper: 'Couleur de fond', ink: 'Couleur du texte' }, reset: 'Revenir aux couleurs d’origine' },
     typography: { pick: 'Choisir la couleur', intro: 'Choisissez la police et la couleur de chaque type de texte. « Du modèle » garde le style d’origine.', base: 'Style de base', roles: { names: 'Prénoms', titles: 'Titres', body: 'Textes' }, font: 'Police', color: 'Couleur (HEX)', default: 'Du modèle', useDefault: 'Utiliser la couleur du modèle', invalid: 'Utilisez le format #RRGGBB, par exemple #742428.', kinds: { script: 'Manuscrites', serif: 'Avec empattements', sans: 'Sans empattements' }, sampleTitle: 'Programme', sampleBody: 'Nous serions heureux de vous compter parmi nous en ce jour spécial.' },
     replay: 'Revoir l’ouverture',
     cover: {

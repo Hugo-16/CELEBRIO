@@ -167,8 +167,8 @@ export function createDemoBackend(): Backend {
         save(db)
       },
     },
-    async uploadImage(_inviteId, file) {
-      return blobToDataUrl(await shrinkImage(file, 1200, 0.78))
+    async uploadImage(_inviteId, file, opts) {
+      return blobToDataUrl(opts?.transparent ? await shrinkImage(file, 700, 0.85, 'image/webp') : await shrinkImage(file, 1200, 0.78))
     },
     // no modo demonstração a música fica dentro do localStorage (cerca de 5 MB no total)
     musicMaxBytes: DEMO_MUSIC_MAX,
