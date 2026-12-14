@@ -96,3 +96,18 @@
     width: 360px;
   }
 }
+
+/* convite de verdade dentro do celular: espaço para a ilha no topo */
+.hero__phoneframe .iv__top {
+  padding-top: 2.1rem;
+}
+.hero__phoneframe .iv--art .iv__top {
+  height: 5.3rem;
+  margin-bottom: -5.3rem;
+}
+.hero__phoneframe .iv-cover {
+  height: 100%;
+}
+.hero__phoneframe .iv-menu__panel {
+  padding-top: 3.4rem;
+}

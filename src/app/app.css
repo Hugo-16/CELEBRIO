@@ -162,6 +162,19 @@
     background 200ms,
     color 200ms;
 }
+.chip:has(.flag) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-left: 0.4rem;
+}
+.chip__check {
+  margin-left: 0.1rem;
+  font-size: 0.75em;
+}
+.chip.is-on .flag {
+  box-shadow: 0 0 0 1.5px var(--cream-100);
+}
 .chip.is-on {
   background: var(--indigo);
   border-color: var(--indigo);

@@ -9,6 +9,7 @@ import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../draft
 import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
 import { Choice, Chips, ColorList, Field, LivePhone, Toggle, Area } from '../ui'
+import { Flag } from '../../components/LanguageSwitcher'
 
 const COUPLE_EVENTS = ['casamento', 'noivado', 'cha-de-panela', 'cha-revelacao']
 const STEPS = ['model', 'people', 'places', 'details'] as const
@@ -202,7 +203,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
               label={t('wizard.people.languages')}
               values={draft.languages}
               onChange={(languages) => set({ languages: languages.length ? languages : [draft.baseLang] })}
-              options={LANGS.map((l) => ({ value: l.code, label: l.label, locked: l.code === draft.baseLang }))}
+              options={LANGS.map((l) => ({ value: l.code, label: l.label, icon: <Flag lang={l.code} />, locked: l.code === draft.baseLang }))}
               hint={t('wizard.people.languagesHint', { lang: LANGS.find((l) => l.code === draft.baseLang)!.label })}
             />
           </div>
