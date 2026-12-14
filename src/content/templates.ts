@@ -142,8 +142,11 @@ export type ArtPieces = {
   corner?: string
   /** alianças da programação */
   rings?: string
-  /** desenho do casal na seção do traje */
+  /** desenho do casal na seção do traje (noiva e noivo) */
   couple?: string
+  /** o mesmo desenho com duas noivas / dois noivos, quando o modelo tiver */
+  coupleBrides?: string
+  coupleGrooms?: string
   /** textura do papel (repetida) e do linho (seções coloridas) */
   paper?: string
   linen?: string

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { templates, themes, type ThemeName, templateTitle } from '../../content/templates'
+import { findTemplate, templates, themes, type ThemeName, templateTitle } from '../../content/templates'
 import { eventCategories } from '../../content/events'
 import { MUSIC_ACCEPT } from '../backend/audio'
 import { TypographyEditor } from './TypographyEditor'
@@ -17,6 +17,12 @@ import {
   MOMENT_KINDS,
   type AskLevel,
   PROGRAM_STYLES,
+  PAPER_FINISHES,
+  BAND_SURFACES,
+  type PaperFinish,
+  type BandSurface,
+  type CoupleKind,
+  type OpeningLight,
   type ProgramStyle,
   type Diet,
   type EnvelopeColor,
@@ -245,6 +251,33 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
           />
           <ColorsEditor value={c.colors} onChange={(colors) => setC({ colors })} />
+          <Choice<PaperFinish>
+            label={t('editor.finish.paper')}
+            value={c.finish.paper}
+            onChange={(paper) => setC({ finish: { ...c.finish, paper } })}
+            columns={4}
+            options={PAPER_FINISHES.map((v) => ({ value: v, label: t(`editor.finish.papers.${v}`) }))}
+          />
+          <Choice<BandSurface>
+            label={t('editor.finish.bands')}
+            value={c.finish.bands}
+            onChange={(bands) => setC({ finish: { ...c.finish, bands } })}
+            columns={3}
+            options={BAND_SURFACES.map((v) => ({ value: v, label: t(`editor.finish.bandTypes.${v}`) }))}
+          />
+          {findTemplate(draft.templateId)?.art?.pieces?.couple && (
+            <Choice<CoupleKind>
+              label={t('editor.couple.label')}
+              value={c.couple}
+              onChange={(couple) => setC({ couple })}
+              columns={3}
+              options={(['mixed', 'brides', 'grooms'] as const).map((v) => {
+                const p = findTemplate(draft.templateId)?.art?.pieces
+                const has = v === 'mixed' ? p?.couple : v === 'brides' ? p?.coupleBrides : p?.coupleGrooms
+                return { value: v, label: t(`editor.couple.${v}`), disabled: !has, hint: has ? undefined : t('editor.couple.soon') }
+              })}
+            />
+          )}
           <Choice<EnvelopeStyle>
             label={t('wizard.model.envelope')}
             value={c.envelope.style}
@@ -269,6 +302,13 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
                 value={c.envelope.mark}
                 onChange={(mark) => setC({ envelope: { ...c.envelope, mark } })}
                 options={(['initials', 'names', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.mark.${v}`) }))}
+              />
+              <Choice<OpeningLight>
+                label={t('editor.light.label')}
+                value={c.envelope.light}
+                onChange={(light) => setC({ envelope: { ...c.envelope, light } })}
+                columns={3}
+                options={(['off', 'warm', 'cool'] as const).map((v) => ({ value: v, label: t(`editor.light.${v}`) }))}
               />
               <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
                 {t('editor.replay')}

@@ -1,4 +1,4 @@
-import { DECOR_SLOTS, TEXT_ROLES, type InviteContent } from '../backend/types'
+import { BAND_SURFACES, DECOR_SLOTS, PAPER_FINISHES, TEXT_ROLES, type InviteContent } from '../backend/types'
 import { findFont, isHexColor } from '../../content/fonts'
 import { safeLink, safeMedia } from '../../lib/safeUrl'
 
@@ -17,8 +17,12 @@ export function safeContent(c: InviteContent): InviteContent {
   const decor = Object.fromEntries(DECOR_SLOTS.map((k) => [k, c.decor?.[k] === 'hide' ? 'hide' : safeMedia(c.decor?.[k])])) as InviteContent['decor']
   const logoImage = safeMedia(c.logo?.image)
   const logo: InviteContent['logo'] = { mode: c.logo?.mode === 'none' ? 'none' : c.logo?.mode === 'custom' && logoImage ? 'custom' : 'initials', image: logoImage }
+  const pick = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d)
   return {
     ...c,
+    envelope: { ...c.envelope, light: pick(c.envelope?.light, ['off', 'warm', 'cool'] as const, 'off') },
+    couple: pick(c.couple, ['mixed', 'brides', 'grooms'] as const, 'mixed'),
+    finish: { paper: pick(c.finish?.paper, PAPER_FINISHES, 'smooth'), bands: pick(c.finish?.bands, BAND_SURFACES, 'light') },
     colors,
     decor,
     logo,

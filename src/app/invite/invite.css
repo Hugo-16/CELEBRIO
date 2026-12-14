@@ -1732,3 +1732,86 @@
   justify-self: center;
   width: calc(50% - 0.4rem);
 }
+
+/* acabamento do papel (modelos com textura própria ficam como estão) */
+.iv--paper-linen:not(.iv--art) .iv__scroll {
+  background-image:
+    repeating-linear-gradient(0deg, rgb(60 40 30 / 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(60 40 30 / 0.03) 0 1px, transparent 1px 4px),
+    var(--paper-fiber);
+}
+.iv--paper-relief:not(.iv--art) .iv__scroll {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='3' seed='7'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.6'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .2 -.33 -.33 -.33 0 .34'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E"), var(--paper-grain);
+}
+.iv--paper-watercolor:not(.iv--art) .iv__scroll {
+  background-image:
+    radial-gradient(ellipse 60% 30% at 12% 8%, color-mix(in srgb, var(--iv-accent) 11%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 25% at 90% 30%, color-mix(in srgb, var(--iv-accent) 8%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 20% 62%, color-mix(in srgb, var(--iv-soft) 70%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 25% at 85% 90%, color-mix(in srgb, var(--iv-accent) 9%, transparent), transparent 70%),
+    var(--paper-grain);
+  background-attachment: local;
+}
+
+/* superfície das faixas coloridas */
+.iv--bands-dark .iv-sec--tinted {
+  --iv-soft: var(--iv-band-dark);
+  --iv-ink: var(--iv-paper);
+  --iv-accent: var(--iv-paper);
+  color: var(--iv-paper);
+  background: var(--iv-soft);
+}
+.iv--bands-card .iv-sec--tinted {
+  background: var(--iv-soft) var(--paper-grain);
+  box-shadow:
+    inset 0 0 0 10px var(--iv-soft),
+    inset 0 0 0 11px color-mix(in srgb, var(--iv-accent) 30%, transparent);
+}
+
+/* luz suave ao abrir o envelope */
+.vopen::after,
+.ienv::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+}
+.iv--glow-warm :is(.vopen.is-started, .ienv.is-opening)::after {
+  background: radial-gradient(circle at 50% 42%, rgb(255 214 150 / 0.75), rgb(255 190 120 / 0.2) 40%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: iv-glow 2.6s ease-out forwards;
+}
+.iv--glow-cool :is(.vopen.is-started, .ienv.is-opening)::after {
+  background: radial-gradient(circle at 50% 42%, rgb(205 225 255 / 0.75), rgb(170 200 255 / 0.2) 40%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: iv-glow 2.6s ease-out forwards;
+}
+@keyframes iv-glow {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv--glow-warm :is(.vopen.is-started, .ienv.is-opening)::after,
+  .iv--glow-cool :is(.vopen.is-started, .ienv.is-opening)::after {
+    animation: none;
+  }
+}
+/* cartões claros dentro da faixa escura mantêm a tinta escura */
+.iv--bands-dark .iv-sec--tinted .cd {
+  --cd-ink: var(--iv-band-dark);
+  --cd-accent: var(--iv-band-dark);
+}
+.iv--bands-dark .iv-sec--tinted :is(.iv-card, .iv-pix, .iv-form) {
+  --iv-ink: var(--iv-band-dark);
+  --iv-accent: var(--iv-band-dark);
+  color: var(--iv-band-dark);
+}

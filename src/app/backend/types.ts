@@ -45,6 +45,13 @@ export type DecorValue = string
 export const PROGRAM_STYLES = ['timeline', 'center', 'cards', 'list'] as const
 export type ProgramStyle = (typeof PROGRAM_STYLES)[number]
 
+export type CoupleKind = 'mixed' | 'brides' | 'grooms'
+export const PAPER_FINISHES = ['smooth', 'linen', 'relief', 'watercolor'] as const
+export type PaperFinish = (typeof PAPER_FINISHES)[number]
+export const BAND_SURFACES = ['light', 'dark', 'card'] as const
+export type BandSurface = (typeof BAND_SURFACES)[number]
+export type OpeningLight = 'off' | 'warm' | 'cool'
+
 export type EnvelopeStyle = 'ribbon' | 'seal' | 'plain' | 'none'
 export type EnvelopeColor = 'cream' | 'indigo' | 'wine'
 export type FontPair = 'classic' | 'modern' | 'romantic'
@@ -63,7 +70,11 @@ export type InviteContent = {
   city: string
   kidsAllowed: boolean
   format: EventFormat
-  envelope: { style: EnvelopeStyle; color: EnvelopeColor; mark: 'initials' | 'names' | 'none' }
+  envelope: { style: EnvelopeStyle; color: EnvelopeColor; mark: 'initials' | 'names' | 'none'; light: OpeningLight }
+  /** casal das ilustrações */
+  couple: CoupleKind
+  /** acabamento do papel e superfície das faixas coloridas */
+  finish: { paper: PaperFinish; bands: BandSurface }
   palette: ThemeName
   /** ajuste de cada cor por cima da paleta (HEX; vazio = da paleta) */
   colors: { paper: string; ink: string; accent: string; soft: string }

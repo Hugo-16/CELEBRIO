@@ -236,9 +236,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     },
     musicMaxBytes: MUSIC_MAX,
     async uploadMusic(inviteId, file) {
-      const kind = await checkAudio(file, MUSIC_MAX)
+      const { kind, blob } = await checkAudio(file, MUSIC_MAX)
       const path = `${inviteId}/${crypto.randomUUID()}.${kind.ext}`
-      check(await sb.storage.from('invite-music').upload(path, file, { contentType: kind.mime, cacheControl: '86400' }))
+      check(await sb.storage.from('invite-music').upload(path, blob, { contentType: kind.mime, cacheControl: '86400' }))
       return sb.storage.from('invite-music').getPublicUrl(path).data.publicUrl
     },
     public: {

@@ -90,9 +90,16 @@ test('música: envio só de áudio, toca na abertura e o convidado pausa', async
   // arquivo que não é áudio (mesmo com nome .mp3) é recusado
   await input.setInputFiles({ name: 'falso.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('isto não é uma música de verdade') })
   await expect(page.getByText('Esse arquivo não parece ser um áudio.')).toBeVisible()
-  // acima do limite do modo demonstração (2 MB)
-  await input.setInputFiles({ name: 'grande.wav', mimeType: 'audio/wav', buffer: silentWav(300) })
+  // acima do limite do modo demonstração (2 MB), num formato que não é cortado
+  const m4a = Buffer.alloc(3 * 1024 * 1024)
+  m4a.write('ftypM4A ', 4)
+  await input.setInputFiles({ name: 'grande.m4a', mimeType: 'audio/mp4', buffer: m4a })
   await expect(page.getByText('O arquivo passa de 2 MB.')).toBeVisible()
+
+  // música longa: fica só com os 2 primeiros minutos (5 min de WAV = 2,4 MB vira 0,96 MB)
+  await input.setInputFiles({ name: 'longa.wav', mimeType: 'audio/wav', buffer: silentWav(300) })
+  await expect.poll(() => page.locator('.ed-music audio').evaluate((a: HTMLAudioElement) => Math.round(a.duration || 0))).toBe(120)
+  await page.getByRole('button', { name: 'Remover' }).first().click()
 
   await input.setInputFiles({ name: 'valsa.wav', mimeType: 'audio/wav', buffer: silentWav(20) })
   await expect(page.locator('.ed-music audio')).toHaveCount(1)
@@ -270,5 +277,28 @@ test('programa, seções numeradas, capa e locais', async ({ page }) => {
   expect(saved.program).toEqual(expect.objectContaining({ style: 'cards', title: 'Nosso dia' }))
   expect(saved.layout).toEqual({ numbered: false, coverScale: 1.2 })
   expect(saved.venuesTitle).toBe('Chegando lá')
+  expect(errors).toEqual([])
+})
+
+test('acabamento do papel, faixas, luz ao abrir e casal da ilustração', async ({ page }) => {
+  const errors = collectErrors(page)
+  const id = await createInviteThroughWizard(page, { email: 'acabamento@exemplo.com' })
+  await page.goto(`#/painel/${id}/convite`)
+  await openPanel(page, 'Modelo, cores e envelope')
+  const iv = page.locator('.ed__preview .iv')
+  await page.getByRole('radio', { name: 'Relevo' }).click()
+  await page.getByRole('radio', { name: 'Escuras' }).click()
+  await page.getByRole('radio', { name: 'Quente' }).click()
+  await expect(iv).toHaveClass(/iv--paper-relief/)
+  await expect(iv).toHaveClass(/iv--bands-dark/)
+  await expect(iv).toHaveClass(/iv--glow-warm/)
+  // casal: o Laço de Cetim só tem o desenho de noiva e noivo por enquanto
+  await expect(page.getByRole('radio', { name: /Noiva e noivo/ })).toBeChecked()
+  await expect(page.getByRole('radio', { name: /Duas noivas/ })).toBeDisabled()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
+  const saved = (await readInvite(page)).content as unknown as { finish: object; envelope: { light: string } }
+  expect(saved.finish).toEqual({ paper: 'relief', bands: 'dark' })
+  expect(saved.envelope.light).toBe('warm')
   expect(errors).toEqual([])
 })
