@@ -225,6 +225,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const visible = c.sections.order.filter((s) => !c.sections.hidden.includes(s))
   const style = {
     '--iv-cover-scale': c.layout.coverScale,
+    '--iv-band-dark': c.colors.accent || theme.accent,
     '--iv-paper': c.colors.paper || theme.paper,
     '--iv-ink': c.colors.ink || theme.ink,
     '--iv-accent': c.colors.accent || theme.accent,
@@ -241,6 +242,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     ...(art?.pieces?.linen && { '--iv-linen-tex': `url(${art.pieces.linen})` }),
     ...(art?.pieces?.torn && { '--iv-torn-tex': `url(${art.pieces.torn})` }),
   } as CSSProperties
+
+  // casal da ilustração: só mostra se o modelo tiver o desenho do casal escolhido
+  const coupleArt = c.couple === 'brides' ? art?.pieces?.coupleBrides : c.couple === 'grooms' ? art?.pieces?.coupleGrooms : art?.pieces?.couple
 
   let n = 0
   const num = () => (c.layout.numbered ? String(++n).padStart(2, '0') : '')
@@ -316,7 +320,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     dress: () =>
       c.dress.title || c.dress.note || c.dress.colors.length ? (
         <section key="dress" className="iv-sec iv-sec--tinted">
-          {art?.pieces?.couple && <img src={art.pieces.couple} alt="" aria-hidden="true" className="iv-couple" data-iv-reveal />}
+          {coupleArt && <img src={coupleArt} alt="" aria-hidden="true" className="iv-couple" data-iv-reveal />}
           <Heading num={num()} title={t('invite.dress.title')} />
           {c.dress.title && (
             <p className="iv-dress__title" data-iv-reveal>
@@ -466,7 +470,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   return (
     <Pieces.Provider value={art?.pieces}>
     <Decor.Provider value={c.decor}>
-      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
+      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass} iv--paper-${c.finish.paper} iv--bands-${c.finish.bands} iv--glow-${c.envelope.light}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
       {c.music.custom && (
         <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
       )}

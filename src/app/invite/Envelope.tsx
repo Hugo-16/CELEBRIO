@@ -60,7 +60,7 @@ export function Envelope({ envelope, names, tapLabel, skipLabel, onOpened }: Pro
   const label = envelope.mark === 'names' ? names.filter(Boolean).join(' & ') : envelope.mark === 'initials' ? initialsOf(names) : ''
 
   return (
-    <div ref={root} className={`ienv ienv--${envelope.color} ienv--${envelope.style}`}>
+    <div ref={root} className={`ienv ienv--${envelope.color} ienv--${envelope.style} ${opening ? 'is-opening' : ''}`}>
       <button type="button" className="ienv__stage" onClick={open} aria-label={tapLabel}>
         <span className="ienv__body">
           <span className="ienv__card" aria-hidden="true">

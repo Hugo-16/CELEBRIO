@@ -215,7 +215,7 @@ export function VideoOpening({ art, label, tapLabel, skipLabel, onReveal, onDone
   }
 
   return (
-    <div ref={root} className="vopen" style={{ '--vopen-poster': `url(${o.poster})` } as CSSProperties}>
+    <div ref={root} className={`vopen ${started ? 'is-started' : ''}`} style={{ '--vopen-poster': `url(${o.poster})` } as CSSProperties}>
       <div ref={stage} className="vopen__stage" style={{ transformOrigin: zoom.origin }}>
         <video
           ref={video}

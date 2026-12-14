@@ -173,8 +173,8 @@ export function createDemoBackend(): Backend {
     // no modo demonstração a música fica dentro do localStorage (cerca de 5 MB no total)
     musicMaxBytes: DEMO_MUSIC_MAX,
     async uploadMusic(_inviteId, file) {
-      const kind = await checkAudio(file, DEMO_MUSIC_MAX)
-      return blobToDataUrl(new Blob([file], { type: kind.mime }))
+      const { blob } = await checkAudio(file, DEMO_MUSIC_MAX)
+      return blobToDataUrl(blob)
     },
     public: {
       async getInvite(slug, token) {
