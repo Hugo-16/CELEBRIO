@@ -3,6 +3,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cors, json } from '../_shared/cors.ts'
 import { allow, clientIp } from '../_shared/rateLimit.ts'
+import { invitePrice } from '../_shared/price.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -24,7 +25,7 @@ Deno.serve(async (req) => {
   if (invite.paid) return json({ error: 'already-paid' }, 409)
 
   const site = (Deno.env.get('SITE_URL') ?? '').replace(/\/?$/, '/')
-  const price = Number(Deno.env.get('INVITE_PRICE') ?? '57.90')
+  const price = invitePrice()
   const back = (status: string) => `${site}#/painel/${invite.id}/pagamento?status=${status}`
   const rawNames = invite.content?.names
   const names = (Array.isArray(rawNames) ? rawNames : []).filter((n): n is string => typeof n === 'string' && !!n).join(' & ').slice(0, 120)

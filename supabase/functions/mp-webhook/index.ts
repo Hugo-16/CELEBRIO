@@ -5,6 +5,7 @@
 // assinatura válida são recusados antes de qualquer consulta.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { allow, clientIp } from '../_shared/rateLimit.ts'
+import { invitePrice } from '../_shared/price.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const enc = new TextEncoder()
@@ -67,7 +68,7 @@ Deno.serve(async (req) => {
   if (!UUID.test(inviteId)) return new Response('ignored', { status: 200 })
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-  const price = Number(Deno.env.get('INVITE_PRICE') ?? '57.90')
+  const price = invitePrice()
   // um registro por pagamento (o Mercado Pago repete avisos); guardamos só o necessário
   const { error } = await admin.from('payments').upsert(
     {
