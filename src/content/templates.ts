@@ -17,7 +17,6 @@ import type { Motif } from './motifs'
 import lacoVideo from '../assets/convites/laco-cetim/abertura.mp4'
 import lacoPoster from '../assets/convites/laco-cetim/abertura-inicio.jpg'
 import lacoFinal from '../assets/convites/laco-cetim/abertura-fim.jpg'
-import lacoTopo from '../assets/convites/laco-cetim/topo.jpg'
 
 /** Moldura do papel */
 export type Frame = 'line' | 'arch' | 'double' | 'corners' | 'none'
@@ -108,17 +107,22 @@ export type TemplateArt = {
     video: string
     /** primeiro quadro do vídeo (aparece antes do toque) */
     poster: string
-    /** último quadro (usado ao pular ou com "reduzir movimento") */
+    /** último quadro em alta resolução, alinhado pixel a pixel com o vídeo */
     last: string
-    /** cartãozinho do convite fechado onde vão os nomes, em % do quadro 9:16 */
-    label: { left: number; top: number; width: number; height: number }
-    /** quanto tempo o cartãozinho fica parado no vídeo (s) */
-    labelUntil: number
-    /** zoom final sobre o último quadro até encaixar na capa: escala e ponto de origem em % */
-    zoom: { scale: number; originX: number; originY: number }
+    /** tamanho do quadro do vídeo e quadros por segundo (as medidas abaixo usam esses pixels) */
+    frame: { width: number; height: number; fps: number }
+    /**
+     * Onde está o cartãozinho dos nomes em cada quadro, medido no vídeo:
+     * [quadro, esquerda, direita, topo, base, opacidade]. Entre as chaves, interpola.
+     */
+    label: [number, number, number, number, number, number][]
+    /**
+     * zoom final: a região do quadro (px, proporção 9:16) que vira a capa do
+     * convite. A capa mostra o mesmo `last` com o mesmo zoom, então as duas
+     * imagens são idênticas na troca.
+     */
+    zoom: { x: number; y: number; width: number; height: number }
   }
-  /** fundo da capa do convite (9:16, cobre a tela) */
-  cover: string
 }
 
 export type InviteTemplate = {
@@ -253,11 +257,22 @@ export const templates: InviteTemplate[] = [
         video: lacoVideo,
         poster: lacoPoster,
         last: lacoFinal,
-        label: { left: 33.3, top: 25.5, width: 33.4, height: 9.8 },
-        labelUntil: 5.05,
-        zoom: { scale: 1.5, originX: 50, originY: 28 },
+        frame: { width: 720, height: 1280, fps: 24 },
+        // o cartão fica parado enquanto o laço cai, acompanha a aba direita e some quando ela vira
+        label: [
+          [0, 241, 480, 325, 451, 1],
+          [138, 241, 480, 325, 451, 1],
+          [146, 245, 483, 322, 447, 1],
+          [154, 251, 489, 319, 444, 1],
+          [160, 263, 501, 315, 441, 1],
+          [164, 275, 512, 312, 439, 1],
+          [168, 296, 522, 309, 440, 0.92],
+          [172, 349, 534, 301, 436, 0.6],
+          [176, 395, 555, 296, 432, 0.15],
+          [178, 421, 563, 292, 428, 0],
+        ],
+        zoom: { x: 148.095, y: 236.19, width: 424.286, height: 754.286 },
       },
-      cover: lacoTopo,
     },
   },
   {

@@ -254,7 +254,7 @@
 }
 .vopen__stage {
   position: absolute;
-  will-change: transform;
+  /* sem will-change: no fim do zoom o navegador redesenha a imagem nítida na escala final */
 }
 .vopen__video {
   display: block;
@@ -262,24 +262,31 @@
   height: 100%;
   object-fit: cover;
 }
-.vopen__label {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  padding: 0 4%;
-  text-align: center;
-  color: var(--iv-accent);
-  font: 400 calc(var(--stage-w, 400px) * 0.052 * var(--fit, 1)) / 1.05 var(--iv-script);
-  white-space: nowrap;
-}
-.vopen__cover {
+.vopen__hd {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   opacity: 0;
+}
+/* nomes "impressos" no cartãozinho; --sx/--sy acompanham o cartão quando a aba vira */
+.vopen__label {
+  position: absolute;
   pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.vopen__label > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--sx, 1), var(--sy, 1));
+  color: var(--iv-accent);
+  font-family: var(--iv-script);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  /* a Allura tem mais espaço em cima que embaixo; isto centraliza a tinta, não a caixa */
+  padding-top: 0.12em;
 }
 .vopen__tap {
   position: absolute;
@@ -311,16 +318,36 @@
   font: 600 0.75rem/1 var(--iv-sans);
   cursor: pointer;
 }
-/* a capa entra sem o zoom de sempre, para encaixar no último quadro da abertura */
+/* a capa entra sem o zoom de sempre e com o tamanho exato da tela, para ser
+   idêntica ao último quadro da abertura (sem barra de rolagem ocupando largura) */
 .iv--art .iv__scroll {
   transform: none;
+  scrollbar-width: none;
 }
-.iv-cover__art {
+.iv--art .iv__scroll::-webkit-scrollbar {
+  display: none;
+}
+.iv--art .iv-cover {
+  min-height: 0;
+  height: 100%;
+}
+/* a barrinha do topo não pode empurrar a capa nem meio pixel */
+.iv--art .iv__top {
+  box-sizing: border-box;
+  height: 3.2rem;
+}
+.artcover {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+.artcover__img,
+.vopen__hd {
+  display: block;
+}
+.artcover__img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 .iv--art .iv-cover__content {
   position: relative;

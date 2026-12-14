@@ -7,7 +7,7 @@ import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
 import type { Guest, PublicInvite, RsvpResponse, SectionId } from '../backend/types'
 import { Envelope } from './Envelope'
-import { VideoOpening } from './VideoOpening'
+import { ArtCover, VideoOpening } from './VideoOpening'
 import { RsvpForm } from './RsvpForm'
 import { GuestPhotos } from './GuestPhotos'
 import './invite.css'
@@ -263,7 +263,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const cover = (
     <header className="iv-cover" data-nav="inicio">
       {!c.cover.photo && art ? (
-        <img className="iv-cover__art" src={art.cover} alt="" />
+        <ArtCover art={art} className="iv-cover__art" />
       ) : c.cover.photo ? (
         /\.(mp4|webm)(\?|$)/i.test(c.cover.photo) ? (
           <video className="iv-cover__media" src={c.cover.photo} autoPlay muted loop playsInline />
