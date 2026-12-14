@@ -176,6 +176,7 @@ const dict: DeepPartial<DictApp> = {
       music: 'Musica',
       typography: 'Font e colori',
       theme: 'Modello, colori e busta',
+      decor: 'Decorazioni e logo',
       cover: 'Copertina',
       order: 'Ordina e nascondi sezioni',
       countdown: 'Conto alla rovescia',
@@ -200,6 +201,8 @@ const dict: DeepPartial<DictApp> = {
     },
     music: { upload: 'Carica musica', replace: 'Cambia musica', hint: 'MP3, M4A, AAC, OGG o WAV, fino a {mb} MB. Suona dall’apertura fino alla fine dell’invito, e l’ospite può metterla in pausa con l’icona della musica. Usa un brano che hai il diritto di condividere.', loop: 'Ripeti la musica', loopHint: 'Attivo: alla fine ricomincia. Disattivo: suona una sola volta.', errorType: 'Questo file non sembra un audio. Carica MP3, M4A, AAC, OGG o WAV.', errorSize: 'Il file supera {mb} MB. Carica una versione più leggera.' },
     theme: { palette: 'Colori', fonts: 'Tipografia', mark: 'Sulla busta', all: 'Tutti', modelsHint: 'I modelli di ogni evento sono combinazioni pronte. Usane uno qualsiasi, di qualsiasi evento, e poi cambia font e colori come vuoi.' },
+    decor: { hint: 'Per ogni ornamento: usa quello del modello, nascondilo o carica un tuo disegno (meglio PNG con sfondo trasparente).', slots: { cover: 'Ornamento della copertina', divider: 'Divisori dei titoli', corners: 'Angoli delle fasce', rings: 'Fedi', footer: 'Ornamento del piè di pagina' }, original: 'Del modello', hide: 'Nascondi', upload: 'Carica disegno', replace: 'Cambia disegno', logo: 'Logo (barra in alto e piè di pagina)', logoModes: { initials: 'Iniziali', none: 'Nessuno', custom: 'Il mio logo' }, logoUpload: 'Carica logo', logoHint: 'Meglio un PNG con sfondo trasparente.' },
+    colors: { fromColor: 'Crea una palette da un colore', fromPhoto: 'Crea una palette da una foto', pickPhoto: 'Scegli foto', photoHint: 'La foto resta sul tuo dispositivo: la usiamo solo per ricavare i colori.', photoError: 'Non siamo riusciti a leggere i colori di questa foto. Provane un’altra.', roles: { accent: 'Colore d’accento', soft: 'Colore delle fasce', paper: 'Colore di sfondo', ink: 'Colore del testo' }, reset: 'Torna ai colori originali' },
     typography: { pick: 'Scegli il colore', intro: 'Scegli il font e il colore per ogni tipo di testo. "Del modello" mantiene lo stile originale.', base: 'Stile di base', roles: { names: 'Nomi', titles: 'Titoli', body: 'Testi' }, font: 'Font', color: 'Colore (HEX)', default: 'Del modello', useDefault: 'Usa il colore del modello', invalid: 'Usa il formato #RRGGBB, per esempio #742428.', kinds: { script: 'Corsivi', serif: 'Con grazie', sans: 'Senza grazie' }, sampleTitle: 'Programma', sampleBody: 'Saremo felici di averti con noi in questo giorno speciale.' },
     replay: 'Rivedi l’apertura',
     cover: {

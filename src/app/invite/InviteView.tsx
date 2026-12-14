@@ -8,7 +8,7 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
-import { TEXT_ROLES, type Guest, type PublicInvite, type RsvpResponse, type SectionId } from '../backend/types'
+import { TEXT_ROLES, type DecorSlot, type Guest, type PublicInvite, type RsvpResponse, type SectionId } from '../backend/types'
 import { Envelope } from './Envelope'
 import { ArtCover, VideoOpening } from './VideoOpening'
 import { RsvpForm } from './RsvpForm'
@@ -41,14 +41,32 @@ const NAV: { id: string; key: string }[] = [
 
 /** peças geradas do modelo (quando há): trocam os ornamentos SVG por imagens */
 const Pieces = createContext<ArtPieces | undefined>(undefined)
+/** escolhas do casal por ornamento: '' = do modelo, 'hide' = esconder, senão a imagem enviada */
+const Decor = createContext<Partial<Record<DecorSlot, string>>>({})
+
+function DecorImg({ src, className }: { src: string; className: string }) {
+  return <img src={src} alt="" aria-hidden="true" className={`${className} iv-decor`} />
+}
 
 function Divider() {
   const p = useContext(Pieces)
+  const d = useContext(Decor).divider
+  if (d === 'hide') return null
+  if (d) return <DecorImg src={d} className="iv-divider iv-divider--art" />
   return p?.divider ? <img src={p.divider} alt="" aria-hidden="true" className="iv-divider iv-divider--art" /> : <LilyDivider className="iv-divider" />
 }
 
 function Corners() {
   const p = useContext(Pieces)
+  const d = useContext(Decor).corners
+  if (d === 'hide') return null
+  if (d)
+    return (
+      <>
+        <DecorImg src={d} className="iv-corner iv-corner--l iv-corner--art" />
+        <DecorImg src={d} className="iv-corner iv-corner--r iv-corner--art" />
+      </>
+    )
   if (p?.corner)
     return (
       <>
@@ -66,6 +84,9 @@ function Corners() {
 
 function Rings() {
   const p = useContext(Pieces)
+  const d = useContext(Decor).rings
+  if (d === 'hide') return null
+  if (d) return <DecorImg src={d} className="iv-rings iv-rings--art" />
   return p?.rings ? <img src={p.rings} alt="" aria-hidden="true" className="iv-rings iv-rings--art" /> : <RingsLine className="iv-rings" />
 }
 
@@ -202,11 +223,11 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const names = c.names.filter(Boolean)
   const visible = c.sections.order.filter((s) => !c.sections.hidden.includes(s))
   const style = {
-    '--iv-paper': theme.paper,
-    '--iv-ink': theme.ink,
-    '--iv-accent': theme.accent,
-    '--iv-soft': theme.soft,
-    '--iv-backdrop': theme.backdrop,
+    '--iv-paper': c.colors.paper || theme.paper,
+    '--iv-ink': c.colors.ink || theme.ink,
+    '--iv-accent': c.colors.accent || theme.accent,
+    '--iv-soft': c.colors.soft || theme.soft,
+    '--iv-backdrop': c.colors.soft || theme.backdrop,
     // fonte e cor escolhidas pelo casal para cada tipo de texto (vazio = do modelo)
     ...(fontOf('body') && { '--iv-serif': fontOf('body') }),
     ...(ty.body.color && { '--iv-ink': ty.body.color }),
@@ -405,7 +426,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       ) : (
         <div className="iv-cover__paper" aria-hidden="true">
           <span className="iv-cover__frame" />
-          {template && <Ornament type={template.ornament} className="iv-cover__ornament" />}
+          {c.decor.cover === 'hide' ? null : c.decor.cover ? <DecorImg src={c.decor.cover} className="iv-cover__ornament" /> : template && <Ornament type={template.ornament} className="iv-cover__ornament" />}
         </div>
       )}
       <div className={`iv-cover__content ${c.cover.photo ? 'iv-cover__content--photo' : ''}`}>
@@ -443,6 +464,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
 
   return (
     <Pieces.Provider value={art?.pieces}>
+    <Decor.Provider value={c.decor}>
       <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
       {c.music.custom && (
         <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
@@ -470,9 +492,17 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       )}
       <div ref={scroller} className={`iv__scroll ${opened ? 'is-open' : ''}`}>
         <div className="iv__top">
-          <span className="iv__mono" aria-hidden="true">
-            {names.map((x) => x[0]).join('&')}
-          </span>
+          {c.logo.mode === 'custom' ? (
+            <span className="iv__mono iv__mono--logo" aria-hidden="true">
+              <img src={c.logo.image} alt="" />
+            </span>
+          ) : c.logo.mode === 'initials' ? (
+            <span className="iv__mono" aria-hidden="true">
+              {names.map((x) => x[0]).join('&')}
+            </span>
+          ) : (
+            <span />
+          )}
           <div className="iv__top-end">
             {INVITE_TRANSLATION && invite.languages.length > 1 && <LanguageSwitcher className="iv__lang" only={invite.languages} value={lang} onChange={onLangChange} />}
             {canReplay && (
@@ -493,7 +523,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         {cover}
         {rendered.map(([id, el]) => cloneElement(el, { 'data-sec': id } as Record<string, string>))}
         <footer className="iv-foot">
-          {template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
+          {c.decor.footer === 'hide' ? null : c.decor.footer ? <DecorImg src={c.decor.footer} className="iv-foot__ornament" /> : template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
+          {c.logo.mode === 'custom' && <img src={c.logo.image} alt="" className="iv-foot__logo" />}
           <p className="iv-foot__message" data-iv-reveal>
             {L('footer.message', c.footer.message) || t('invite.footer.message')}
           </p>
@@ -568,6 +599,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       )}
       {banner}
       </div>
+    </Decor.Provider>
     </Pieces.Provider>
   )
 }

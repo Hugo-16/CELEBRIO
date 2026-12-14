@@ -1561,3 +1561,34 @@
   font-style: normal;
   opacity: 0.85;
 }
+.ed-colors {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ed-colors__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 0.8rem;
+}
+.ed-colors > .btn {
+  justify-self: start;
+}
+.ed-decor {
+  display: grid;
+  gap: 0.9rem;
+}
+.ed-decor__row {
+  display: grid;
+  gap: 0.35rem;
+}
+.ed-decor__thumb {
+  width: 2.2rem;
+  height: 2.2rem;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--cream-100);
+  vertical-align: middle;
+}

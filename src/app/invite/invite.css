@@ -1558,3 +1558,32 @@
   color: var(--iv-accent);
   font-weight: 600;
 }
+
+/* ornamentos e logotipo enviados pelo casal */
+.iv-decor {
+  object-fit: contain;
+}
+.iv-cover__ornament.iv-decor,
+.iv-foot__ornament.iv-decor {
+  width: min(70%, 260px);
+  height: auto;
+  max-height: 140px;
+}
+.iv__mono--logo {
+  padding: 0.25rem 0.6rem;
+}
+.iv__mono--logo img {
+  display: block;
+  height: 1.5rem;
+  width: auto;
+  max-width: 6rem;
+  object-fit: contain;
+}
+.iv-foot__logo {
+  display: block;
+  height: 3rem;
+  width: auto;
+  max-width: 10rem;
+  margin: 0 auto 0.6rem;
+  object-fit: contain;
+}

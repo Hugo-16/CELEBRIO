@@ -136,3 +136,93 @@ test('música: envio só de áudio, toca na abertura e o convidado pausa', async
 
   expect(errors).toEqual([])
 })
+
+test('paleta a partir de uma cor ou de uma foto, ajuste e volta ao original', async ({ page }) => {
+  const errors = collectErrors(page)
+  const id = await createInviteThroughWizard(page, { email: 'paleta@exemplo.com' })
+  await page.goto(`#/painel/${id}/convite`)
+  await openPanel(page, 'Modelo, cores e envelope')
+  const iv = page.locator('.ed__preview .iv')
+  const accent = () => iv.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--iv-accent'))
+
+  // uma cor vira a paleta inteira
+  await page.getByRole('textbox', { name: 'Criar paleta a partir de uma cor' }).fill('#39418a')
+  await expect.poll(accent).toBe('#39418a')
+  await expect.poll(() => iv.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--iv-paper'))).toMatch(/^#[e-f]/)
+
+  // ajuste de uma cor só
+  await page.getByRole('textbox', { name: 'Cor do texto' }).fill('#111111')
+  await expect.poll(() => iv.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--iv-ink'))).toBe('#111111')
+
+  // foto: um quadrado verde dá destaque esverdeado
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 40
+    const x = c.getContext('2d')!
+    x.fillStyle = '#ffffff'
+    x.fillRect(0, 0, 40, 40)
+    x.fillStyle = '#2e7d4f'
+    x.fillRect(5, 5, 30, 30)
+    return c.toDataURL('image/png').split(',')[1]
+  })
+  await page.getByTestId('palette-photo').setInputFiles({ name: 'flores.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+  await expect.poll(accent).toMatch(/^#[0-3][0-9a-f][4-9a-f][0-9a-f][0-6][0-9a-f]$/)
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
+  const saved = await readInvite(page)
+  expect(saved.content).toEqual(expect.objectContaining({ colors: expect.objectContaining({ accent: expect.stringMatching(/^#/) }) }))
+
+  // voltar ao original limpa tudo
+  await page.getByRole('button', { name: 'Voltar às cores originais' }).click()
+  await expect.poll(accent).toBe('var(--wine)')
+  expect(errors).toEqual([])
+})
+
+test('decorações por seção e logotipo próprio', async ({ page }) => {
+  const errors = collectErrors(page)
+  const id = await createInviteThroughWizard(page, { email: 'decor@exemplo.com' })
+  await page.goto(`#/painel/${id}/convite`)
+  await openPanel(page, 'Decorações e logotipo')
+  const preview = page.locator('.ed__preview .iv')
+  const png = Buffer.from(
+    await page.evaluate(() => {
+      const c = document.createElement('canvas')
+      c.width = c.height = 60
+      const x = c.getContext('2d')!
+      x.fillStyle = '#742428'
+      x.beginPath()
+      x.arc(30, 30, 24, 0, Math.PI * 2)
+      x.fill()
+      return c.toDataURL('image/png').split(',')[1]
+    }),
+    'base64',
+  )
+
+  // esconder os divisores dos títulos
+  const dividers = page.getByRole('group', { name: 'Divisores dos títulos' })
+  const before = await preview.locator('.iv-divider').count()
+  expect(before).toBeGreaterThan(0)
+  await dividers.getByRole('button', { name: 'Esconder' }).click()
+  await expect(preview.locator('.iv-divider')).toHaveCount(0)
+
+  // desenho próprio no rodapé
+  await page.getByTestId('decor-footer').setInputFiles({ name: 'flor.png', mimeType: 'image/png', buffer: png })
+  await expect(preview.locator('.iv-foot__ornament.iv-decor')).toHaveAttribute('src', /^data:image\/(webp|png)/)
+
+  // logotipo próprio na barra e no rodapé; "Nenhum" tira da barra
+  await page.getByTestId('logo-upload').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png })
+  await expect(preview.locator('.iv__mono--logo img')).toBeVisible()
+  await expect(preview.locator('.iv-foot__logo')).toHaveCount(1)
+  await page.getByRole('group', { name: 'Logotipo (barra de cima e rodapé)' }).getByRole('button', { name: 'Nenhum' }).click()
+  await expect(preview.locator('.iv__mono')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
+  const saved = (await readInvite(page)).content as unknown as { decor: Record<string, string>; logo: { mode: string; image: string } }
+  expect(saved.decor.divider).toBe('hide')
+  expect(saved.decor.footer).toMatch(/^data:image\//)
+  expect(saved.logo.mode).toBe('none')
+  expect(saved.logo.image).toMatch(/^data:image\//)
+  expect(errors).toEqual([])
+})

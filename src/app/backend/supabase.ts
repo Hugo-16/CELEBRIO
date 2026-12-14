@@ -118,7 +118,7 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
     auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true },
   })
 
-  const ext = (file: File | Blob) => (file.type === 'image/png' ? 'png' : file.type.startsWith('video') ? 'mp4' : 'jpg')
+  const ext = (file: File | Blob) => (file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : file.type.startsWith('video') ? 'mp4' : 'jpg')
 
   return {
     mode: 'supabase',
@@ -228,8 +228,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         check(await sb.from('photos').delete().eq('id', id))
       },
     },
-    async uploadImage(inviteId, file) {
-      const blob = file.type.startsWith('video') ? file : await shrinkImage(file, 1800, 0.85)
+    async uploadImage(inviteId, file, opts) {
+      const blob = file.type.startsWith('video') ? file : opts?.transparent ? await shrinkImage(file, 1000, 0.9, 'image/webp') : await shrinkImage(file, 1800, 0.85)
       const path = `${inviteId}/${crypto.randomUUID()}.${ext(blob)}`
       check(await sb.storage.from('invite-media').upload(path, blob, { contentType: blob.type || file.type }))
       return sb.storage.from('invite-media').getPublicUrl(path).data.publicUrl

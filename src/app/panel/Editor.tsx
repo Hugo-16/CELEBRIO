@@ -3,6 +3,8 @@ import { templates, themes, type ThemeName, templateTitle } from '../../content/
 import { eventCategories } from '../../content/events'
 import { MUSIC_ACCEPT } from '../backend/audio'
 import { TypographyEditor } from './TypographyEditor'
+import { ColorsEditor } from './ColorsEditor'
+import { DecorEditor } from './DecorEditor'
 import { AgeBandsEditor, LevelSelect } from './RsvpOptionsEditor'
 import { newId } from '../rsvpOptions'
 import { InviteCard } from '../../components/InviteCard'
@@ -225,7 +227,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
                   aria-pressed={draft.templateId === m.id}
                   className={`wiz__model ${draft.templateId === m.id ? 'is-on' : ''}`}
                   style={{ '--backdrop': themes[m.theme].backdrop } as CSSProperties}
-                  onClick={() => setD({ templateId: m.id, content: { ...c, palette: m.theme } })} // modelo = conjunto pronto: traz junto as cores dele
+                  onClick={() => setD({ templateId: m.id, content: { ...c, palette: m.theme, colors: { paper: '', ink: '', accent: '', soft: '' } } })} // modelo = conjunto pronto: traz junto as cores dele
                 >
                   <InviteCard template={m} decorative />
                   <span>{templateTitle(m)}</span>
@@ -236,10 +238,11 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <Choice<ThemeName>
             label={t('editor.theme.palette')}
             value={c.palette}
-            onChange={(palette) => setC({ palette })}
+            onChange={(palette) => setC({ palette, colors: { paper: '', ink: '', accent: '', soft: '' } })}
             columns={5}
             options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
           />
+          <ColorsEditor value={c.colors} onChange={(colors) => setC({ colors })} />
           <Choice<EnvelopeStyle>
             label={t('wizard.model.envelope')}
             value={c.envelope.style}
@@ -271,6 +274,25 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             </>
           )}
         </>
+      ),
+    },
+    {
+      key: 'decor',
+      render: () => (
+        <DecorEditor
+          decor={c.decor}
+          logo={c.logo}
+          onDecor={(decor) => setC({ decor })}
+          onLogo={(logo) => setC({ logo })}
+          upload={async (f) => {
+            try {
+              return await backend.uploadImage(invite.id, f, { transparent: true })
+            } catch {
+              setNote(t('editor.uploadError'))
+              return null
+            }
+          }}
+        />
       ),
     },
     {

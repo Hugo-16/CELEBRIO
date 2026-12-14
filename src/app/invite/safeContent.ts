@@ -1,4 +1,4 @@
-import { TEXT_ROLES, type InviteContent } from '../backend/types'
+import { DECOR_SLOTS, TEXT_ROLES, type InviteContent } from '../backend/types'
 import { findFont, isHexColor } from '../../content/fonts'
 import { safeLink, safeMedia } from '../../lib/safeUrl'
 
@@ -12,8 +12,16 @@ export function safeContent(c: InviteContent): InviteContent {
       return [r, { font: findFont(s?.font) ? s!.font : '', color: s?.color && isHexColor(s.color) ? s.color.trim() : '' }]
     }),
   ) as InviteContent['typography']
+  const hex = (v: string | undefined) => (v && isHexColor(v) ? v.trim() : '')
+  const colors = { paper: hex(c.colors?.paper), ink: hex(c.colors?.ink), accent: hex(c.colors?.accent), soft: hex(c.colors?.soft) }
+  const decor = Object.fromEntries(DECOR_SLOTS.map((k) => [k, c.decor?.[k] === 'hide' ? 'hide' : safeMedia(c.decor?.[k])])) as InviteContent['decor']
+  const logoImage = safeMedia(c.logo?.image)
+  const logo: InviteContent['logo'] = { mode: c.logo?.mode === 'none' ? 'none' : c.logo?.mode === 'custom' && logoImage ? 'custom' : 'initials', image: logoImage }
   return {
     ...c,
+    colors,
+    decor,
+    logo,
     typography,
     music: { ...c.music, custom: safeMedia(c.music.custom), loop: c.music?.loop !== false },
     cover: { ...c.cover, photo: safeMedia(c.cover.photo) },

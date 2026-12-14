@@ -176,6 +176,7 @@ const dict: DeepPartial<DictApp> = {
       music: 'Música',
       typography: 'Tipos de letra e cores',
       theme: 'Modelo, cores e envelope',
+      decor: 'Decorações e logótipo',
       cover: 'Capa',
       order: 'Ordenar e ocultar secções',
       countdown: 'Contagem decrescente',
@@ -200,6 +201,8 @@ const dict: DeepPartial<DictApp> = {
     },
     music: { upload: 'Carregar música', replace: 'Trocar música', hint: 'MP3, M4A, AAC, OGG ou WAV, até {mb} MB. Toca desde a abertura até ao fim do convite, e o convidado pode pausar no ícone de música. Use uma música que tenha direito a partilhar.', loop: 'Repetir a música', loopHint: 'Ligado: quando acabar, recomeça. Desligado: toca só uma vez.', errorType: 'Este ficheiro não parece ser um áudio. Envie MP3, M4A, AAC, OGG ou WAV.', errorSize: 'O ficheiro tem mais de {mb} MB. Envie uma versão mais pequena.' },
     theme: { palette: 'Cores', fonts: 'Tipografia', mark: 'No envelope', all: 'Todos', modelsHint: 'Os modelos de cada evento são combinações prontas. Use qualquer um, de qualquer evento, e depois mude tipos de letra e cores como quiser.' },
+    decor: { hint: 'Para cada enfeite do convite: use o do modelo, esconda ou envie um desenho seu (PNG com fundo transparente fica melhor).', slots: { cover: 'Enfeite da capa', divider: 'Divisores dos títulos', corners: 'Cantos das faixas', rings: 'Alianças', footer: 'Enfeite do rodapé' }, original: 'Do modelo', hide: 'Esconder', upload: 'Enviar desenho', replace: 'Trocar desenho', logo: 'Logótipo (barra de cima e rodapé)', logoModes: { initials: 'Iniciais', none: 'Nenhum', custom: 'O meu logótipo' }, logoUpload: 'Enviar logótipo', logoHint: 'PNG com fundo transparente, de preferência.' },
+    colors: { fromColor: 'Criar paleta a partir de uma cor', fromPhoto: 'Criar paleta a partir de uma fotografia', pickPhoto: 'Escolher fotografia', photoHint: 'A fotografia fica só no seu aparelho: usamos apenas para tirar as cores.', photoError: 'Não conseguimos ler as cores desta fotografia. Experimente outra.', roles: { accent: 'Cor de destaque', soft: 'Cor das faixas', paper: 'Cor de fundo', ink: 'Cor do texto' }, reset: 'Voltar às cores originais' },
     typography: { pick: 'Escolher a cor', intro: 'Escolha o tipo de letra e a cor de cada tipo de texto. "Do modelo" mantém o visual original.', base: 'Estilo base', roles: { names: 'Nomes', titles: 'Títulos', body: 'Textos' }, font: 'Tipo de letra', color: 'Cor (HEX)', default: 'Do modelo', useDefault: 'Usar a cor do modelo', invalid: 'Use o formato #RRGGBB, por exemplo #742428.', kinds: { script: 'Manuscritas', serif: 'Com serifa', sans: 'Sem serifa' }, sampleTitle: 'Programa', sampleBody: 'Contamos com a sua presença neste dia especial.' },
     replay: 'Ver a abertura',
     cover: {
