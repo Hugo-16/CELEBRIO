@@ -6,7 +6,7 @@ const texts: LegalTexts = {
     title: 'Política de Privacidade',
     intro: [
       'Esta política explica quais dados pessoais a Celebrio trata, para quê, com quem eles são compartilhados e como você exerce os seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (Lei 13.709/2018, LGPD).',
-      'A Celebrio é operada por {company}, CNPJ {cnpj}, com sede em {address} ("Celebrio", "nós").',
+      '[[A Celebrio é operada por {company}[[, CNPJ {cnpj}]][[, com sede em {address}]] ("Celebrio", "nós").]]',
     ],
     sections: [
       {
@@ -15,7 +15,7 @@ const texts: LegalTexts = {
         body: [
           'A Celebrio é a **controladora** dos dados da sua conta e dos pagamentos.',
           'Quanto aos dados dos convidados, quem decide quem convidar e o que perguntar são os anfitriões (o casal ou quem organiza o evento). A Celebrio trata esses dados para prestar o serviço aos anfitriões e segue as instruções deles, como apagar um convidado ou um convite.',
-          'Encarregado pelo tratamento de dados (DPO): {dpo}, pelo e-mail {email}.',
+          '[[Encarregado pelo tratamento de dados (DPO): {dpo}[[, pelo e-mail {email}]].]]',
         ],
       },
       {
@@ -83,7 +83,7 @@ const texts: LegalTexts = {
           '- eliminação dos dados tratados com base no consentimento e revogação do consentimento;',
           '- informação sobre com quem compartilhamos os dados e sobre a possibilidade de não consentir.',
           '**Anfitriões:** em [Meus dados](#/minha-conta) você baixa uma cópia de tudo o que guardamos sobre os seus convites e pode excluir a sua conta.',
-          '**Convidados:** você pode pedir aos anfitriões que corrijam ou apaguem a sua resposta, ou escrever para {email}. Nesse caso, informe o link do convite para encontrarmos os seus dados.',
+          '**Convidados:** você pode pedir aos anfitriões que corrijam ou apaguem a sua resposta[[, ou escrever para {email}. Nesse caso, informe o link do convite para encontrarmos os seus dados]].',
           'Respondemos em até 15 dias. Se não ficar satisfeito, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD), em gov.br/anpd.',
         ],
       },
@@ -123,14 +123,14 @@ const texts: LegalTexts = {
       {
         id: 'contato',
         title: '12. Contato',
-        body: ['Para qualquer assunto sobre privacidade ou dados pessoais: {email}.'],
+        body: ['[[Para qualquer assunto sobre privacidade ou dados pessoais: {email}.]]'],
       },
     ],
   },
   terms: {
     title: 'Termos de Uso',
     intro: [
-      'Estes termos regem o uso do site e da plataforma Celebrio, operados por {company}, CNPJ {cnpj}, com sede em {address}. Ao criar uma conta ou comprar um convite, você concorda com eles e com a [Política de Privacidade](#/privacidade).',
+      'Estes termos regem o uso do site e da plataforma Celebrio[[, operados por {company}[[, CNPJ {cnpj}]][[, com sede em {address}]]]]. Ao criar uma conta ou comprar um convite, você concorda com eles e com a [Política de Privacidade](#/privacidade).',
     ],
     sections: [
       {
@@ -158,7 +158,7 @@ const texts: LegalTexts = {
         id: 'arrependimento',
         title: '4. Direito de arrependimento e reembolso',
         body: [
-          'Você pode desistir da compra em até 7 dias a contar do pagamento, sem precisar justificar (art. 49 do Código de Defesa do Consumidor). Basta escrever para {email} informando o convite. O valor é devolvido integralmente pelo mesmo meio de pagamento, e o convite volta a ficar como rascunho.',
+          'Você pode desistir da compra em até 7 dias a contar do pagamento, sem precisar justificar (art. 49 do Código de Defesa do Consumidor). [[Basta escrever para {email} informando o convite. ]]O valor é devolvido integralmente pelo mesmo meio de pagamento, e o convite volta a ficar como rascunho.',
           'Se o convite não puder ser publicado por falha nossa, devolvemos o valor pago.',
         ],
       },
@@ -220,13 +220,13 @@ const texts: LegalTexts = {
         id: 'lei',
         title: '12. Lei aplicável e foro',
         body: [
-          'Estes termos seguem a lei brasileira. Fica eleito o foro de {forum}, sem prejuízo do direito do consumidor de propor ação no foro do seu domicílio.',
+          'Estes termos seguem a lei brasileira.[[ Fica eleito o foro de {forum}, sem prejuízo do direito do consumidor de propor ação no foro do seu domicílio.]]',
         ],
       },
       {
         id: 'contato',
         title: '13. Contato',
-        body: ['Dúvidas, pedidos de reembolso ou reclamações: {email}.'],
+        body: ['[[Dúvidas, pedidos de reembolso ou reclamações: {email}.]]'],
       },
     ],
   },

@@ -4,8 +4,10 @@
  *
  * Dentro dos parágrafos:
  * - {company} {cnpj} {address} {email} {dpo} {forum} {price} {updated} {site}
- *   são trocados pelos dados de src/config/site.ts (legal/contact). Campo
- *   vazio aparece como "[a preencher]" destacado, nunca inventado.
+ *   são trocados pelos dados de src/config/site.ts (legal/contact).
+ * - [[trecho]] é opcional: some se algum {campo} dentro dele estiver vazio
+ *   (ex.: '[[, CNPJ {cnpj}]]'). Parágrafo ou seção que fica vazio não aparece.
+ *   Nada é inventado.
  * - [texto](#/rota) vira link; **texto** vira negrito.
  * - Parágrafo que começa com "- " vira item de lista.
  */

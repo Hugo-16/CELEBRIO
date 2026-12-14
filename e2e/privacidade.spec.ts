@@ -6,8 +6,12 @@ test('privacidade, termos e aviso de cookies', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('#/privacidade')
   await expect(page.getByRole('heading', { level: 1, name: 'Política de Privacidade' })).toBeVisible()
-  // dados da empresa vazios aparecem como "a preencher", nunca inventados
-  await expect(page.locator('.legal__todo').first()).toContainText('a preencher')
+  // dados da empresa vazios simplesmente não aparecem (nem marcador, nem dado inventado)
+  const body = page.locator('.legal')
+  await expect(body).not.toContainText('CNPJ')
+  await expect(body).not.toContainText('a preencher')
+  await expect(body).not.toContainText('[[')
+  await expect(body).not.toContainText('{')
 
   const notice = page.getByRole('region', { name: 'Aviso de cookies' })
   await expect(notice).toBeVisible()

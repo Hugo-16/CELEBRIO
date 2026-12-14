@@ -1,14 +1,17 @@
 import { Fragment, type ReactNode } from 'react'
 import { siteConfig } from '../../config/site'
-import { formatDate, formatMoney, translate, type Lang } from '../../i18n'
+import { formatDate, formatMoney, type Lang } from '../../i18n'
 
 /**
  * Texto com marcações simples, usado nas páginas legais e em avisos curtos:
  *   {chave}        → vars[chave] (texto ou elemento)
  *   [texto](href)  → link (rotas #/… abrem no próprio site)
  *   **texto**      → negrito
+ *   [[trecho]]     → trecho opcional: some inteiro se algum {chave} dentro
+ *                    dele estiver vazio (pode ter [[…]] dentro de [[…]])
  */
 export function rich(text: string, vars: Record<string, ReactNode> = {}, linkTarget?: '_blank'): ReactNode {
+  text = dropEmptyOptionals(text, vars)
   const out: ReactNode[] = []
   const re = /\{(\w+)\}|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g
   let last = 0
@@ -35,30 +38,40 @@ export function rich(text: string, vars: Record<string, ReactNode> = {}, linkTar
   return out
 }
 
+const isEmpty = (v: ReactNode) => v === '' || v === null || v === undefined || v === false
+
+/** Resolve os trechos [[…]] de dentro para fora */
+export function dropEmptyOptionals(text: string, vars: Record<string, ReactNode>): string {
+  const inner = /\[\[((?:(?!\[\[|\]\]).)*)\]\]/s
+  let m: RegExpExecArray | null
+  while ((m = inner.exec(text))) {
+    const keys = [...m[1].matchAll(/\{(\w+)\}/g)].map((k) => k[1])
+    const keep = keys.every((k) => !(k in vars) || !isEmpty(vars[k]))
+    text = text.slice(0, m.index) + (keep ? m[1] : '') + text.slice(m.index + m[0].length)
+  }
+  return text
+}
+
+/** Parágrafo que fica vazio depois de tirar os trechos opcionais */
+export const isBlank = (text: string, vars: Record<string, ReactNode>) => dropEmptyOptionals(text, vars).trim() === ''
+
 /** E-mail para assuntos de privacidade (cai no e-mail de contato) */
 export const privacyEmail = () => siteConfig.legal.privacyEmail || siteConfig.contact.email
 
-/** Campos da empresa que ainda estão vazios em src/config/site.ts */
-export function missingLegalFields() {
-  const { legal } = siteConfig
-  const fields = { company: legal.companyName, cnpj: legal.cnpj, address: legal.address, email: privacyEmail(), dpo: legal.dpoName, forum: legal.forum }
-  return Object.entries(fields)
-    .filter(([, v]) => !v)
-    .map(([k]) => k)
-}
-
-/** Valores dos marcadores {company}, {email}… dos textos legais */
+/**
+ * Valores dos marcadores {company}, {email}… dos textos legais. Campo vazio
+ * fica '' e o trecho [[…]] que o usa some do texto (nada é inventado).
+ */
 export function legalVars(lang: Lang): Record<string, ReactNode> {
   const { legal } = siteConfig
-  const todo = (key: string) => <mark className="legal__todo">{translate(`legal.missing.${key}`, undefined, lang)}</mark>
   const email = privacyEmail()
   return {
-    company: legal.companyName || todo('company'),
-    cnpj: legal.cnpj || todo('cnpj'),
-    address: legal.address || todo('address'),
-    dpo: legal.dpoName || todo('dpo'),
-    forum: legal.forum || todo('forum'),
-    email: email ? <a href={`mailto:${email}`}>{email}</a> : todo('email'),
+    company: legal.companyName,
+    cnpj: legal.cnpj,
+    address: legal.address,
+    dpo: legal.dpoName,
+    forum: legal.forum,
+    email: email ? <a href={`mailto:${email}`}>{email}</a> : '',
     price: formatMoney(siteConfig.pricing.invitePrice, siteConfig.pricing.currency, lang),
     updated: formatDate(legal.updatedAt, lang),
     site: siteConfig.url || (typeof window !== 'undefined' ? window.location.origin + window.location.pathname : ''),

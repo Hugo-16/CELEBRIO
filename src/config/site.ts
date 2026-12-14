@@ -36,8 +36,8 @@ export const siteConfig = {
 
   /**
    * Dados da empresa usados na Política de Privacidade, nos Termos de Uso e
-   * no rodapé. Enquanto estiverem vazios, as páginas legais mostram um
-   * marcador "[a preencher]" bem visível no lugar, em vez de inventar dados.
+   * no rodapé. Campo vazio simplesmente não aparece (o trecho da frase que o
+   * usa some), em vez de inventar dados.
    */
   legal: {
     companyName: '', // razão social, ex.: 'Celebrio Convites Digitais Ltda.'

@@ -26,7 +26,7 @@ export function AccountPage() {
 
   const privacyLink = <a href={paths.privacy()}>{t('legal.privacy')}</a>
   const email = privacyEmail()
-  const emailNode = email ? <a href={`mailto:${email}`}>{email}</a> : <mark className="legal__todo">{t('legal.missing.email')}</mark>
+  const emailNode = email ? <a href={`mailto:${email}`}>{email}</a> : ''
 
   const exportData = async () => {
     if (!user) return

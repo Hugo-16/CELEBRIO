@@ -7,7 +7,7 @@ const texts: LegalTexts = {
     title: 'Informativa sulla Privacy',
     intro: [
       'Questa informativa spiega quali dati personali tratta Celebrio, per quali scopi, con chi vengono condivisi e come puoi esercitare i tuoi diritti, ai sensi della Legge generale brasiliana sulla protezione dei dati personali (Legge 13.709/2018, "LGPD").',
-      'Celebrio è gestita da {company}, CNPJ {cnpj}, con sede in {address} ("Celebrio", "noi").',
+      '[[Celebrio è gestita da {company}[[, CNPJ {cnpj}]][[, con sede in {address}]] ("Celebrio", "noi").]]',
     ],
     sections: [
       {
@@ -16,7 +16,7 @@ const texts: LegalTexts = {
         body: [
           'Celebrio è il **titolare del trattamento** dei dati del tuo account e dei pagamenti.',
           'Per i dati degli invitati, sono i padroni di casa (la coppia o chi organizza l’evento) a decidere chi invitare e cosa chiedere. Celebrio tratta questi dati per fornire il servizio ai padroni di casa e segue le loro istruzioni, come eliminare un invitato o un invito.',
-          'Responsabile della protezione dei dati (DPO): {dpo}, all’indirizzo {email}.',
+          '[[Responsabile della protezione dei dati (DPO): {dpo}[[, all’indirizzo {email}]].]]',
         ],
       },
       {
@@ -84,7 +84,7 @@ const texts: LegalTexts = {
           '- cancellazione dei dati trattati sulla base del consenso e revoca del consenso;',
           '- informazioni su con chi condividiamo i dati e sulla possibilità di non dare il consenso.',
           '**Padroni di casa:** in [I miei dati](#/minha-conta) puoi scaricare una copia di tutto ciò che conserviamo sui tuoi inviti ed eliminare il tuo account.',
-          '**Invitati:** puoi chiedere ai padroni di casa di correggere o cancellare la tua risposta, oppure scrivere a {email}. Indica il link dell’invito, così troviamo i tuoi dati.',
+          '**Invitati:** puoi chiedere ai padroni di casa di correggere o cancellare la tua risposta[[, oppure scrivere a {email}. Indica il link dell’invito, così troviamo i tuoi dati]].',
           'Rispondiamo entro 15 giorni. Se non sei soddisfatto, puoi anche presentare reclamo all’Autorità nazionale brasiliana per la protezione dei dati (ANPD), su gov.br/anpd.',
         ],
       },
@@ -124,14 +124,14 @@ const texts: LegalTexts = {
       {
         id: 'contato',
         title: '12. Contatti',
-        body: ['Per qualsiasi questione su privacy o dati personali: {email}.'],
+        body: ['[[Per qualsiasi questione su privacy o dati personali: {email}.]]'],
       },
     ],
   },
   terms: {
     title: 'Termini di Utilizzo',
     intro: [
-      'Questi termini regolano l’uso del sito e della piattaforma Celebrio, gestiti da {company}, CNPJ {cnpj}, con sede in {address}. Creando un account o acquistando un invito, li accetti insieme all’[Informativa sulla Privacy](#/privacidade).',
+      'Questi termini regolano l’uso del sito e della piattaforma Celebrio[[, gestiti da {company}[[, CNPJ {cnpj}]][[, con sede in {address}]]]]. Creando un account o acquistando un invito, li accetti insieme all’[Informativa sulla Privacy](#/privacidade).',
     ],
     sections: [
       {
@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'arrependimento',
         title: '4. Diritto di recesso e rimborso',
         body: [
-          'Puoi recedere dall’acquisto entro 7 giorni dal pagamento, senza doverne indicare il motivo (art. 49 del Codice brasiliano di tutela del consumatore). Basta scrivere a {email} indicando l’invito. L’importo viene rimborsato per intero con lo stesso metodo di pagamento e l’invito torna in bozza.',
+          'Puoi recedere dall’acquisto entro 7 giorni dal pagamento, senza doverne indicare il motivo (art. 49 del Codice brasiliano di tutela del consumatore). [[Basta scrivere a {email} indicando l’invito. ]]L’importo viene rimborsato per intero con lo stesso metodo di pagamento e l’invito torna in bozza.',
           'Se l’invito non può essere pubblicato per un nostro errore, rimborsiamo l’importo pagato.',
         ],
       },
@@ -221,13 +221,13 @@ const texts: LegalTexts = {
         id: 'lei',
         title: '12. Legge applicabile e foro',
         body: [
-          'Questi termini sono regolati dalla legge brasiliana. È competente il foro di {forum}, fatto salvo il diritto del consumatore di agire davanti al foro del proprio domicilio.',
+          'Questi termini sono regolati dalla legge brasiliana.[[ È competente il foro di {forum}, fatto salvo il diritto del consumatore di agire davanti al foro del proprio domicilio.]]',
         ],
       },
       {
         id: 'contato',
         title: '13. Contatti',
-        body: ['Domande, richieste di rimborso o reclami: {email}.'],
+        body: ['[[Domande, richieste di rimborso o reclami: {email}.]]'],
       },
     ],
   },

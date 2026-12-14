@@ -7,7 +7,7 @@ const texts: LegalTexts = {
     title: 'Política de Privacidad',
     intro: [
       'Esta política explica qué datos personales trata Celebrio, para qué, con quién se comparten y cómo puedes ejercer tus derechos, según la Ley General de Protección de Datos Personales de Brasil (Ley 13.709/2018, "LGPD").',
-      'Celebrio es operada por {company}, CNPJ {cnpj}, con domicilio en {address} ("Celebrio", "nosotros").',
+      '[[Celebrio es operada por {company}[[, CNPJ {cnpj}]][[, con domicilio en {address}]] ("Celebrio", "nosotros").]]',
     ],
     sections: [
       {
@@ -16,7 +16,7 @@ const texts: LegalTexts = {
         body: [
           'Celebrio es la **responsable (controladora)** de los datos de tu cuenta y de los pagos.',
           'En cuanto a los datos de los invitados, quienes deciden a quién invitar y qué preguntar son los anfitriones (la pareja o quien organiza el evento). Celebrio trata esos datos para prestar el servicio a los anfitriones y sigue sus instrucciones, como borrar un invitado o una invitación.',
-          'Encargado de protección de datos (DPO): {dpo}, en {email}.',
+          '[[Encargado de protección de datos (DPO): {dpo}[[, en {email}]].]]',
         ],
       },
       {
@@ -84,7 +84,7 @@ const texts: LegalTexts = {
           '- eliminación de los datos tratados con base en el consentimiento y revocación del consentimiento;',
           '- información sobre con quién compartimos los datos y sobre la posibilidad de no consentir.',
           '**Anfitriones:** en [Mis datos](#/minha-conta) puedes descargar una copia de todo lo que guardamos sobre tus invitaciones y eliminar tu cuenta.',
-          '**Invitados:** puedes pedir a los anfitriones que corrijan o borren tu respuesta, o escribir a {email}. Indica el enlace de la invitación para que encontremos tus datos.',
+          '**Invitados:** puedes pedir a los anfitriones que corrijan o borren tu respuesta[[, o escribir a {email}. Indica el enlace de la invitación para que encontremos tus datos]].',
           'Respondemos en un plazo de 15 días. Si no quedas satisfecho, también puedes reclamar ante la Autoridad Nacional de Protección de Datos de Brasil (ANPD), en gov.br/anpd.',
         ],
       },
@@ -124,14 +124,14 @@ const texts: LegalTexts = {
       {
         id: 'contato',
         title: '12. Contacto',
-        body: ['Para cualquier asunto sobre privacidad o datos personales: {email}.'],
+        body: ['[[Para cualquier asunto sobre privacidad o datos personales: {email}.]]'],
       },
     ],
   },
   terms: {
     title: 'Términos de Uso',
     intro: [
-      'Estos términos regulan el uso del sitio y la plataforma Celebrio, operados por {company}, CNPJ {cnpj}, con domicilio en {address}. Al crear una cuenta o comprar una invitación, los aceptas, junto con la [Política de Privacidad](#/privacidade).',
+      'Estos términos regulan el uso del sitio y la plataforma Celebrio[[, operados por {company}[[, CNPJ {cnpj}]][[, con domicilio en {address}]]]]. Al crear una cuenta o comprar una invitación, los aceptas, junto con la [Política de Privacidad](#/privacidade).',
     ],
     sections: [
       {
@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'arrependimento',
         title: '4. Derecho de desistimiento y reembolso',
         body: [
-          'Puedes desistir de la compra en un plazo de 7 días desde el pago, sin necesidad de justificarlo (art. 49 del Código de Defensa del Consumidor de Brasil). Basta con escribir a {email} indicando la invitación. Se devuelve el importe íntegro por el mismo medio de pago, y la invitación vuelve a quedar como borrador.',
+          'Puedes desistir de la compra en un plazo de 7 días desde el pago, sin necesidad de justificarlo (art. 49 del Código de Defensa del Consumidor de Brasil). [[Basta con escribir a {email} indicando la invitación. ]]Se devuelve el importe íntegro por el mismo medio de pago, y la invitación vuelve a quedar como borrador.',
           'Si la invitación no puede publicarse por un fallo nuestro, devolvemos el importe pagado.',
         ],
       },
@@ -221,13 +221,13 @@ const texts: LegalTexts = {
         id: 'lei',
         title: '12. Ley aplicable y jurisdicción',
         body: [
-          'Estos términos se rigen por la ley brasileña. Se elige la jurisdicción de {forum}, sin perjuicio del derecho del consumidor a demandar ante los tribunales de su domicilio.',
+          'Estos términos se rigen por la ley brasileña.[[ Se elige la jurisdicción de {forum}, sin perjuicio del derecho del consumidor a demandar ante los tribunales de su domicilio.]]',
         ],
       },
       {
         id: 'contato',
         title: '13. Contacto',
-        body: ['Dudas, solicitudes de reembolso o reclamaciones: {email}.'],
+        body: ['[[Dudas, solicitudes de reembolso o reclamaciones: {email}.]]'],
       },
     ],
   },
