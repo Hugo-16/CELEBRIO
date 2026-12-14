@@ -24,6 +24,7 @@ import lacoCasal from '../assets/convites/laco-cetim/pecas/casal.webp'
 import lacoPapel from '../assets/convites/laco-cetim/pecas/papel.webp'
 import lacoLinho from '../assets/convites/laco-cetim/pecas/linho.webp'
 import lacoRasgado from '../assets/convites/laco-cetim/pecas/papel-rasgado.webp'
+import lacoBuque from '../assets/convites/laco-cetim/pecas/buque.webp'
 
 /** Moldura do papel */
 export type Frame = 'line' | 'arch' | 'double' | 'corners' | 'none'
@@ -148,6 +149,8 @@ export type ArtPieces = {
   linen?: string
   /** borda de papel rasgado (recorte com transparência) entre o papel e o linho */
   torn?: string
+  /** buquê em aquarela no centro da confirmação (fundo branco, entra com multiply) */
+  bouquet?: string
 }
 
 export type InviteTemplate = {
@@ -283,19 +286,19 @@ export const templates: InviteTemplate[] = [
         poster: lacoPoster,
         last: lacoFinal,
         frame: { width: 720, height: 1280, fps: 30 },
-        // vídeo acelerado (5,75×, 1,5 s): quadros medidos no original a 24 qps, convertidos
+        // vídeo acelerado (2,7×, 3,2 s): quadros medidos no original a 24 qps, convertidos
         // o cartão fica parado enquanto o laço cai, acompanha a aba direita e some quando ela vira
         label: [
           [0, 241, 480, 325, 451, 1],
-          [24.78, 241, 480, 325, 451, 1],
-          [26.52, 245, 483, 322, 447, 1],
-          [28.26, 251, 489, 319, 444, 1],
-          [29.57, 263, 501, 315, 441, 1],
-          [30.43, 275, 512, 312, 439, 1],
-          [31.3, 296, 522, 309, 440, 0.92],
-          [32.17, 349, 534, 301, 436, 0.6],
-          [33.04, 395, 555, 296, 432, 0.15],
-          [33.48, 421, 563, 292, 428, 0],
+          [52.87, 241, 480, 325, 451, 1],
+          [56.58, 245, 483, 322, 447, 1],
+          [60.29, 251, 489, 319, 444, 1],
+          [63.07, 263, 501, 315, 441, 1],
+          [64.93, 275, 512, 312, 439, 1],
+          [66.78, 296, 522, 309, 440, 0.92],
+          [68.64, 349, 534, 301, 436, 0.6],
+          [70.49, 395, 555, 296, 432, 0.15],
+          [71.42, 421, 563, 292, 428, 0],
         ],
         zoom: { x: 148.095, y: 236.19, width: 424.286, height: 754.286 },
       },
@@ -307,6 +310,7 @@ export const templates: InviteTemplate[] = [
         paper: lacoPapel,
         linen: lacoLinho,
         torn: lacoRasgado,
+        bouquet: lacoBuque,
       },
     },
   },

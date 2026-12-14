@@ -192,8 +192,8 @@ export function VideoOpening({ art, label, tapLabel, skipLabel, onReveal, onDone
     tl.current = gsap
       .timeline({ onComplete: end })
       .to(q('.vopen__hd'), { opacity: 1, duration: 0.2, ease: 'power1.inOut' }, 0)
-      // abertura inteira em até 2 s: 1,5 s de vídeo + 0,5 s de aproximação
-      .to(stage.current, { scale: zoom.scale, duration: 0.5, ease: 'power2.inOut' }, 0)
+      // abertura inteira em 4 s: 3,2 s de vídeo + 0,8 s de aproximação
+      .to(stage.current, { scale: zoom.scale, duration: 0.8, ease: 'power2.inOut' }, 0)
   }
 
   const start = () => {

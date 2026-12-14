@@ -276,7 +276,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     rsvp: () => (
       <section key="rsvp" className="iv-sec iv-rsvp" data-nav="confirmar">
         <Corners />
-        <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />
+        {art?.pieces?.bouquet ? <img src={art.pieces.bouquet} alt="" aria-hidden="true" className="iv-bouquet" data-iv-reveal /> : <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />}
         <Heading num={num()} title={L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title')} />
         <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
       </section>
