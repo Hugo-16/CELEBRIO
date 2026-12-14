@@ -238,7 +238,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
             ))}
           </ul>
           <div className="header__panel-extra">
-            <LanguageSwitcher className="header__lang" compact={false} />
+            <LanguageSwitcher className="header__lang" compact={false} align="start" up />
             <a href={SIGN_IN_HREF} className="header__signin" onClick={close}>
               {t('site.header.signIn')}
             </a>

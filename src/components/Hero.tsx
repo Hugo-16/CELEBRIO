@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { useT } from '../i18n'
 import { paths } from '../lib/router'
-import { templateTitle, templates } from '../content/templates'
+import { findTemplate, templateTitle, templates } from '../content/templates'
 import { gsap, isTouchDevice, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
 import { PhoneFrame } from './PhoneFrame'
@@ -10,9 +10,12 @@ import { useReducedMotion } from '../hooks/useReducedMotion'
 import { ArrowRight } from './Icons'
 import './Hero.css'
 
+// o convite completo (com a abertura em vídeo) carrega à parte, para não pesar a página
+const HeroInvite = lazy(() => import('./HeroInvite'))
+
 export function Hero() {
   const root = useRef<HTMLElement>(null)
-  const main = templates[0]
+  const main = findTemplate('laco-cetim') ?? templates[0]
   const reduced = useReducedMotion()
   const t = useT()
 
@@ -72,9 +75,11 @@ export function Hero() {
         </div>
 
         <div className="hero__visual">
-          <div className="hero__phone">
-            <PhoneFrame label={t('site.hero.phoneLabel', { name: templateTitle(main) })}>
-              <InviteCard template={main} variant="screen" decorative />
+          <div className="hero__phone" role="region" aria-label={t('site.hero.phoneLabel', { name: templateTitle(main) })}>
+            <PhoneFrame className="hero__phoneframe">
+              <Suspense fallback={<InviteCard template={main} variant="screen" decorative />}>
+                <HeroInvite />
+              </Suspense>
             </PhoneFrame>
           </div>
         </div>

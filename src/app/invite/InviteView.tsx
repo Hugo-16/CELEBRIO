@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
 import { Countdown, eventInstant } from '../../components/Countdown'
 import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../../content/templates'
 import { Ornament } from '../../components/Ornament'
+import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
 import type { Guest, PublicInvite, RsvpResponse, SectionId } from '../backend/types'
@@ -80,6 +81,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const [videoOpening, setVideoOpening] = useState(!opened && Boolean(art))
   const scroller = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState('inicio')
+  const [activeSec, setActiveSec] = useState('inicio')
+  const [menuOpen, setMenuOpen] = useState(false)
 
   // "Ver a abertura" no editor
   useEffect(() => {
@@ -109,10 +112,16 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     els.forEach((el) => io.observe(el))
     // marca a seção atual na barra inferior
     const spy = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive((e.target as HTMLElement).dataset.nav!)),
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return
+          const d = (e.target as HTMLElement).dataset
+          if (d.nav) setActive(d.nav)
+          if (d.sec) setActiveSec(d.sec)
+        }),
       { root, rootMargin: '-45% 0px -50% 0px' },
     )
-    root.querySelectorAll<HTMLElement>('[data-nav]').forEach((el) => spy.observe(el))
+    root.querySelectorAll<HTMLElement>('[data-nav], [data-sec]').forEach((el) => spy.observe(el))
     return () => {
       io.disconnect()
       spy.disconnect()
@@ -123,6 +132,19 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     const el = scroller.current?.querySelector<HTMLElement>(`[data-nav="${id}"]`)
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+
+  // menu lateral: leva a qualquer seção do convite
+  const goSec = (id: string) => {
+    setMenuOpen(false)
+    const el = scroller.current?.querySelector<HTMLElement>(`[data-sec="${id}"]`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   const names = c.names.filter(Boolean)
   const visible = c.sections.order.filter((s) => !c.sections.hidden.includes(s))
@@ -293,8 +315,25 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     ),
   }
 
+  const rendered = visible
+    .map((id) => [id, sections[id]()] as const)
+    .filter((x): x is readonly [SectionId, ReactElement] => isValidElement(x[1]))
+  const menuLabel: Record<SectionId, () => string> = {
+    countdown: () => t('invite.countdown.eyebrow'),
+    story: () => t('invite.menu.story'),
+    venues: () => t('invite.venues.title'),
+    stays: () => t('invite.stays.title'),
+    program: () => t('invite.program.title'),
+    dress: () => t('invite.dress.title'),
+    gifts: () => L('gifts.title', c.gifts.title) || t('invite.gifts.title'),
+    rsvp: () => L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title'),
+    faq: () => t('invite.faq.title'),
+    photos: () => t('invite.photos.title'),
+  }
+  const menuItems = [{ id: 'inicio', label: t('invite.nav.home') }, ...rendered.map(([id]) => ({ id, label: menuLabel[id]() }))]
+
   const cover = (
-    <header className="iv-cover" data-nav="inicio">
+    <header className="iv-cover" data-nav="inicio" data-sec="inicio">
       {!c.cover.photo && art ? (
         <ArtCover art={art} className="iv-cover__art" />
       ) : c.cover.photo ? (
@@ -371,18 +410,17 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           <span className="iv__mono" aria-hidden="true">
             {names.map((x) => x[0]).join('&')}
           </span>
-          {invite.languages.length > 1 && (
-            <select className="iv__lang" value={lang} onChange={(e) => onLangChange(e.target.value as Lang)} aria-label={t('common.language')}>
-              {invite.languages.map((l) => (
-                <option key={l} value={l}>
-                  {l.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          )}
+          <div className="iv__top-end">
+            {invite.languages.length > 1 && <LanguageSwitcher className="iv__lang" only={invite.languages} value={lang} onChange={onLangChange} />}
+            <button type="button" className="iv__menubtn" aria-label={t('invite.menu.open')} aria-expanded={menuOpen} aria-controls="iv-menu" onClick={() => setMenuOpen(true)}>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3.5 6h13M3.5 10h13M3.5 14h8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
         </div>
         {cover}
-        {visible.map((s) => sections[s]())}
+        {rendered.map(([id, el]) => cloneElement(el, { 'data-sec': id } as Record<string, string>))}
         <footer className="iv-foot">
           {template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
           <p className="iv-foot__message" data-iv-reveal>
@@ -402,6 +440,34 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
             </button>
           ))}
         </nav>
+      )}
+      {opened && (
+        <div id="iv-menu" className={`iv-menu ${menuOpen ? 'is-open' : ''}`} inert={!menuOpen} aria-hidden={!menuOpen}>
+          <button type="button" className="iv-menu__scrim" tabIndex={-1} aria-label={t('invite.menu.close')} onClick={() => setMenuOpen(false)} />
+          <nav className="iv-menu__panel" aria-label={t('invite.nav.label')}>
+            <div className="iv-menu__head">
+              <p className="iv-menu__names">{names.join(' & ')}</p>
+              <button type="button" className="iv-menu__close" aria-label={t('invite.menu.close')} onClick={() => setMenuOpen(false)}>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <p className="iv-menu__title">{t('invite.menu.title')}</p>
+            <ol className="iv-menu__list">
+              {menuItems.map((m, i) => (
+                <li key={m.id}>
+                  <button type="button" className={activeSec === m.id ? 'is-active' : ''} aria-current={activeSec === m.id ? 'location' : undefined} onClick={() => goSec(m.id)}>
+                    <span className="iv-menu__num">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{m.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <Divider />
+            {c.date && <p className="iv-menu__date">{formatDate(c.date, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
+          </nav>
+        </div>
       )}
       {opened && c.music.custom && <MusicButton src={c.music.custom} label={t('invite.music')} />}
       {banner}

@@ -38,3 +38,7 @@ A textura de papel é gerada por filtro SVG (`feTurbulence`) em `src/styles/toke
 - Registry pública do React Bits (https://reactbits.dev/r/registry.json): componentes acima baixados nas variantes TS + CSS.
 - React Bits Pro, Ribbon Trail — https://pro.reactbits.dev/docs/components/ribbon-trail: referência visual.
 - Sites de mercado citados no briefing: usados apenas como referência de ritmo e hierarquia.
+
+## Bandeiras dos idiomas
+
+As bandeiras em `src/assets/flags/` vêm do projeto [flag-icons](https://github.com/lipis/flag-icons) (versão 7.8.0, formato 1x1), de Panayiotis Lipiridis, sob a licença MIT.

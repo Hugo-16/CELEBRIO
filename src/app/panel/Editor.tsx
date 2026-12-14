@@ -21,6 +21,7 @@ import { InviteView } from '../invite/InviteView'
 import { translatableEntries, translateInvite } from '../translation'
 import { Area, Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle } from '../ui'
 import type { PanelCtx } from './PanelLayout'
+import { Flag, LanguageSwitcher } from '../../components/LanguageSwitcher'
 
 type Draft = Pick<Invite, 'content' | 'languages' | 'templateId' | 'translations'>
 
@@ -137,7 +138,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             label={t('wizard.people.languages')}
             values={draft.languages}
             onChange={(languages) => setD({ languages: languages.length ? languages : [invite.baseLang] })}
-            options={LANGS.map((l) => ({ value: l.code, label: l.label, locked: l.code === invite.baseLang }))}
+            options={LANGS.map((l) => ({ value: l.code, label: l.label, icon: <Flag lang={l.code} />, locked: l.code === invite.baseLang }))}
             hint={t('editor.languages.hint', { lang: langInfo(invite.baseLang).label })}
           />
           <TranslationReview draft={draft} baseLang={invite.baseLang} onChange={(translations) => setD({ translations })} />
@@ -578,13 +579,7 @@ function TranslationReview({ draft, baseLang, onChange }: { draft: Draft; baseLa
     <div className="ed-tr">
       <div className="ed-tr__head">
         <span className="fld__label">{t('editor.languages.review')}</span>
-        <select className="fld__input" value={active} onChange={(e) => setLang(e.target.value as Lang)}>
-          {targets.map((l) => (
-            <option key={l} value={l}>
-              {langInfo(l).label}
-            </option>
-          ))}
-        </select>
+        <LanguageSwitcher only={targets} value={active} onChange={setLang} compact={false} />
       </div>
       {!entries.length && <p className="fld__hint">{t('editor.languages.nothing')}</p>}
       {entries.map(([path, text]) => (

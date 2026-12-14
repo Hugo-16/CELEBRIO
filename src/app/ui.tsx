@@ -99,7 +99,7 @@ export function Chips<T extends string>({
 }: {
   label: string
   values: T[]
-  options: { value: T; label: string; locked?: boolean }[]
+  options: { value: T; label: string; locked?: boolean; icon?: ReactNode }[]
   onChange: (v: T[]) => void
   hint?: ReactNode
 }) {
@@ -118,8 +118,9 @@ export function Chips<T extends string>({
               disabled={o.locked}
               onClick={() => onChange(on ? values.filter((v) => v !== o.value) : [...values, o.value])}
             >
-              {on ? '✓ ' : '+ '}
+              {o.icon ?? (on ? '✓ ' : '+ ')}
               {o.label}
+              {o.icon && on && <span className="chip__check">✓</span>}
             </button>
           )
         })}

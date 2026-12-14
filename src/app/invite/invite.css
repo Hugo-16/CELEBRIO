@@ -55,7 +55,7 @@
   pointer-events: none;
 }
 .iv__mono,
-.iv__lang {
+.iv__menubtn {
   pointer-events: auto;
   font: 500 0.72rem/1 var(--iv-sans);
   letter-spacing: 0.12em;
@@ -66,9 +66,177 @@
   padding: 0.5rem 0.65rem;
   backdrop-filter: blur(6px);
 }
-.iv__lang {
-  appearance: none;
+.iv__top-end {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.iv__menubtn {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
   cursor: pointer;
+}
+.iv__menubtn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+/* seletor de idioma com as cores do convite */
+.iv__lang {
+  --lsw-fg: var(--iv-accent);
+  --lsw-accent: var(--iv-accent);
+  --lsw-bg: var(--iv-paper);
+  --lsw-line: color-mix(in srgb, var(--iv-accent) 40%, transparent);
+  --lsw-soft: color-mix(in srgb, var(--iv-accent) 10%, var(--iv-paper));
+  pointer-events: auto;
+  font-size: 0.7rem;
+}
+.iv__lang .langsw__btn {
+  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--iv-paper) 82%, transparent);
+  padding-block: 0.28rem;
+}
+.iv__lang .langsw__list {
+  min-width: 13.5rem;
+}
+.iv__lang .langsw__label {
+  white-space: nowrap;
+}
+.iv__lang .langsw__opt {
+  font-family: var(--iv-serif);
+  color: var(--iv-ink);
+}
+
+/* ---------- Menu lateral ---------- */
+.iv-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.iv-menu.is-open {
+  pointer-events: auto;
+}
+.iv-menu__scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--iv-ink) 28%, transparent);
+  opacity: 0;
+  transition: opacity 320ms var(--iv-ease);
+  cursor: pointer;
+}
+.iv-menu.is-open .iv-menu__scrim {
+  opacity: 1;
+}
+.iv-menu__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(82%, 21rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.4rem 2rem;
+  overflow-y: auto;
+  background: var(--iv-paper) var(--iv-paper-tex, none) 0 0 / 512px repeat;
+  border-left: 1px solid color-mix(in srgb, var(--iv-accent) 22%, transparent);
+  box-shadow: -18px 0 40px -20px color-mix(in srgb, var(--iv-ink) 45%, transparent);
+  transform: translateX(102%);
+  transition: transform 380ms var(--iv-ease);
+}
+.iv-menu.is-open .iv-menu__panel {
+  transform: none;
+}
+.iv-menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--iv-accent) 18%, transparent);
+}
+.iv-menu__names {
+  margin: 0;
+  font: 400 1.7rem/1.1 var(--iv-script);
+  color: var(--iv-accent);
+}
+.iv-menu__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid color-mix(in srgb, var(--iv-accent) 35%, transparent);
+  border-radius: 50%;
+  background: none;
+  color: var(--iv-accent);
+  cursor: pointer;
+}
+.iv-menu__close svg {
+  width: 1rem;
+  height: 1rem;
+}
+.iv-menu__title {
+  margin: 0.9rem 0 0.2rem;
+  font: 500 0.64rem/1 var(--iv-sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--iv-accent);
+  opacity: 0.8;
+}
+.iv-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.iv-menu__list button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.62rem 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--iv-accent) 10%, transparent);
+  background: none;
+  color: var(--iv-ink);
+  font: 400 1.22rem/1.2 var(--iv-serif);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 200ms,
+    padding 260ms var(--iv-ease);
+}
+.iv-menu__list button:hover,
+.iv-menu__list button.is-active {
+  color: var(--iv-accent);
+  padding-left: 0.35rem;
+}
+.iv-menu__num {
+  font: 500 0.62rem/1 var(--iv-sans);
+  letter-spacing: 0.14em;
+  color: var(--iv-accent);
+  opacity: 0.7;
+}
+.iv-menu .iv-divider {
+  margin: 1.2rem auto 0;
+}
+.iv-menu__date {
+  margin: 0.2rem 0 0;
+  text-align: center;
+  font: italic 400 0.95rem/1.3 var(--iv-serif);
+  color: var(--iv-ink);
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-menu__panel,
+  .iv-menu__scrim {
+    transition: none;
+  }
 }
 
 /* ---------- Envelope ---------- */
