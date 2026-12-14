@@ -27,3 +27,8 @@ dist-ssr
 .env.local
 .env.*.local
 supabase/.temp/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

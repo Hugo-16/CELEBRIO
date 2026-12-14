@@ -115,9 +115,14 @@
   inset: 0;
   z-index: 20;
   pointer-events: none;
+  /* fechado: fora da navegação por teclado e do leitor de tela, depois de deslizar */
+  visibility: hidden;
+  transition: visibility 0s linear 380ms;
 }
 .iv-menu.is-open {
   pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s;
 }
 .iv-menu__scrim {
   position: absolute;
