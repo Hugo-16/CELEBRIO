@@ -34,6 +34,25 @@ export const siteConfig = {
    */
   launchSignupUrl: '',
 
+  /**
+   * Dados da empresa usados na Política de Privacidade, nos Termos de Uso e
+   * no rodapé. Enquanto estiverem vazios, as páginas legais mostram um
+   * marcador "[a preencher]" bem visível no lugar, em vez de inventar dados.
+   */
+  legal: {
+    companyName: '', // razão social, ex.: 'Celebrio Convites Digitais Ltda.'
+    cnpj: '', // ex.: '00.000.000/0001-00'
+    address: '', // endereço completo da sede
+    /** Encarregado pelo tratamento de dados (DPO), art. 41 da LGPD */
+    dpoName: '',
+    /** e-mail para pedidos sobre dados pessoais; vazio = usa contact.email */
+    privacyEmail: '',
+    /** foro escolhido nos Termos de Uso, ex.: 'São Paulo/SP' */
+    forum: '',
+    /** data da última atualização dos documentos (AAAA-MM-DD) */
+    updatedAt: '2026-12-14',
+  },
+
   contact: {
     email: '', // ex.: 'ola@celebrio.com.br'
     whatsapp: '', // ex.: 'https://wa.me/55XXXXXXXXXXX'

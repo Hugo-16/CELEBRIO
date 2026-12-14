@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { formatDate, useT, type Lang } from '../../i18n'
+import { paths } from '../../lib/router'
+import { rich } from '../../components/legal/rich'
 import type { Guest, PersonAnswer, PublicInvite, RsvpResponse } from '../backend/types'
 import type { InviteViewMode } from './InviteView'
 
@@ -38,6 +40,7 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   const [transport, setTransport] = useState(guest?.response?.transport ?? false)
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>(guest?.response ? 'sent' : 'idle')
   const [editing, setEditing] = useState(!guest?.response)
+  const [healthConsent, setHealthConsent] = useState(Boolean(guest?.response?.healthConsentAt))
 
   if (!sample && !guest && !invite.openLink) {
     return <p className="iv-note">{t('invite.rsvp.needLink')}</p>
@@ -46,14 +49,24 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   const label = guest?.label || (sample ? t('invite.rsvp.sampleFamily') : '')
   const kidsOk = c.kidsAllowed && (sample || open || guest?.kids)
   const update = (i: number, patch: Partial<PersonAnswer>) => setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)))
-  const valid = people.every((p) => p.name.trim() && p.attending !== null)
+  // restrições alimentares e observações podem revelar dados de saúde: pedem autorização destacada
+  const hasHealthInfo = people.some((p) => p.attending && (p.diets.length > 0 || p.notes.trim()))
+  const needsConsent = hasHealthInfo && !healthConsent
+  const valid = people.every((p) => p.name.trim() && p.attending !== null) && !needsConsent
 
   const submit = async () => {
     if (!onSubmit || sample || !valid) return
     setState('sending')
     try {
       await onSubmit(
-        { at: new Date().toISOString(), lang, people: people.filter((p) => p.name.trim()), message, transport },
+        {
+          at: new Date().toISOString(),
+          lang,
+          people: people.filter((p) => p.name.trim()),
+          message,
+          transport,
+          ...(hasHealthInfo ? { healthConsentAt: guest?.response?.healthConsentAt ?? new Date().toISOString() } : {}),
+        },
         open ? people.map((p) => p.name).join(', ') : undefined,
       )
       setState('sent')
@@ -187,7 +200,23 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
         </label>
       )}
 
-      <p className="iv-form__privacy">{t('invite.rsvp.privacy')}</p>
+      {hasHealthInfo && (
+        <label className="iv-check iv-form__consent">
+          <input type="checkbox" checked={healthConsent} onChange={(e) => setHealthConsent(e.target.checked)} />
+          {t('legal.rsvp.health')}
+        </label>
+      )}
+      {needsConsent && <p className="iv-note">{t('legal.rsvp.healthNeeded')}</p>}
+
+      <p className="iv-form__privacy">
+        {rich(t('legal.rsvp.privacy'), {
+          privacy: (
+            <a href={paths.privacy()} target="_blank" rel="noopener">
+              {t('legal.privacy')}
+            </a>
+          ),
+        })}
+      </p>
       <button type="submit" className="iv-btn" disabled={sample || !valid || state === 'sending'}>
         {state === 'sending' ? t('invite.rsvp.sending') : t('invite.rsvp.send')}
       </button>

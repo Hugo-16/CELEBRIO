@@ -1,5 +1,6 @@
 import { siteConfig } from '../config/site'
 import { useT } from '../i18n'
+import { paths } from '../lib/router'
 import { Logo } from './Logo'
 import { Ornament } from './Ornament'
 import './Footer.css'
@@ -33,6 +34,24 @@ export function Footer() {
             </ul>
           </nav>
 
+          <nav aria-label={t('legal.footerTitle')} className="footer__nav">
+            <p className="footer__label">{t('legal.footerTitle')}</p>
+            <ul>
+              <li>
+                <a href={paths.privacy()}>{t('legal.privacy')}</a>
+              </li>
+              <li>
+                <a href={paths.terms()}>{t('legal.terms')}</a>
+              </li>
+              <li>
+                <a href={paths.privacy('cookies')}>Cookies</a>
+              </li>
+              <li>
+                <a href={paths.account()}>{t('legal.myData')}</a>
+              </li>
+            </ul>
+          </nav>
+
           {(hasContact || social.length > 0) && (
             <div className="footer__nav">
               <p className="footer__label">{t('site.footer.contact')}</p>
@@ -62,7 +81,8 @@ export function Footer() {
         </div>
         <div className="footer__bottom">
           <p>
-            © {YEAR} {siteConfig.brand.name}. {t('site.footer.demo')}
+            © {YEAR} {siteConfig.legal.companyName || siteConfig.brand.name}
+            {siteConfig.legal.cnpj && ` · CNPJ ${siteConfig.legal.cnpj}`}. {t('site.footer.demo')}
           </p>
           <a href="#inicio">{t('site.footer.top')}</a>
         </div>

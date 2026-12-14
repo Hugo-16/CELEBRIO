@@ -260,6 +260,14 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         return { url: (data as { url: string }).url, approved: false }
       },
     },
+    account: {
+      async deleteAccount() {
+        // a exclusão precisa da chave de serviço (apagar arquivos e o usuário do Auth), por isso roda no servidor
+        const { error } = await sb.functions.invoke('delete-account', { body: {} })
+        if (error) throw new Error(error.message)
+        await sb.auth.signOut({ scope: 'local' })
+      },
+    },
     async translate(texts, from, to) {
       const { data, error } = await sb.functions.invoke('translate', { body: { texts, from, to } })
       if (error) throw new Error(error.message)

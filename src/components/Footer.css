@@ -63,6 +63,8 @@
 }
 @media (min-width: 760px) {
   .footer__grid {
-    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-columns: 1.5fr;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
   }
 }

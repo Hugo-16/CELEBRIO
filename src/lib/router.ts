@@ -23,6 +23,8 @@ export type Route =
   | { name: 'panel'; inviteId?: string; section: PanelSection }
   | { name: 'guest'; slug: string; token: string | null }
   | { name: 'preview'; inviteId: string }
+  | { name: 'legal'; doc: 'privacy' | 'terms'; section?: string }
+  | { name: 'account' }
 
 export const PANEL_SECTIONS = ['inicio', 'convite', 'parceiro', 'convidados', 'confirmacoes', 'mesas', 'fotos', 'pagamento'] as const
 export type PanelSection = (typeof PANEL_SECTIONS)[number]
@@ -49,6 +51,12 @@ export function parseHash(hash: string): Route {
     case 'c':
       if (parts[1]) return { name: 'guest', slug: parts[1], token: q.get('g') }
       return { name: 'home' }
+    case 'privacidade':
+      return { name: 'legal', doc: 'privacy', section: q.get('secao') ?? undefined }
+    case 'termos':
+      return { name: 'legal', doc: 'terms', section: q.get('secao') ?? undefined }
+    case 'minha-conta':
+      return { name: 'account' }
     case 'previa':
       if (parts[1]) return { name: 'preview', inviteId: parts[1] }
       return { name: 'home' }
@@ -84,6 +92,9 @@ export const paths = {
     inviteId ? `#/painel/${inviteId}${section === 'inicio' ? '' : `/${section}`}` : '#/painel',
   guest: (slug: string, token?: string | null) => `#/c/${slug}${token ? `?g=${token}` : ''}`,
   preview: (inviteId: string) => `#/previa/${inviteId}`,
+  privacy: (section?: string) => `#/privacidade${section ? `?secao=${section}` : ''}`,
+  terms: () => '#/termos',
+  account: () => '#/minha-conta',
 }
 
 /** Link absoluto (para compartilhar) de uma rota do site */
@@ -107,7 +118,10 @@ export function routeKey(route: Route) {
       return `models/${route.category}`
     case 'create':
     case 'signin':
+    case 'account':
       return route.name
+    case 'legal':
+      return `legal/${route.doc}`
     case 'panel':
       return `panel/${route.inviteId ?? ''}/${route.section}`
     case 'guest':

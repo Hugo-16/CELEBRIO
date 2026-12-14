@@ -197,6 +197,9 @@ function UserMenu({ name, avatar }: { name: string; avatar: string }) {
           <a role="menuitem" href={paths.create()}>
             {t('panel.newInvite')}
           </a>
+          <a role="menuitem" href={paths.account()}>
+            {t('legal.myData')}
+          </a>
           <button
             role="menuitem"
             type="button"

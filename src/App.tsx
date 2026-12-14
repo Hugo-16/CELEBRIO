@@ -20,6 +20,9 @@ import { SignIn } from './app/auth/SignIn'
 import { PanelPage } from './app/panel/PanelLayout'
 import { GuestPage } from './app/invite/GuestPage'
 import { PreviewPage } from './app/invite/PreviewPage'
+import { LegalPage } from './components/legal/LegalPage'
+import { CookieNotice } from './components/legal/CookieNotice'
+import { AccountPage } from './app/account/AccountPage'
 import { useLang, useT } from './i18n'
 
 export default function App() {
@@ -47,7 +50,13 @@ export default function App() {
   if (route.name === 'guest') return <GuestPage slug={route.slug} token={route.token} />
   if (route.name === 'preview') return <PreviewPage inviteId={route.inviteId} />
   // painel: layout próprio
-  if (route.name === 'panel') return <PanelPage inviteId={route.inviteId} section={route.section} />
+  if (route.name === 'panel')
+    return (
+      <>
+        <PanelPage inviteId={route.inviteId} section={route.section} />
+        <CookieNotice />
+      </>
+    )
 
   return (
     <>
@@ -81,12 +90,17 @@ export default function App() {
           <SignIn returnTo={route.returnTo} />
         ) : route.name === 'customize' ? (
           <Wizard template={route.template} category={route.category} />
+        ) : route.name === 'legal' ? (
+          <LegalPage doc={route.doc} section={route.section} />
+        ) : route.name === 'account' ? (
+          <AccountPage />
         ) : route.name === 'events' || route.name === 'models' || route.name === 'detail' ? (
           <FlowPage route={route} />
         ) : null}
       </main>
       <Footer />
       <RibbonTrail enabled={siteConfig.effects.ribbonTrail} />
+      <CookieNotice />
     </>
   )
 }

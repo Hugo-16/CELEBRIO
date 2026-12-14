@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../../i18n'
-import { navigate } from '../../lib/router'
+import { navigate, paths } from '../../lib/router'
+import { rich } from '../../components/legal/rich'
 import { backend, isDemo } from '../backend'
 import { useSession } from '../session'
 import { Field } from '../ui'
@@ -80,7 +81,20 @@ export function SignIn({ returnTo }: { returnTo: string }) {
         )}
         {state === 'error' && <p className="wiz__error">{t('common.error')}</p>}
         {isDemo && <p className="wiz__demo">{t('auth.demo')}</p>}
-        <p className="auth__terms">{t('auth.terms')}</p>
+        <p className="auth__terms">
+          {rich(t('legal.signup'), {
+            terms: (
+              <a href={paths.terms()} target="_blank" rel="noopener">
+                {t('legal.terms')}
+              </a>
+            ),
+            privacy: (
+              <a href={paths.privacy()} target="_blank" rel="noopener">
+                {t('legal.privacy')}
+              </a>
+            ),
+          })}
+        </p>
       </div>
     </section>
   )

@@ -102,6 +102,8 @@ export type RsvpResponse = {
   people: PersonAnswer[]
   message: string
   transport: boolean
+  /** quando quem respondeu autorizou o uso de restrições alimentares/observações (LGPD art. 11, I) */
+  healthConsentAt?: string
 }
 
 export type Guest = {
