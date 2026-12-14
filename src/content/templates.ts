@@ -14,6 +14,10 @@
 import { getLang, tx, type Lang, type Text } from '../i18n'
 import { styleLabel, type InviteStyle } from './events'
 import type { Motif } from './motifs'
+import lacoVideo from '../assets/convites/laco-cetim/abertura.mp4'
+import lacoPoster from '../assets/convites/laco-cetim/abertura-inicio.jpg'
+import lacoFinal from '../assets/convites/laco-cetim/abertura-fim.jpg'
+import lacoTopo from '../assets/convites/laco-cetim/topo.jpg'
 
 /** Moldura do papel */
 export type Frame = 'line' | 'arch' | 'double' | 'corners' | 'none'
@@ -60,6 +64,14 @@ export const themes = {
     soft: 'var(--indigo-700)',
     backdrop: 'var(--indigo-700)',
   },
+  /** papel do modelo Laço de Cetim: marfim medido nas imagens do convite (#E6DFD3) */
+  marfim: {
+    paper: '#E6DFD3',
+    ink: 'var(--wine-700)',
+    accent: 'var(--wine)',
+    soft: '#DDD5C7',
+    backdrop: '#D8CFBF',
+  },
   vinho: {
     paper: 'var(--wine)',
     ink: 'var(--cream)',
@@ -87,6 +99,28 @@ export type InviteSample = {
   city: Text
 }
 
+/**
+ * Arte própria de um modelo (imagens e vídeo gerados), quando ele não é só
+ * SVG/CSS. A abertura em vídeo termina num quadro que se funde com `cover`.
+ */
+export type TemplateArt = {
+  opening: {
+    video: string
+    /** primeiro quadro do vídeo (aparece antes do toque) */
+    poster: string
+    /** último quadro (usado ao pular ou com "reduzir movimento") */
+    last: string
+    /** cartãozinho do convite fechado onde vão os nomes, em % do quadro 9:16 */
+    label: { left: number; top: number; width: number; height: number }
+    /** quanto tempo o cartãozinho fica parado no vídeo (s) */
+    labelUntil: number
+    /** zoom final sobre o último quadro até encaixar na capa: escala e ponto de origem em % */
+    zoom: { scale: number; originX: number; originY: number }
+  }
+  /** fundo da capa do convite (9:16, cobre a tela) */
+  cover: string
+}
+
 export type InviteTemplate = {
   id: string
   /** nome em pt-BR (também usado pelo assistente de criação e pelo painel) */
@@ -102,6 +136,7 @@ export type InviteTemplate = {
   frame: Frame
   theme: ThemeName
   sample: InviteSample
+  art?: TemplateArt
 }
 
 const CITY: Text = {
@@ -159,6 +194,70 @@ export const templates: InviteTemplate[] = [
         fr: 'Chapelle des Jardins',
       },
       city: CITY,
+    },
+  },
+  {
+    id: 'laco-cetim',
+    name: 'Laço de Cetim',
+    title: {
+      'pt-BR': 'Laço de Cetim',
+      es: 'Lazo de Satén',
+      en: 'Satin Bow',
+      it: 'Fiocco di Raso',
+      fr: 'Nœud de Satin',
+    },
+    category: 'casamento',
+    styles: ['classico', 'luxuoso', 'floral'],
+    description: {
+      'pt-BR': 'Papel marfim com relevo, um laço de cetim vinho que se desfaz e abas que se abrem para flores em aquarela.',
+      'pt-PT': 'Papel marfim com relevo, um laço de cetim cor de vinho que se desfaz e abas que se abrem para flores em aguarela.',
+      es: 'Papel marfil con relieve, un lazo de satén burdeos que se deshace y solapas que se abren a flores en acuarela.',
+      en: 'Embossed ivory paper, a wine satin bow that comes undone and panels that open onto watercolour flowers.',
+      it: 'Carta avorio in rilievo, un fiocco di raso bordeaux che si scioglie e ante che si aprono su fiori ad acquerello.',
+      fr: 'Papier ivoire gaufré, un nœud de satin bordeaux qui se défait et des volets qui s’ouvrent sur des fleurs à l’aquarelle.',
+    },
+    ornament: 'lily',
+    frame: 'line',
+    theme: 'marfim',
+    sample: {
+      kicker: {
+        'pt-BR': 'Nosso casamento',
+        'pt-PT': 'O nosso casamento',
+        es: 'Nuestra boda',
+        en: 'Our wedding',
+        it: 'Il nostro matrimonio',
+        fr: 'Notre mariage',
+      },
+      names: ['Beatriz', 'Henrique'],
+      invitation: {
+        'pt-BR': 'Com muita alegria, convidam você para celebrar o seu casamento',
+        'pt-PT': 'Com muita alegria, convidam-no para celebrar o seu casamento',
+        es: 'Con mucha alegría, te invitan a celebrar su boda',
+        en: 'With great joy, they invite you to celebrate their wedding',
+        it: 'Con grande gioia, vi invitano a celebrare il loro matrimonio',
+        fr: 'Avec une grande joie, ils vous invitent à célébrer leur mariage',
+      },
+      date: '2027-05-15',
+      time: '16h',
+      place: {
+        'pt-BR': 'Igreja de Santa Clara',
+        es: 'Iglesia de Santa Clara',
+        en: 'Saint Clare Church',
+        it: 'Chiesa di Santa Chiara',
+        fr: 'Église Sainte-Claire',
+      },
+      city: CITY,
+    },
+    art: {
+      opening: {
+        video: lacoVideo,
+        poster: lacoPoster,
+        last: lacoFinal,
+        label: { left: 33.3, top: 25.5, width: 33.4, height: 9.8 },
+        labelUntil: 5.05,
+        zoom: { scale: 1.5, originX: 50, originY: 28 },
+      },
+      cover: lacoTopo,
     },
   },
   {

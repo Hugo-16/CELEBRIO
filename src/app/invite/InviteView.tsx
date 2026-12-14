@@ -7,6 +7,7 @@ import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
 import type { Guest, PublicInvite, RsvpResponse, SectionId } from '../backend/types'
 import { Envelope } from './Envelope'
+import { VideoOpening } from './VideoOpening'
 import { RsvpForm } from './RsvpForm'
 import { GuestPhotos } from './GuestPhotos'
 import './invite.css'
@@ -43,14 +44,21 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const template: InviteTemplate | undefined = findTemplate(invite.templateId)
   const theme = themes[c.palette] ?? themes.creme
   const L = useCallback((path: string, original: string) => localizedText(invite, lang, path, original), [invite, lang])
+  const art = template?.art
   const [opened, setOpened] = useState(c.envelope.style === 'none' || mode === 'editor')
+  // abertura em vídeo: fica montada um pouco depois de `opened`, cobrindo a capa até sumir
+  const [videoOpening, setVideoOpening] = useState(!opened && Boolean(art))
   const scroller = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState('inicio')
 
   // "Ver a abertura" no editor
   useEffect(() => {
-    if (replayKey > 0 && c.envelope.style !== 'none') setOpened(false)
-  }, [replayKey, c.envelope.style])
+    if (replayKey > 0 && c.envelope.style !== 'none') {
+      setOpened(false)
+      setVideoOpening(Boolean(art))
+      scroller.current?.scrollTo({ top: 0 })
+    }
+  }, [replayKey, c.envelope.style, art])
 
   // revela os blocos ao rolar (dentro do próprio convite, que é quem rola)
   useEffect(() => {
@@ -254,7 +262,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
 
   const cover = (
     <header className="iv-cover" data-nav="inicio">
-      {c.cover.photo ? (
+      {!c.cover.photo && art ? (
+        <img className="iv-cover__art" src={art.cover} alt="" />
+      ) : c.cover.photo ? (
         /\.(mp4|webm)(\?|$)/i.test(c.cover.photo) ? (
           <video className="iv-cover__media" src={c.cover.photo} autoPlay muted loop playsInline />
         ) : (
@@ -300,8 +310,19 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   )
 
   return (
-    <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'}`} style={style} lang={lang}>
-      {!opened && (
+    <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''}`} style={style} lang={lang}>
+      {art && videoOpening && (
+        <VideoOpening
+          key={replayKey}
+          art={art}
+          label={c.envelope.mark === 'names' ? names.join(' & ') : c.envelope.mark === 'initials' ? names.map((x) => x.trim()[0]?.toUpperCase()).join(' & ') : ''}
+          tapLabel={t('invite.envelope.tap')}
+          skipLabel={t('invite.envelope.skip')}
+          onReveal={() => setOpened(true)}
+          onDone={() => setVideoOpening(false)}
+        />
+      )}
+      {!art && !opened && (
         <Envelope
           key={replayKey}
           envelope={c.envelope}

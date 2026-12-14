@@ -107,7 +107,7 @@ const dict = {
     color: { cream: 'Creme', indigo: 'Índigo', wine: 'Vinho' },
     mark: { initials: 'Iniciais', names: 'Nomes', none: 'Nada' },
   },
-  palette: { creme: 'Creme', champanhe: 'Champanhe', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vinho' },
+  palette: { creme: 'Creme', champanhe: 'Champanhe', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vinho', marfim: 'Marfim' },
   fonts: { classic: 'Clássica', modern: 'Moderna', romantic: 'Romântica' },
   auth: {
     title: 'Entrar na Celebrio',

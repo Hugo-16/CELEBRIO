@@ -43,6 +43,7 @@ const dict: DeepPartial<DictSite> = {
       porcelana: 'Carta porcellana con dettagli indaco',
       indigo: 'Fondo indaco con lettere color crema',
       vinho: 'Fondo bordeaux con lettere color crema',
+      marfim: 'Carta avorio con fiocco di raso bordeaux',
     },
     hero: {
       eyebrow: 'Inviti digitali per ogni celebrazione',
