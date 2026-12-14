@@ -11,7 +11,9 @@ Deno.serve(async (req) => {
   const { data: u } = await sb.auth.getUser()
   if (!u?.user) return json({ error: 'unauthorized' }, 401)
 
-  const { inviteId } = (await req.json()) as { inviteId: string }
+  const body = (await req.json().catch(() => null)) as { inviteId?: unknown } | null
+  const inviteId = typeof body?.inviteId === 'string' ? body.inviteId : ''
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(inviteId)) return json({ error: 'invalid' }, 400)
   // a regra de acesso do banco garante que só membros do convite o enxergam
   const { data: invite } = await sb.from('invites').select('id, paid, content').eq('id', inviteId).maybeSingle()
   if (!invite) return json({ error: 'not-found' }, 404)
@@ -20,7 +22,8 @@ Deno.serve(async (req) => {
   const site = (Deno.env.get('SITE_URL') ?? '').replace(/\/?$/, '/')
   const price = Number(Deno.env.get('INVITE_PRICE') ?? '57.90')
   const back = (status: string) => `${site}#/painel/${invite.id}/pagamento?status=${status}`
-  const names = ((invite.content?.names as string[]) ?? []).filter(Boolean).join(' & ')
+  const rawNames = invite.content?.names
+  const names = (Array.isArray(rawNames) ? rawNames : []).filter((n): n is string => typeof n === 'string' && !!n).join(' & ').slice(0, 120)
 
   const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
     method: 'POST',

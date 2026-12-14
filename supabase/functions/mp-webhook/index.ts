@@ -1,10 +1,38 @@
 // Recebe o aviso do Mercado Pago, confere o pagamento direto na API dele e publica o convite.
 // Publicar com: supabase functions deploy mp-webhook --no-verify-jwt
+// Segredos: MP_ACCESS_TOKEN, INVITE_PRICE (opcional) e MP_WEBHOOK_SECRET (recomendado: a
+// "assinatura secreta" de Suas integrações › Webhooks no Mercado Pago). Com ele, avisos sem
+// assinatura válida são recusados antes de qualquer consulta.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const enc = new TextEncoder()
+
+/** Confere o cabeçalho x-signature (ts=...,v1=...) como descrito pelo Mercado Pago. */
+async function validSignature(req: Request, dataId: string, secret: string) {
+  const header = req.headers.get('x-signature') ?? ''
+  const parts = Object.fromEntries(header.split(',').map((p) => p.trim().split('=', 2) as [string, string]))
+  const ts = parts.ts
+  const v1 = (parts.v1 ?? '').toLowerCase()
+  if (!ts || !/^[0-9a-f]{64}$/.test(v1)) return false
+  // reenvio de um aviso antigo não é perigoso: o pagamento é sempre conferido na API
+  const requestId = req.headers.get('x-request-id')
+  const id = /^[a-z0-9]+$/i.test(dataId) ? dataId.toLowerCase() : dataId
+  const manifest = `id:${id};${requestId ? `request-id:${requestId};` : ''}ts:${ts};`
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(manifest)))
+  const hex = Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('')
+  // comparação em tempo constante
+  let diff = 0
+  for (let i = 0; i < 64; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i)
+  return diff === 0
+}
+
 Deno.serve(async (req) => {
+  if (req.method !== 'POST') return new Response('method not allowed', { status: 405 })
   const u = new URL(req.url)
-  let id = u.searchParams.get('data.id') ?? u.searchParams.get('id')
+  const queryId = u.searchParams.get('data.id') ?? u.searchParams.get('id')
+  let id = queryId
   let type = u.searchParams.get('type') ?? u.searchParams.get('topic')
   try {
     const body = await req.json()
@@ -13,27 +41,55 @@ Deno.serve(async (req) => {
   } catch {
     /* sem corpo */
   }
-  if (type !== 'payment' || !id) return new Response('ignored', { status: 200 })
+  id = id == null ? null : String(id)
+  if (type !== 'payment' || !id || !/^\d{1,20}$/.test(id)) return new Response('ignored', { status: 200 })
+
+  const secret = Deno.env.get('MP_WEBHOOK_SECRET')
+  if (secret && !(await validSignature(req, queryId ?? id, secret))) return new Response('invalid signature', { status: 401 })
 
   // nunca confiamos no corpo do aviso: buscamos o pagamento na API do Mercado Pago
   const res = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(id)}`, {
     headers: { Authorization: `Bearer ${Deno.env.get('MP_ACCESS_TOKEN')}` },
-  })
-  if (!res.ok) return new Response('lookup failed', { status: 502 })
-  const pay = (await res.json()) as { id: number; status: string; transaction_amount: number; currency_id: string; external_reference: string }
+  }).catch(() => null)
+  if (!res?.ok) return new Response('lookup failed', { status: 502 })
+  const pay = (await res.json()) as {
+    id: number
+    status: string
+    transaction_amount: number
+    currency_id: string
+    external_reference: string
+  }
+  const inviteId = String(pay.external_reference ?? '')
+  if (!UUID.test(inviteId)) return new Response('ignored', { status: 200 })
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const price = Number(Deno.env.get('INVITE_PRICE') ?? '57.90')
-  await admin.from('payments').insert({
-    invite_id: pay.external_reference,
-    provider: 'mercadopago',
-    provider_id: String(pay.id),
-    status: pay.status,
-    amount: pay.transaction_amount,
-    raw: pay,
-  })
+  // um registro por pagamento (o Mercado Pago repete avisos); guardamos só o necessário
+  const { error } = await admin.from('payments').upsert(
+    {
+      invite_id: inviteId,
+      provider: 'mercadopago',
+      provider_id: String(pay.id),
+      status: pay.status,
+      amount: pay.transaction_amount,
+      raw: { id: pay.id, status: pay.status, transaction_amount: pay.transaction_amount, currency_id: pay.currency_id },
+    },
+    { onConflict: 'provider,provider_id' },
+  )
+  if (error) return new Response('ignored', { status: 200 }) // convite inexistente
+
   if (pay.status === 'approved' && pay.currency_id === 'BRL' && pay.transaction_amount >= price - 0.001) {
-    await admin.from('invites').update({ paid: true, paid_at: new Date().toISOString() }).eq('id', pay.external_reference)
+    await admin.from('invites').update({ paid: true, paid_at: new Date().toISOString() }).eq('id', inviteId)
+  } else if (pay.status === 'refunded' || pay.status === 'charged_back') {
+    // estorno ou contestação: o convite volta a ficar fechado, a não ser que outro pagamento aprovado exista
+    const { data: other } = await admin
+      .from('payments')
+      .select('id')
+      .eq('invite_id', inviteId)
+      .eq('status', 'approved')
+      .neq('provider_id', String(pay.id))
+      .limit(1)
+    if (!other?.length) await admin.from('invites').update({ paid: false, paid_at: null }).eq('id', inviteId)
   }
   return new Response('ok', { status: 200 })
 })

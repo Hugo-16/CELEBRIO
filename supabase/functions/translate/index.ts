@@ -13,8 +13,13 @@ Deno.serve(async (req) => {
   const { data: user } = await sb.auth.getUser()
   if (!user?.user) return json({ error: 'unauthorized' }, 401)
 
-  const { texts, from, to } = (await req.json()) as { texts: string[]; from: string; to: string }
-  if (!Array.isArray(texts) || !texts.length || texts.length > 200 || !TARGET[to] || !SOURCE[from]) return json({ error: 'invalid' }, 400)
+  // só quem já tem um convite pode gastar a cota da DeepL
+  const { data: own } = await sb.from('invites').select('id').limit(1)
+  if (!own?.length) return json({ error: 'forbidden' }, 403)
+
+  const body = (await req.json().catch(() => null)) as { texts?: unknown; from?: string; to?: string } | null
+  const { texts, from = '', to = '' } = body ?? {}
+  if (!Array.isArray(texts) || !texts.length || texts.length > 200 || !Object.hasOwn(TARGET, to) || !Object.hasOwn(SOURCE, from)) return json({ error: 'invalid' }, 400)
   if (texts.reduce((n, t) => n + String(t).length, 0) > 40000) return json({ error: 'too-long' }, 413)
 
   const key = Deno.env.get('DEEPL_API_KEY')

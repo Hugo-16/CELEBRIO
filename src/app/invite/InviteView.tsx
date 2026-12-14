@@ -12,6 +12,7 @@ import { Envelope } from './Envelope'
 import { ArtCover, VideoOpening } from './VideoOpening'
 import { RsvpForm } from './RsvpForm'
 import { GuestPhotos } from './GuestPhotos'
+import { safeContent } from './safeContent'
 import './invite.css'
 
 export type InviteViewMode = 'live' | 'preview' | 'editor'
@@ -72,7 +73,7 @@ const sectionAnchor: Partial<Record<SectionId, string>> = { venues: 'local', rsv
 /** Convite que o convidado abre no celular (também usado na prévia do editor) */
 export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey = 0, onSubmitRsvp, onUploadPhoto, loadPhotos, banner }: Props) {
   const t = useT(lang)
-  const c = invite.content
+  const c = useMemo(() => safeContent(invite.content), [invite.content])
   const template: InviteTemplate | undefined = findTemplate(invite.templateId)
   const theme = themes[c.palette] ?? themes.creme
   const L = useCallback((path: string, original: string) => localizedText(invite, lang, path, original), [invite, lang])
