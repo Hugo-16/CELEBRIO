@@ -14,6 +14,7 @@ npm run dev       # ambiente de desenvolvimento em http://localhost:5173
 npm run build     # gera a versão de produção em dist/
 npm run preview   # serve o build localmente em http://localhost:4173
 npm run lint      # verificação de código (oxlint)
+npm run test:e2e  # testes de ponta a ponta no celular (Playwright, modo demonstração)
 ```
 
 O conteúdo de `dist/` é estático e pode ser publicado em qualquer hospedagem

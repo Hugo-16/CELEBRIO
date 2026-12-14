@@ -46,7 +46,13 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   const label = guest?.label || (sample ? t('invite.rsvp.sampleFamily') : '')
   const kidsOk = c.kidsAllowed && (sample || open || guest?.kids)
   const update = (i: number, patch: Partial<PersonAnswer>) => setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)))
-  const valid = people.every((p) => p.name.trim() && p.attending !== null)
+  // linhas com nome já escrito pelos anfitriões; as demais (acompanhante,
+  // crianças, link aberto) são opcionais e podem ficar em branco
+  const fixed = sample ? 2 : open ? 0 : (guest?.people.length ?? 0)
+  const isBlank = (p: PersonAnswer) => !p.name.trim() && p.attending === null
+  const valid =
+    people.some((p) => p.name.trim() && p.attending !== null) &&
+    people.every((p, i) => (i >= fixed && isBlank(p)) || (p.name.trim() && p.attending !== null))
 
   const submit = async () => {
     if (!onSubmit || sample || !valid) return
@@ -96,10 +102,11 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
       {people.map((p, i) => (
         <fieldset key={i} className="iv-person">
           <legend className="visually-hidden">{p.name || t('invite.rsvp.person', { n: i + 1 })}</legend>
-          {open || (guest?.plusOne && i === people.length - 1 && !guest.people[i]) || !p.name ? (
+          {i >= fixed ? (
             <input
               className="iv-input"
-              placeholder={i === people.length - 1 && guest?.plusOne && !open ? t('invite.rsvp.plusOne') : t('invite.rsvp.name')}
+              placeholder={guest?.plusOne && !open && i === fixed && !p.kid ? t('invite.rsvp.plusOne') : t('invite.rsvp.name')}
+              aria-label={guest?.plusOne && !open && i === fixed && !p.kid ? t('invite.rsvp.plusOne') : t('invite.rsvp.name')}
               value={p.name}
               onChange={(e) => update(i, { name: e.target.value })}
               autoComplete="name"
