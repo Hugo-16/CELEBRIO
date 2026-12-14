@@ -1,5 +1,6 @@
 import { useT, formatDate } from '../../i18n'
-import { AGE_BANDS } from '../invite/RsvpForm'
+import { ageBandsOf } from '../rsvpOptions'
+import type { ExtraAnswers } from '../backend'
 import type { PanelCtx } from './PanelLayout'
 import { csv, download, esc, printHtml } from './exportFile'
 
@@ -13,13 +14,34 @@ export function Rsvps({ ctx }: { ctx: PanelCtx }) {
   const no = people.filter((p) => p.attending === false)
   const pendingPeople = guests.filter((g) => !g.response).reduce((n, g) => n + g.people.length, 0)
   const adults = yes.filter((p) => !p.kid).length
-  const bands = AGE_BANDS.map((b) => [b, yes.filter((p) => p.kid && p.ageBand === b).length] as const)
+  // faixas do convite + as que já vieram em respostas (se o casal trocou depois)
+  const bandList = [...new Set([...ageBandsOf(invite.content), ...yes.filter((p) => p.kid && p.ageBand).map((p) => p.ageBand)])]
+  const bands = bandList.map((b) => [b, yes.filter((p) => p.kid && p.ageBand === b).length] as const)
   const kidsNoAge = yes.filter((p) => p.kid && !p.ageBand).length
+  // menu: quantos de cada prato e quem ainda não escolheu
+  const courses = invite.content.rsvp.menu.filter((m) => m.name.trim() && m.options.some((o) => o.trim()))
+  const menuCounts = courses.map((m) => ({ course: m, counts: m.options.filter((o) => o.trim()).map((o) => [o, yes.filter((p) => p.menu?.[m.id] === o).length] as const) }))
+  const menuMissing = courses.length ? yes.filter((p) => courses.some((m) => !p.menu?.[m.id])) : []
+  const custom = invite.content.rsvp.custom.filter((x) => x.label.trim())
+  const q = invite.content.rsvp.questions
+  const extraCols: [string, (a: ExtraAnswers) => string][] = [
+    ...(q.transport !== 'off' ? [[t('rsvps.col.transport'), (a: ExtraAnswers) => (a.transport === 'yes' ? t('common.yes') : a.transport === 'no' ? t('common.no') : '')] as [string, (a: ExtraAnswers) => string]] : []),
+    ...(q.travel !== 'off'
+      ? ([
+          [t('rsvps.col.arrival'), (a: ExtraAnswers) => (a.arrival ? formatDate(a.arrival, undefined, { dateStyle: 'short' }) : '')],
+          [t('rsvps.col.departure'), (a: ExtraAnswers) => (a.departure ? formatDate(a.departure, undefined, { dateStyle: 'short' }) : '')],
+        ] as [string, (a: ExtraAnswers) => string][])
+      : []),
+    ...(q.stay !== 'off' ? [[t('rsvps.col.stay'), (a: ExtraAnswers) => a.stay?.trim() ?? ''] as [string, (a: ExtraAnswers) => string]] : []),
+    ...(q.booking !== 'off' ? [[t('rsvps.col.booking'), (a: ExtraAnswers) => a.booking ?? ''] as [string, (a: ExtraAnswers) => string]] : []),
+    ...custom.map((x) => [x.label, (a: ExtraAnswers) => a.custom?.[x.id] ?? ''] as [string, (a: ExtraAnswers) => string]),
+  ]
+  const answersOf = (r: { answers?: ExtraAnswers; transport: boolean }): ExtraAnswers => r.answers ?? (r.transport ? { transport: 'yes' } : {})
   const messages = answered.filter((g) => g.response!.message.trim())
   const title = invite.content.names.filter(Boolean).join(' & ')
 
   const rows = () => [
-    [t('rsvps.col.group'), t('rsvps.col.name'), t('rsvps.col.answer'), t('rsvps.col.kid'), t('rsvps.col.diets'), t('rsvps.col.notes'), t('rsvps.col.date')],
+    [t('rsvps.col.group'), t('rsvps.col.name'), t('rsvps.col.answer'), t('rsvps.col.kid'), t('rsvps.col.diets'), t('rsvps.col.notes'), ...courses.map((m) => m.name), ...extraCols.map(([h]) => h), t('rsvps.col.date')],
     ...answered.flatMap((g) =>
       g.response!.people.map((p) => [
         g.label,
@@ -28,6 +50,8 @@ export function Rsvps({ ctx }: { ctx: PanelCtx }) {
         p.kid ? p.ageBand || t('common.yes') : '',
         p.diets.map((d) => t(`diets.${d}`)).join(', '),
         p.notes,
+        ...courses.map((m) => p.menu?.[m.id] ?? ''),
+        ...extraCols.map(([, f]) => f(answersOf(g.response!))),
         formatDate(g.response!.at, undefined, { dateStyle: 'short' }),
       ]),
     ),
@@ -106,6 +130,25 @@ export function Rsvps({ ctx }: { ctx: PanelCtx }) {
         )}
       </div>
 
+      {courses.length > 0 && (
+        <div className="pg__card">
+          <h2 className="pg__h2">{t('rsvps.menu')}</h2>
+          {menuCounts.map(({ course, counts }) => (
+            <div key={course.id} className="pg__menu">
+              <h3>{course.name}</h3>
+              <div className="pg__stats pg__stats--small">
+                {counts.map(([o, n]) => (
+                  <Stat key={o} label={o} value={n} />
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="pg__lead">
+            {menuMissing.length ? t('rsvps.menuMissing', { names: menuMissing.map((p) => p.name).join(', ') }) : t('rsvps.menuDone')}
+          </p>
+        </div>
+      )}
+
       {!guests.length ? (
         <p className="pg__empty">{t('rsvps.empty')}</p>
       ) : (
@@ -135,7 +178,18 @@ export function Rsvps({ ctx }: { ctx: PanelCtx }) {
                     ))
                   )}
                 </td>
-                <td className="pg__msg">{g.response?.message}</td>
+                <td className="pg__msg">
+                  {g.response?.message}
+                  {g.response &&
+                    extraCols
+                      .map(([h, f]) => [h, f(answersOf(g.response!))] as const)
+                      .filter(([, v]) => v)
+                      .map(([h, v]) => (
+                        <small key={h} className="pg__extra">
+                          {h}: {v}
+                        </small>
+                      ))}
+                </td>
               </tr>
             ))}
           </tbody>

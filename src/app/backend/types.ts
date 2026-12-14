@@ -21,8 +21,20 @@ export type Venue = { name: string; time: string; address: string; maps: string 
 export const MOMENT_KINDS = ['ceremony', 'welcome', 'dinner', 'cake', 'party', 'farewell', 'other'] as const
 export type MomentKind = (typeof MOMENT_KINDS)[number]
 
-export const DIETS = ['vegetarian', 'vegan', 'glutenFree', 'lactoseFree', 'nutFree', 'seafoodFree', 'other'] as const
+export const DIETS = ['vegetarian', 'vegan', 'pescatarian', 'glutenFree', 'lactoseFree', 'eggFree', 'nutFree', 'seafoodFree', 'kosher', 'halal', 'other'] as const
 export type Diet = (typeof DIETS)[number]
+
+/** Pergunta extra na confirmação: desligada, opcional, insistente (pede de novo uma vez) ou obrigatória */
+export const ASK_LEVELS = ['off', 'optional', 'insist', 'required'] as const
+export type AskLevel = (typeof ASK_LEVELS)[number]
+export const EXTRA_QUESTIONS = ['transport', 'travel', 'stay', 'booking'] as const
+export type ExtraQuestion = (typeof EXTRA_QUESTIONS)[number]
+export type CustomQuestion = { id: string; label: string; level: AskLevel }
+export type MenuCourse = { id: string; name: string; options: string[] }
+
+/** Faixas de idade das crianças: conjuntos prontos ou as do casal ("0-3", "4-10"...) */
+export const AGE_PRESETS = { standard: ['0-2', '3-5', '6-11', '12-17'], catering: ['0-3', '4-10', '11-17'], hotel: ['0-2', '3-12', '13-17'], upTo14: ['0-4', '5-14'] } as const
+export type AgePreset = keyof typeof AGE_PRESETS | 'custom'
 
 export type EnvelopeStyle = 'ribbon' | 'seal' | 'plain' | 'none'
 export type EnvelopeColor = 'cream' | 'indigo' | 'wine'
@@ -65,8 +77,13 @@ export type InviteContent = {
     messageLabel: string
     diets: Diet[]
     askDietNotes: boolean
+    /** antigo: virou questions.transport */
     askTransport: boolean
+    questions: Record<ExtraQuestion, AskLevel>
+    custom: CustomQuestion[]
+    menu: MenuCourse[]
   }
+  kidsAges: { preset: AgePreset; custom: string[] }
   faq: { q: string; a: string }[]
   photos: { before: string; after: string }
   footer: { message: string; contact: string }
@@ -102,7 +119,19 @@ export type Member = { inviteId: string; email: string; name: string; role: 'own
 
 export type Person = { name: string; kid: boolean }
 
-export type PersonAnswer = { name: string; attending: boolean | null; kid: boolean; ageBand: string; diets: Diet[]; notes: string }
+export type PersonAnswer = {
+  name: string
+  attending: boolean | null
+  kid: boolean
+  ageBand: string
+  diets: Diet[]
+  notes: string
+  /** prato escolhido em cada etapa do menu (id da etapa → opção) */
+  menu?: Record<string, string>
+}
+
+/** Respostas às perguntas extras (vazio = não respondeu) */
+export type ExtraAnswers = { transport?: 'yes' | 'no'; arrival?: string; departure?: string; stay?: string; booking?: string; custom?: Record<string, string> }
 
 export type RsvpResponse = {
   at: string
@@ -110,6 +139,7 @@ export type RsvpResponse = {
   people: PersonAnswer[]
   message: string
   transport: boolean
+  answers?: ExtraAnswers
   /** quando quem respondeu autorizou o uso de restrições alimentares/observações (LGPD art. 11, I) */
   healthConsentAt?: string
 }

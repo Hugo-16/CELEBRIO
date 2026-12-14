@@ -25,7 +25,7 @@ const texts: LegalTexts = {
         body: [
           '**Host account:** name, e-mail, profile picture and Google account identifier (when you sign in with Google), or just your e-mail (when you sign in with the link sent by e-mail).',
           '**Invitation content:** names of those celebrating, date, city, venues, texts, photos, music, gift details (such as a Pix key and account holder name) and the name and e-mail of anyone you invite to edit the invitation with you.',
-          '**Guests:** names, whether the person is a child and their age range, the RSVP answer, dietary restrictions and notes, transport needs, message to the hosts, table, and photos sent to the album with the sender’s name.',
+          '**Guests:** names, whether the person is a child and their age range, the RSVP answer, dietary restrictions and notes, transport needs, arrival and departure dates, where they are staying and booking number, menu choice, answers to the hosts’ questions, message to the hosts, table, and photos sent to the album with the sender’s name.',
           '**Payment:** payment is made on Mercado Pago. We only receive the outcome (approved, pending or declined), the amount and the transaction number. We never receive or store card details.',
           '**Technical data:** IP address, date and time of access and browser information logged by our hosting providers, plus what is kept in your own browser (see the cookies section).',
         ],

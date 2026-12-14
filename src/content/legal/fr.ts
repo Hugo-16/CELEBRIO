@@ -25,7 +25,7 @@ const texts: LegalTexts = {
         body: [
           '**Compte des hôtes :** nom, e-mail, photo de profil et identifiant du compte Google (si vous vous connectez avec Google) ou seulement l’e-mail (si vous vous connectez avec le lien envoyé par e-mail).',
           '**Contenu de l’invitation :** noms des personnes qui célèbrent, date, ville, lieux, textes, photos, musiques, informations pour les cadeaux (comme la clé Pix et le nom du titulaire) et le nom et l’e-mail de la personne que vous invitez à modifier l’invitation avec vous.',
-          '**Invités :** noms, si la personne est un enfant et sa tranche d’âge, la réponse de présence, les restrictions alimentaires et remarques, le besoin de transport, le message aux hôtes, la table et les photos envoyées à l’album avec le nom de l’expéditeur.',
+          '**Invités :** noms, si la personne est un enfant et sa tranche d’âge, la réponse de présence, les restrictions alimentaires et remarques, le besoin de transport, les dates d’arrivée et de départ, le lieu d’hébergement et le numéro de réservation, le plat choisi au menu, les réponses aux questions des hôtes, le message aux hôtes, la table et les photos envoyées à l’album avec le nom de l’expéditeur.',
           '**Paiement :** le paiement s’effectue sur Mercado Pago. Nous recevons uniquement le résultat (approuvé, en attente ou refusé), le montant et le numéro de transaction. Nous ne recevons ni ne conservons aucune donnée de carte.',
           '**Données techniques :** adresse IP, date et heure d’accès et informations sur le navigateur enregistrées par nos hébergeurs, ainsi que ce qui est conservé dans votre propre navigateur (voir la section sur les cookies).',
         ],
