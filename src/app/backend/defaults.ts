@@ -74,11 +74,11 @@ export function slugify(names: string[]) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-  return `${base || 'convite'}-${Math.random().toString(36).slice(2, 6)}`
+  return `${base || 'convite'}-${Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join('')}`
 }
 
-export const randomToken = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 16)
+/** Token do convidado: 128 bits aleatórios em hexadecimal (32 caracteres) */
+export const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 
 export function newInvite(input: {
   ownerId: string

@@ -16,7 +16,8 @@ planos grátis; o Mercado Pago cobra só a taxa de cada venda.
 2. No projeto, abra **SQL Editor › New query**, cole todo o conteúdo de
    `supabase/migrations/0001_plataforma.sql` e clique em **Run**.
    Isso cria as tabelas (convites, convidados, fotos, pagamentos), as regras de acesso
-   e as duas pastas de arquivos.
+   e as duas pastas de arquivos. Depois, numa nova query, rode também
+   `supabase/migrations/0002_seguranca.sql` (reforços de segurança).
 3. Em **Project Settings › API**, copie:
    - **Project URL** (ex.: `https://abcd1234.supabase.co`)
    - **anon public key**
@@ -68,6 +69,8 @@ push na `main`). A partir daí o login com Google e o banco de verdade já funci
 3. Em **Webhooks**, cadastre a URL
    `https://SEU-PROJETO.supabase.co/functions/v1/mp-webhook`
    com o evento **Pagamentos**.
+4. Na mesma tela, revele a **assinatura secreta** (secret) e guarde: ela vai no
+   `MP_WEBHOOK_SECRET` do passo 6. Com ela, avisos falsos são recusados.
 
 ## 6. Enviar as funções do servidor
 
@@ -83,7 +86,8 @@ supabase secrets set \
   MP_ACCESS_TOKEN="APP_USR-..." \
   SITE_URL="https://hugo-16.github.io/CELEBRIO/" \
   SITE_ORIGIN="https://hugo-16.github.io" \
-  INVITE_PRICE="57.90"
+  INVITE_PRICE="57.90" \
+  MP_WEBHOOK_SECRET="assinatura-secreta-do-webhook"
 
 supabase functions deploy translate
 supabase functions deploy create-checkout
@@ -91,6 +95,18 @@ supabase functions deploy mp-webhook --no-verify-jwt
 ```
 
 Se preferir, eu (Claude) posso rodar esses comandos por você no seu computador.
+
+## 7. Ajustes de segurança no painel do Supabase
+
+- **Authentication › Providers › Email**: deixe **Confirm email** ligado (o acesso
+  de parceiro é pelo e-mail da conta, então o e-mail precisa ser confirmado).
+- **Authentication › Sign In / Providers**: deixe **Anonymous sign-ins** desligado.
+- **Authentication › Rate Limits**: mantenha os limites padrão de envio de e-mail.
+- **Project Settings › Data API**: só o esquema `public` exposto (padrão).
+- Rode o **Security Advisor** (Database › Advisors) depois das migrations e confira
+  que não aparece nenhuma tabela sem RLS.
+- Guarde a `service_role key` só nos segredos das funções. Ela nunca vai para o site,
+  para o GitHub nem para variáveis `VITE_`.
 
 ## O que cada peça faz
 

@@ -2,6 +2,8 @@
 // Segredos: MP_ACCESS_TOKEN, SITE_URL (ex.: https://hugo-16.github.io/CELEBRIO/), INVITE_PRICE (opcional, padrão 57.90)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { cors, json } from '../_shared/cors.ts'
+import { allow, clientIp } from '../_shared/rateLimit.ts'
+import { invitePrice } from '../_shared/price.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -10,17 +12,23 @@ Deno.serve(async (req) => {
   const sb = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } })
   const { data: u } = await sb.auth.getUser()
   if (!u?.user) return json({ error: 'unauthorized' }, 401)
+  // até 10 tentativas de pagamento a cada 10 minutos por conta e 30 por IP
+  if (!(await allow(`user:${u.user.id}:checkout`, 10, 600)) || !(await allow(`ip:${clientIp(req)}:checkout`, 30, 600)))
+    return json({ error: 'rate-limited' }, 429)
 
-  const { inviteId } = (await req.json()) as { inviteId: string }
+  const body = (await req.json().catch(() => null)) as { inviteId?: unknown } | null
+  const inviteId = typeof body?.inviteId === 'string' ? body.inviteId : ''
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(inviteId)) return json({ error: 'invalid' }, 400)
   // a regra de acesso do banco garante que só membros do convite o enxergam
   const { data: invite } = await sb.from('invites').select('id, paid, content').eq('id', inviteId).maybeSingle()
   if (!invite) return json({ error: 'not-found' }, 404)
   if (invite.paid) return json({ error: 'already-paid' }, 409)
 
   const site = (Deno.env.get('SITE_URL') ?? '').replace(/\/?$/, '/')
-  const price = Number(Deno.env.get('INVITE_PRICE') ?? '57.90')
+  const price = invitePrice()
   const back = (status: string) => `${site}#/painel/${invite.id}/pagamento?status=${status}`
-  const names = ((invite.content?.names as string[]) ?? []).filter(Boolean).join(' & ')
+  const rawNames = invite.content?.names
+  const names = (Array.isArray(rawNames) ? rawNames : []).filter((n): n is string => typeof n === 'string' && !!n).join(' & ').slice(0, 120)
 
   const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
     method: 'POST',

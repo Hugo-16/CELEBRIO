@@ -1,12 +1,54 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
+/**
+ * Política de segurança (CSP) do site publicado. O GitHub Pages não deixa
+ * mandar cabeçalhos HTTP, então ela vai numa <meta> no index.html, só no
+ * build (o servidor de desenvolvimento do Vite precisa de scripts inline).
+ */
+function securityMeta(supabaseUrl: string): Plugin {
+  let api = 'https://*.supabase.co wss://*.supabase.co'
+  try {
+    if (supabaseUrl) {
+      const u = new URL(supabaseUrl)
+      api = `${u.origin} wss://${u.host}`
+    }
+  } catch {
+    /* URL inválida: fica o padrão */
+  }
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    `connect-src 'self' ${api}`,
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    'upgrade-insecure-requests',
+  ].join('; ')
+  return {
+    name: 'celebrio-security-meta',
+    apply: 'build',
+    transformIndexHtml: () => [
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' },
+      { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' },
+    ],
+  }
+}
+
 // base relativa: o build funciona em qualquer subpasta ou hospedagem estática
-export default defineConfig({
-  base: './',
-  plugins: [react()],
-  resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-  },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  return {
+    base: './',
+    plugins: [react(), securityMeta(env.VITE_SUPABASE_URL ?? '')],
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+  }
 })
