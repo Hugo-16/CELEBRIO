@@ -69,6 +69,7 @@ create policy guest_photos_insert on storage.objects for insert to anon, authent
   with check (
     bucket_id = 'guest-photos'
     and array_length(storage.foldername(name), 1) = 1
+    and name ~* '\.(jpe?g|png|webp)$'
     and public.guest_photo_upload_ok((storage.foldername(name))[1])
   );
 
