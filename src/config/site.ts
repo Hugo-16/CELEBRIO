@@ -54,7 +54,7 @@ export const siteConfig = {
   },
 
   contact: {
-    email: '', // ex.: 'ola@celebrio.com.br'
+    email: 'celebrio.offical@gmail.com',
     whatsapp: '', // ex.: 'https://wa.me/55XXXXXXXXXXX'
   },
 
