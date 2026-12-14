@@ -17,6 +17,12 @@ import type { Motif } from './motifs'
 import lacoVideo from '../assets/convites/laco-cetim/abertura.mp4'
 import lacoPoster from '../assets/convites/laco-cetim/abertura-inicio.jpg'
 import lacoFinal from '../assets/convites/laco-cetim/abertura-fim.jpg'
+import lacoDivisor from '../assets/convites/laco-cetim/pecas/divisor.webp'
+import lacoArabesco from '../assets/convites/laco-cetim/pecas/arabesco.webp'
+import lacoAliancas from '../assets/convites/laco-cetim/pecas/aliancas.webp'
+import lacoCasal from '../assets/convites/laco-cetim/pecas/casal.webp'
+import lacoPapel from '../assets/convites/laco-cetim/pecas/papel.webp'
+import lacoLinho from '../assets/convites/laco-cetim/pecas/linho.webp'
 
 /** Moldura do papel */
 export type Frame = 'line' | 'arch' | 'double' | 'corners' | 'none'
@@ -68,7 +74,7 @@ export const themes = {
     paper: '#E6DFD3',
     ink: 'var(--wine-700)',
     accent: 'var(--wine)',
-    soft: '#DDD5C7',
+    soft: '#D8D0C3',
     backdrop: '#D8CFBF',
   },
   vinho: {
@@ -123,6 +129,22 @@ export type TemplateArt = {
      */
     zoom: { x: number; y: number; width: number; height: number }
   }
+  /** peças geradas que substituem os ornamentos SVG no convite (PNG/WebP com fundo transparente) */
+  pieces?: ArtPieces
+}
+
+export type ArtPieces = {
+  /** divisor sob os títulos */
+  divider?: string
+  /** arabesco do canto esquerdo (o direito é espelhado) */
+  corner?: string
+  /** alianças da programação */
+  rings?: string
+  /** desenho do casal na seção do traje */
+  couple?: string
+  /** textura do papel (repetida) e do linho (seções coloridas) */
+  paper?: string
+  linen?: string
 }
 
 export type InviteTemplate = {
@@ -272,6 +294,14 @@ export const templates: InviteTemplate[] = [
           [178, 421, 563, 292, 428, 0],
         ],
         zoom: { x: 148.095, y: 236.19, width: 424.286, height: 754.286 },
+      },
+      pieces: {
+        divider: lacoDivisor,
+        corner: lacoArabesco,
+        rings: lacoAliancas,
+        couple: lacoCasal,
+        paper: lacoPapel,
+        linen: lacoLinho,
       },
     },
   },

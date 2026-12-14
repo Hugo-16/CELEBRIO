@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
 import { Countdown, eventInstant } from '../../components/Countdown'
-import { findTemplate, themes, type InviteTemplate } from '../../content/templates'
+import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../../content/templates'
 import { Ornament } from '../../components/Ornament'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
@@ -34,6 +34,36 @@ const NAV: { id: string; key: string }[] = [
   { id: 'confirmar', key: 'invite.nav.rsvp' },
   { id: 'fotos', key: 'invite.nav.photos' },
 ]
+
+/** peças geradas do modelo (quando há): trocam os ornamentos SVG por imagens */
+const Pieces = createContext<ArtPieces | undefined>(undefined)
+
+function Divider() {
+  const p = useContext(Pieces)
+  return p?.divider ? <img src={p.divider} alt="" aria-hidden="true" className="iv-divider iv-divider--art" /> : <LilyDivider className="iv-divider" />
+}
+
+function Corners() {
+  const p = useContext(Pieces)
+  if (p?.corner)
+    return (
+      <>
+        <img src={p.corner} alt="" aria-hidden="true" className="iv-corner iv-corner--l iv-corner--art" />
+        <img src={p.corner} alt="" aria-hidden="true" className="iv-corner iv-corner--r iv-corner--art" />
+      </>
+    )
+  return (
+    <>
+      <CornerFlourish className="iv-corner iv-corner--l" />
+      <CornerFlourish side="right" className="iv-corner iv-corner--r" />
+    </>
+  )
+}
+
+function Rings() {
+  const p = useContext(Pieces)
+  return p?.rings ? <img src={p.rings} alt="" aria-hidden="true" className="iv-rings iv-rings--art" /> : <RingsLine className="iv-rings" />
+}
 
 const sectionAnchor: Partial<Record<SectionId, string>> = { venues: 'local', rsvp: 'confirmar', photos: 'fotos' }
 
@@ -102,6 +132,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     '--iv-accent': theme.accent,
     '--iv-soft': theme.soft,
     '--iv-backdrop': theme.backdrop,
+    ...(art?.pieces?.paper && { '--iv-paper-tex': `url(${art.pieces.paper})` }),
+    ...(art?.pieces?.linen && { '--iv-linen-tex': `url(${art.pieces.linen})` }),
   } as CSSProperties
 
   let n = 0
@@ -160,7 +192,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       if (!items.length) return null
       return (
         <section key="program" className="iv-sec">
-          <RingsLine className="iv-rings" />
+          <Rings />
           <Heading num={num()} title={t('invite.program.title')} />
           <ol className="iv-timeline" data-iv-reveal>
             {items.map((it, i) => (
@@ -180,6 +212,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     dress: () =>
       c.dress.title || c.dress.note || c.dress.colors.length ? (
         <section key="dress" className="iv-sec iv-sec--tinted">
+          {art?.pieces?.couple && <img src={art.pieces.couple} alt="" aria-hidden="true" className="iv-couple" data-iv-reveal />}
           <Heading num={num()} title={t('invite.dress.title')} />
           {c.dress.title && (
             <p className="iv-dress__title" data-iv-reveal>
@@ -219,8 +252,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       ) : null,
     rsvp: () => (
       <section key="rsvp" className="iv-sec iv-rsvp" data-nav="confirmar">
-        <CornerFlourish className="iv-corner iv-corner--l" />
-        <CornerFlourish side="right" className="iv-corner iv-corner--r" />
+        <Corners />
         <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />
         <Heading num={num()} title={L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title')} />
         <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
@@ -310,7 +342,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   )
 
   return (
-    <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''}`} style={style} lang={lang}>
+    <Pieces.Provider value={art?.pieces}>
+      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''}`} style={style} lang={lang}>
       {art && videoOpening && (
         <VideoOpening
           key={replayKey}
@@ -371,7 +404,8 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       )}
       {opened && c.music.custom && <MusicButton src={c.music.custom} label={t('invite.music')} />}
       {banner}
-    </div>
+      </div>
+    </Pieces.Provider>
   )
 }
 
@@ -380,7 +414,7 @@ function Heading({ num, title }: { num: string; title: string }) {
     <div className="iv-heading" data-iv-reveal>
       <span className="iv-heading__num">{num}</span>
       <h2>{title}</h2>
-      <LilyDivider className="iv-divider" />
+      <Divider />
     </div>
   )
 }
@@ -409,8 +443,7 @@ function CountdownSection({ date, time, title, phrase, t, lang }: { date: string
   const target = useMemo(() => eventInstant(date, time), [date, time])
   return (
     <section className="iv-sec iv-count iv-sec--tinted">
-      <CornerFlourish className="iv-corner iv-corner--l" />
-      <CornerFlourish side="right" className="iv-corner iv-corner--r" />
+      <Corners />
       <p className="iv-eyebrow" data-iv-reveal>
         {t('invite.countdown.eyebrow')}
       </p>
@@ -424,7 +457,7 @@ function CountdownSection({ date, time, title, phrase, t, lang }: { date: string
         />
       </div>
       {phrase && <p className="iv-note">{phrase}</p>}
-      <LilyDivider className="iv-divider" />
+      <Divider />
       <p className="iv-count__date" data-iv-reveal>
         {formatDate(date, lang, { dateStyle: 'full' })}
       </p>

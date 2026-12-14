@@ -358,6 +358,38 @@
   color: var(--iv-ink);
 }
 
+/* peças geradas do modelo (imagens no lugar dos ornamentos SVG) */
+.iv--art .iv__scroll {
+  background: var(--iv-paper) var(--iv-paper-tex, none) 0 0 / 512px repeat;
+}
+.iv--art .iv-sec--tinted {
+  background: var(--iv-soft) var(--iv-linen-tex, none) center / cover;
+}
+.iv-divider--art {
+  width: min(17rem, 78cqw);
+  height: auto;
+  opacity: 1;
+}
+.iv-corner--art {
+  height: auto;
+  opacity: 1;
+  width: clamp(6.5rem, 36cqw, 10rem);
+}
+.iv-corner--r.iv-corner--art {
+  transform: scaleX(-1);
+}
+.iv-rings--art {
+  width: min(9.5rem, 44cqw);
+  height: auto;
+  opacity: 1;
+}
+.iv-couple {
+  display: block;
+  width: min(11rem, 52cqw);
+  height: auto;
+  margin: 0 auto 0.4rem;
+}
+
 /* ---------- Capa ---------- */
 .iv-cover {
   position: relative;
