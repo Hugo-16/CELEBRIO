@@ -92,6 +92,7 @@ supabase secrets set \
 supabase functions deploy translate
 supabase functions deploy create-checkout
 supabase functions deploy mp-webhook --no-verify-jwt
+supabase functions deploy delete-account
 ```
 
 Se preferir, eu (Claude) posso rodar esses comandos por você no seu computador.
@@ -118,3 +119,16 @@ Se preferir, eu (Claude) posso rodar esses comandos por você no seu computador.
 | `translate` | Traduz os textos do convite para as línguas escolhidas (DeepL) |
 | `create-checkout` | Abre o pagamento de R$ 57,90 no Mercado Pago |
 | `mp-webhook` | Recebe a confirmação do Mercado Pago e publica o convite (só o servidor consegue marcar como pago) |
+| `delete-account` | Botão "Excluir minha conta" em Meus dados (LGPD): apaga arquivos, convites e o usuário |
+
+## Privacidade e termos (LGPD)
+
+As páginas `#/privacidade`, `#/termos` e `#/minha-conta` já estão no site, nas 6 línguas
+(textos em `src/content/legal/`). Antes do lançamento, preencha em `src/config/site.ts`:
+
+- `legal.companyName` (razão social), `legal.cnpj`, `legal.address`
+- `legal.dpoName` (encarregado de dados) e `legal.privacyEmail` (ou `contact.email`)
+- `legal.forum` (cidade do foro) e, ao mudar o texto, `legal.updatedAt`
+
+Enquanto algum desses campos estiver vazio, as páginas mostram "[a preencher]" e um aviso de
+documento em preparação. Os textos são um modelo: vale a revisão de um advogado.

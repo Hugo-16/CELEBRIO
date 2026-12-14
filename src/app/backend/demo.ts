@@ -214,6 +214,23 @@ export function createDemoBackend(): Backend {
         return inv ? db.photos.filter((p) => p.inviteId === inv.id) : []
       },
     },
+    account: {
+      async deleteAccount() {
+        await wait(300)
+        const user = currentUser()
+        if (!user) throw new Error('unauthorized')
+        const db = load()
+        const owned = new Set(db.invites.filter((i) => i.ownerId === user.id).map((i) => i.id))
+        const email = user.email.toLowerCase()
+        save({
+          invites: db.invites.filter((i) => !owned.has(i.id)),
+          members: db.members.filter((m) => !owned.has(m.inviteId) && m.email.toLowerCase() !== email),
+          guests: db.guests.filter((g) => !owned.has(g.inviteId)),
+          photos: db.photos.filter((p) => !owned.has(p.inviteId)),
+        })
+        setUser(null)
+      },
+    },
     payments: {
       async startCheckout(inviteId) {
         await wait(700)

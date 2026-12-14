@@ -53,6 +53,11 @@ export interface Backend {
     /** Abre o pagamento. Devolve a URL do checkout (ou aprova direto no modo demonstração). */
     startCheckout(inviteId: string): Promise<{ url: string | null; approved: boolean }>
   }
+  /** Direitos do titular (LGPD): exclusão da conta e de tudo o que ela possui */
+  account: {
+    /** apaga a conta, os convites de que é dono (com convidados, respostas e arquivos) e sai dos convites em que é parceiro */
+    deleteAccount(): Promise<void>
+  }
   /** Tradução automática (DeepL via função do servidor) */
   translate(texts: string[], from: Lang, to: Lang): Promise<string[]>
 }

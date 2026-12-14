@@ -1221,6 +1221,19 @@
   gap: 1.2rem;
   justify-content: center;
 }
+.iv-form__consent {
+  align-items: flex-start;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 8px;
+}
+.iv-form__consent input {
+  margin-top: 0.15rem;
+  flex: none;
+}
+.iv-form__privacy a {
+  color: inherit;
+}
 .iv-form__privacy {
   margin: 0;
   font: 400 0.74rem/1.4 var(--iv-sans);
