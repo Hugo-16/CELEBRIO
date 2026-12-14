@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { templatesByCategory, themes, type ThemeName, templateTitle } from '../../content/templates'
+import { templates, themes, type ThemeName, templateTitle } from '../../content/templates'
+import { eventCategories } from '../../content/events'
+import { MUSIC_ACCEPT } from '../backend/audio'
+import { TypographyEditor } from './TypographyEditor'
 import { InviteCard } from '../../components/InviteCard'
 import { LANGS, langInfo, useT, type Lang } from '../../i18n'
 import { paths } from '../../lib/router'
@@ -37,6 +40,8 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
   const [previewLang, setPreviewLang] = useState<Lang>(invite.baseLang)
   const [replay, setReplay] = useState(0)
   const [query, setQuery] = useState('')
+  // modelos: começa nos do próprio evento, mas qualquer estilo do site pode ser usado
+  const [modelFilter, setModelFilter] = useState<string>(invite.category)
   const c = draft.content
 
   const setC = (patch: Partial<InviteContent>) => {
@@ -80,7 +85,8 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
   }
 
   const preview = useMemo(() => ({ ...invite, ...draft }), [invite, draft])
-  const models = templatesByCategory(invite.category)
+  const models = modelFilter === 'all' ? templates : templates.filter((m) => m.category === modelFilter)
+  const musicMb = Math.round(backend.musicMaxBytes / (1024 * 1024))
   const match = (title: string) => !query || title.toLowerCase().includes(query.toLowerCase())
   const sec = (key: string) => t(`editor.sections.${key}`)
 
@@ -90,6 +96,18 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       apply(await backend.uploadImage(invite.id, file))
     } catch {
       setNote(t('editor.uploadError'))
+    }
+  }
+
+  const uploadMusic = async (file: File | undefined) => {
+    if (!file) return
+    setNote('')
+    try {
+      const custom = await backend.uploadMusic(invite.id, file)
+      setC({ music: { ...c.music, custom } })
+    } catch (e) {
+      const code = e instanceof Error ? e.message : ''
+      setNote(code === 'audio-size' ? t('editor.music.errorSize', { mb: musicMb }) : code === 'audio-type' ? t('editor.music.errorType') : t('editor.uploadError'))
     }
   }
 
@@ -149,18 +167,34 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
     {
       key: 'music',
       render: () => (
-        <>
-          {c.music.custom ? (
+        <div className="ed-music">
+          {c.music.custom && (
             <div className="ed-media">
-              <audio src={c.music.custom} controls />
+              <audio src={c.music.custom} controls preload="metadata" />
               <button type="button" className="btn btn--small" onClick={() => setC({ music: { ...c.music, custom: '' } })}>
                 {t('common.remove')}
               </button>
             </div>
-          ) : (
-            <UploadButton label={t('editor.music.upload')} accept="audio/mpeg,audio/mp3" onFile={(f) => upload(f, (custom) => setC({ music: { ...c.music, custom } }))} />
           )}
-          <p className="fld__hint">{t('editor.music.hint')}</p>
+          <div>
+            <UploadButton label={c.music.custom ? t('editor.music.replace') : t('editor.music.upload')} accept={MUSIC_ACCEPT} onFile={uploadMusic} testId="music-upload" />
+          </div>
+          <p className="fld__hint">{t('editor.music.hint', { mb: musicMb })}</p>
+          <Toggle label={t('editor.music.loop')} hint={t('editor.music.loopHint')} checked={c.music.loop} onChange={(loop) => setC({ music: { ...c.music, loop } })} />
+        </div>
+      ),
+    },
+    {
+      key: 'typography',
+      render: () => (
+        <>
+          <Choice<FontPair>
+            label={t('editor.typography.base')}
+            value={c.fonts}
+            onChange={(fonts) => setC({ fonts })}
+            options={(['classic', 'modern', 'romantic'] as const).map((v) => ({ value: v, label: t(`fonts.${v}`) }))}
+          />
+          <TypographyEditor value={c.typography} names={c.names} onChange={(typography) => setC({ typography })} />
         </>
       ),
     },
@@ -170,6 +204,14 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
         <>
           <div className="fld">
             <span className="fld__label">{t('wizard.model.model')}</span>
+            <p className="fld__hint">{t('editor.theme.modelsHint')}</p>
+            <div className="chips__row ed-models__filter" role="group" aria-label={t('wizard.model.event')}>
+              {['all', ...eventCategories.map((e) => e.id)].map((id) => (
+                <button key={id} type="button" className={`chip ${modelFilter === id ? 'is-on' : ''}`} aria-pressed={modelFilter === id} onClick={() => setModelFilter(id)}>
+                  {id === 'all' ? t('editor.theme.all') : t(`events.${id}`)}
+                </button>
+              ))}
+            </div>
             <div className="wiz__models wiz__models--small">
               {models.map((m) => (
                 <button
@@ -178,7 +220,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
                   aria-pressed={draft.templateId === m.id}
                   className={`wiz__model ${draft.templateId === m.id ? 'is-on' : ''}`}
                   style={{ '--backdrop': themes[m.theme].backdrop } as CSSProperties}
-                  onClick={() => setD({ templateId: m.id })}
+                  onClick={() => setD({ templateId: m.id, content: { ...c, palette: m.theme } })} // modelo = conjunto pronto: traz junto as cores dele
                 >
                   <InviteCard template={m} decorative />
                   <span>{templateTitle(m)}</span>
@@ -192,12 +234,6 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             onChange={(palette) => setC({ palette })}
             columns={5}
             options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
-          />
-          <Choice<FontPair>
-            label={t('editor.theme.fonts')}
-            value={c.fonts}
-            onChange={(fonts) => setC({ fonts })}
-            options={(['classic', 'modern', 'romantic'] as const).map((v) => ({ value: v, label: t(`fonts.${v}`) }))}
           />
           <Choice<EnvelopeStyle>
             label={t('wizard.model.envelope')}
@@ -516,7 +552,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
   )
 }
 
-function UploadButton({ label, accept, onFile }: { label: string; accept: string; onFile: (f: File | undefined) => void }) {
+function UploadButton({ label, accept, onFile, testId }: { label: string; accept: string; onFile: (f: File | undefined) => void | Promise<void>; testId?: string }) {
   const ref = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   return (
@@ -534,6 +570,7 @@ function UploadButton({ label, accept, onFile }: { label: string; accept: string
         type="file"
         accept={accept}
         hidden
+        data-testid={testId}
         onChange={async (e) => {
           setBusy(true)
           await onFile(e.target.files?.[0])

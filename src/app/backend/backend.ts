@@ -42,6 +42,9 @@ export interface Backend {
   }
   /** Imagens do casal (capa, história). Devolve a URL pública. */
   uploadImage(inviteId: string, file: File): Promise<string>
+  /** Música do convite (só áudio, até `musicMaxBytes`). Devolve a URL pública. */
+  uploadMusic(inviteId: string, file: File): Promise<string>
+  musicMaxBytes: number
   /** Área pública: o que o convidado acessa sem login */
   public: {
     getInvite(slug: string, token: string | null): Promise<PublicInvite | null>

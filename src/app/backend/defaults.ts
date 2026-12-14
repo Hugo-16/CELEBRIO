@@ -1,6 +1,6 @@
 import type { Lang } from '../../i18n/langs'
 import type { ThemeName } from '../../content/templates'
-import { SECTION_IDS, type Invite, type InviteContent } from './types'
+import { SECTION_IDS, TEXT_ROLES, type Invite, type InviteContent } from './types'
 
 const venue = () => ({ name: '', time: '', address: '', maps: '' })
 
@@ -15,7 +15,8 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     envelope: { style: 'ribbon', color: 'wine', mark: 'initials' },
     palette,
     fonts: 'classic',
-    music: { track: '', custom: '' },
+    typography: { names: { font: '', color: '' }, titles: { font: '', color: '' }, body: { font: '', color: '' } },
+    music: { track: '', custom: '', loop: true },
     cover: { photo: '', phrase: '', parents: '', celebrating: '', quote: '', show: 'names' },
     sections: { order: [...SECTION_IDS], hidden: [] },
     countdown: { title: '', phrase: '' },
@@ -62,6 +63,8 @@ export function normalizeContent(c: Partial<InviteContent> | undefined): InviteC
   const order = merged.sections.order.filter((s) => SECTION_IDS.includes(s))
   for (const s of SECTION_IDS) if (!order.includes(s)) order.push(s)
   merged.sections = { ...merged.sections, order }
+  merged.typography = Object.fromEntries(TEXT_ROLES.map((r) => [r, { ...base.typography[r], ...c.typography?.[r] }])) as InviteContent['typography']
+  merged.music = { ...merged.music, loop: merged.music.loop !== false }
   return merged
 }
 

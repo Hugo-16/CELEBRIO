@@ -144,7 +144,7 @@ test('link aberto: convidado escreve o próprio nome e confirma', async ({ page 
 test('painel pede login e volta para onde estava', async ({ page }) => {
   await page.goto('#/painel')
   await expect(page).toHaveURL(/#\/entrar\?voltar=/)
-  await page.getByLabel('E-mail').fill('sem-convite@exemplo.com')
+  await page.getByRole('textbox', { name: 'Seu e-mail' }).fill('sem-convite@exemplo.com')
   await page.getByRole('button', { name: 'Receber link de acesso' }).click()
   await expect(page).toHaveURL(/#\/painel/)
 })

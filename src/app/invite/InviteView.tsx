@@ -1,13 +1,14 @@
-import { cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from 'react'
 import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
 import { Countdown, eventInstant } from '../../components/Countdown'
+import { findFont, loadFont } from '../../content/fonts'
 import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../../content/templates'
 import { Ornament } from '../../components/Ornament'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
-import type { Guest, PublicInvite, RsvpResponse, SectionId } from '../backend/types'
+import { TEXT_ROLES, type Guest, type PublicInvite, type RsvpResponse, type SectionId } from '../backend/types'
 import { Envelope } from './Envelope'
 import { ArtCover, VideoOpening } from './VideoOpening'
 import { RsvpForm } from './RsvpForm'
@@ -151,6 +152,53 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
+  const ty = c.typography
+  const fontOf = (r: keyof typeof ty) => findFont(ty[r].font)?.stack ?? ''
+  useEffect(() => {
+    for (const r of TEXT_ROLES) void loadFont(ty[r].font)
+  }, [ty])
+  const tyClass = [ty.names.font && 'iv--tf-names', ty.names.color && 'iv--tc-names', ty.titles.font && 'iv--tf-titles', ty.titles.color && 'iv--tc-titles'].filter(Boolean).join(' ')
+
+  // música: o toque que abre o convite (ou o primeiro toque, sem abertura) é o
+  // que libera o som no navegador. Quem pausou não é forçado a ouvir de novo.
+  const audio = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const musicStarted = useRef(false)
+  const startMusicOnTap = (e: ReactMouseEvent) => {
+    const a = audio.current
+    if (!a || musicStarted.current || mode === 'editor') return
+    if ((e.target as HTMLElement).closest('.iv-music')) return
+    musicStarted.current = true
+    a.play().catch(() => {
+      musicStarted.current = false
+    })
+  }
+  const toggleMusic = () => {
+    const a = audio.current
+    if (!a) return
+    musicStarted.current = true
+    if (a.paused) void a.play().catch(() => setPlaying(false))
+    else a.pause()
+  }
+  // aba em segundo plano: pausa, e volta a tocar quando o convidado voltar
+  useEffect(() => {
+    if (!c.music.custom) return
+    let resume = false
+    const onVis = () => {
+      const a = audio.current
+      if (!a) return
+      if (document.hidden) {
+        resume = !a.paused
+        a.pause()
+      } else if (resume) {
+        resume = false
+        void a.play().catch(() => {})
+      }
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [c.music.custom])
+
   const names = c.names.filter(Boolean)
   const visible = c.sections.order.filter((s) => !c.sections.hidden.includes(s))
   const style = {
@@ -159,6 +207,13 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     '--iv-accent': theme.accent,
     '--iv-soft': theme.soft,
     '--iv-backdrop': theme.backdrop,
+    // fonte e cor escolhidas pelo casal para cada tipo de texto (vazio = do modelo)
+    ...(fontOf('body') && { '--iv-serif': fontOf('body') }),
+    ...(ty.body.color && { '--iv-ink': ty.body.color }),
+    ...(fontOf('names') && { '--iv-names-font': fontOf('names') }),
+    ...(ty.names.color && { '--iv-names-color': ty.names.color }),
+    ...(fontOf('titles') && { '--iv-titles-font': fontOf('titles') }),
+    ...(ty.titles.color && { '--iv-titles-color': ty.titles.color }),
     ...(art?.pieces?.paper && { '--iv-paper-tex': `url(${art.pieces.paper})` }),
     ...(art?.pieces?.linen && { '--iv-linen-tex': `url(${art.pieces.linen})` }),
     ...(art?.pieces?.torn && { '--iv-torn-tex': `url(${art.pieces.torn})` }),
@@ -388,7 +443,10 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
 
   return (
     <Pieces.Provider value={art?.pieces}>
-      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''}`} style={style} lang={lang}>
+      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
+      {c.music.custom && (
+        <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
+      )}
       {art && videoOpening && (
         <VideoOpening
           key={replay}
@@ -494,7 +552,20 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           </nav>
         </div>
       )}
-      {opened && c.music.custom && <MusicButton src={c.music.custom} label={t('invite.music')} />}
+      {opened && c.music.custom && (
+        <button type="button" className={`iv-music ${playing ? 'is-playing' : ''}`} aria-label={playing ? t('invite.musicPause') : t('invite.musicPlay')} aria-pressed={playing} onClick={toggleMusic}>
+          <svg viewBox="0 0 20 20" aria-hidden="true" className="iv-music__note">
+            <path d="M8 14.5V4.5l8-1.8v10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+            <ellipse cx="6" cy="14.6" rx="2.2" ry="1.7" fill="currentColor" />
+            <ellipse cx="14" cy="12.8" rx="2.2" ry="1.7" fill="currentColor" />
+          </svg>
+          <span className="iv-music__bars" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        </button>
+      )}
       {banner}
       </div>
     </Pieces.Provider>
@@ -577,38 +648,5 @@ function PixKey({ pix, holder, t }: { pix: string; holder: string; t: (k: string
         {copied ? t('invite.gifts.copied') : t('invite.gifts.copy')}
       </button>
     </div>
-  )
-}
-
-function MusicButton({ src, label }: { src: string; label: string }) {
-  const audio = useRef<HTMLAudioElement>(null)
-  const [playing, setPlaying] = useState(false)
-  useEffect(() => {
-    // tenta tocar logo após a abertura (o toque no envelope libera o som)
-    audio.current
-      ?.play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false))
-  }, [])
-  return (
-    <button
-      type="button"
-      className={`iv-music ${playing ? 'is-playing' : ''}`}
-      aria-label={label}
-      aria-pressed={playing}
-      onClick={() => {
-        const a = audio.current!
-        if (a.paused) a.play().then(() => setPlaying(true))
-        else {
-          a.pause()
-          setPlaying(false)
-        }
-      }}
-    >
-      <span />
-      <span />
-      <span />
-      <audio ref={audio} src={src} loop preload="auto" />
-    </button>
   )
 }
