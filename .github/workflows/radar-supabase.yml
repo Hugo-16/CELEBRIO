@@ -23,7 +23,8 @@ jobs:
           node-version: 22
       - run: node scripts/radar-uso.mjs
         env:
-          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          # endereço público do projeto (não é segredo); a variável do repositório, se existir, tem prioridade
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://briqavqiurilnqayisgn.supabase.co' }}
           RADAR_TOKEN: ${{ secrets.RADAR_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
           ASSIGNEE: ${{ github.repository_owner }}

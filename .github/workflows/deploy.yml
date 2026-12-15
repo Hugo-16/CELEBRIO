@@ -28,10 +28,11 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          # Variáveis do repositório (Settings › Secrets and variables › Actions › Variables).
-          # Vazias = modo demonstração.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # Projeto Supabase da Celebrio. URL e anon key são públicas por natureza (vão no
+          # site de qualquer jeito); as variáveis do repositório, se existirem, têm prioridade.
+          # Nunca coloque aqui a service_role/secret key.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://briqavqiurilnqayisgn.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyaXFhdnFpdXJpbG5xYXlpc2duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODg3MzUsImV4cCI6MjExMjg2NDczNX0.D1ghC3-oKalQ7s49gu0PdZbmz6DygpvC0dHV17RHhE4' }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
