@@ -35,6 +35,14 @@ export const siteConfig = {
   launchSignupUrl: '',
 
   /**
+   * Música do convite de exemplo no celular da página inicial: arquivo em
+   * public/musica/ (ex.: 'musica/convite-exemplo.mp3'). Vazio = sem música.
+   * Toca quando o visitante toca em "Toque para abrir" (o navegador não deixa
+   * tocar som antes de um toque) e a clave de sol no canto corta o som.
+   */
+  heroMusic: '',
+
+  /**
    * Dados da empresa usados na Política de Privacidade, nos Termos de Uso e
    * no rodapé. Campo vazio simplesmente não aparece (o trecho da frase que o
    * usa some), em vez de inventar dados.
@@ -70,10 +78,8 @@ export const siteConfig = {
    */
   nav: [
     { id: 'home', href: '#inicio' },
-    { id: 'events', href: '#/convites' },
     { id: 'models', href: '#modelos' },
     { id: 'how', href: '#como-funciona' },
-    { id: 'about', href: '#sobre' },
     { id: 'faq', href: '#perguntas' },
   ],
 

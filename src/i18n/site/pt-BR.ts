@@ -71,7 +71,9 @@ const dict = {
     gallery: {
       eyebrow: 'Modelos',
       title: 'Estilos para cada história',
-      lead: 'Uma prévia dos convites que desenhamos para casamentos, aniversários, chás, formaturas, batizados e outras celebrações. Toque em um modelo para ver o convite em tamanho maior.',
+      lead: 'Toque em um convite para ver de perto e começar o seu.',
+      featured: 'Destaques',
+      tabs: 'Escolha o tipo de celebração',
       all: 'Ver todos os eventos e modelos',
       note: 'Modelos de demonstração. Nomes, datas e locais são exemplos.',
       badge: 'Demonstração',
@@ -82,6 +84,7 @@ const dict = {
       eyebrow: 'Como funciona',
       title: 'Simples de escolher',
       lead: 'Esta é a experiência que criamos para você.',
+      price: '{price} por convite, pagamento único. Sem mensalidade.',
       steps: {
         choose: {
           title: 'Escolha o evento e o modelo',

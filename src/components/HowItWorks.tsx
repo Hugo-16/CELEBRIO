@@ -1,4 +1,5 @@
-import { useT } from '../i18n'
+import { useLang, useT } from '../i18n'
+import { formatInvitePrice } from '../lib/price'
 import { IconPaper, IconPen, IconShare } from './Icons'
 import { FoldTitle } from './FoldTitle'
 import './HowItWorks.css'
@@ -11,6 +12,7 @@ const steps = [
 
 export function HowItWorks() {
   const t = useT()
+  const { lang } = useLang()
   return (
     <section id="como-funciona" className="section how" aria-labelledby="como-title">
       <div className="container">
@@ -38,6 +40,9 @@ export function HowItWorks() {
             )
           })}
         </ol>
+        <p className="how__price" data-reveal>
+          {t('site.how.price', { price: formatInvitePrice(lang) })}
+        </p>
       </div>
     </section>
   )

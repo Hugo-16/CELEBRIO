@@ -4,12 +4,8 @@ import { useReveal } from './hooks/useReveal'
 import { routeKey, useRoute } from './lib/router'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
-import { EventsSection } from './components/EventsSection'
 import { Gallery } from './components/Gallery'
 import { HowItWorks } from './components/HowItWorks'
-import { Benefits } from './components/Benefits'
-import { Featured } from './components/Featured'
-import { About } from './components/About'
 import { Faq } from './components/Faq'
 import { FinalCta } from './components/FinalCta'
 import { Footer } from './components/Footer'
@@ -81,13 +77,10 @@ export default function App() {
       <main id="conteudo" ref={main} tabIndex={-1} key={key} className="page-enter">
         {route.name === 'home' ? (
           <>
+            {/* página inicial curta: ver os convites, escolher e seguir (Hugo, 15/dez) */}
             <Hero />
-            <EventsSection />
             <Gallery />
             <HowItWorks />
-            <Benefits />
-            <Featured />
-            <About />
             <Faq />
             <FinalCta />
           </>

@@ -59,3 +59,10 @@
     background: var(--line-strong);
   }
 }
+
+.how__price {
+  margin: 2rem 0 0;
+  text-align: center;
+  font: 500 1.05rem/1.5 var(--font-sans);
+  color: var(--wine);
+}

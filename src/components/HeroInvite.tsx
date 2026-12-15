@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { LANGS, useLang, type Lang } from '../i18n'
-import { INVITE_TRANSLATION } from '../config/site'
+import { INVITE_TRANSLATION, siteConfig } from '../config/site'
 import { emptyContent } from '../app/backend/defaults'
 import { InviteView } from '../app/invite/InviteView'
 import type { PublicInvite } from '../app/backend/types'
@@ -32,6 +32,7 @@ function sampleInvite(): PublicInvite['invite'] {
   c.date = '2027-05-15'
   c.city = 'Belo Horizonte'
   c.envelope.mark = 'names'
+  if (siteConfig.heroMusic) c.music.custom = import.meta.env.BASE_URL + siteConfig.heroMusic
   c.venues.ceremony = { name: 'Igreja de Santa Clara', time: '16h', address: 'Rua das Flores, 120', maps: '' }
   c.venues.reception = { name: 'Casa Marfim', time: '18h', address: 'Alameda dos Ipês, 45', maps: '', enabled: true }
   c.program.items = [

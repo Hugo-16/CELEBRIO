@@ -272,3 +272,22 @@
 .preview__price {
   margin-top: 1rem;
 }
+
+/* abas por evento: uma linha que rola para o lado no celular */
+.gallery__tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-bottom: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gallery__tabs .chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* logo abaixo do topo: menos espaço em volta para os convites aparecerem antes */
+.gallery {
+  padding-block: calc(var(--space-section) * 0.6);
+}

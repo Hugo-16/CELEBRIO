@@ -69,7 +69,9 @@ const dict: DeepPartial<DictSite> = {
     gallery: {
       eyebrow: 'Modelos',
       title: 'Estilos para cada história',
-      lead: 'Uma amostra dos convites que desenhámos para casamentos, aniversários, chás, graduações, batizados e outras celebrações. Toque num modelo para ver o convite em tamanho maior.',
+      lead: 'Toque num convite para o ver de perto e começar o seu.',
+      featured: 'Destaques',
+      tabs: 'Escolha o tipo de celebração',
       all: 'Ver todos os eventos e modelos',
       note: 'Modelos de demonstração. Nomes, datas e locais são exemplos.',
       badge: 'Demonstração',
@@ -80,6 +82,7 @@ const dict: DeepPartial<DictSite> = {
       eyebrow: 'Como funciona',
       title: 'Simples de escolher',
       lead: 'Esta é a experiência que criámos para si.',
+      price: '{price} por convite, pagamento único. Sem mensalidades.',
       steps: {
         choose: {
           title: 'Escolha o evento e o modelo',

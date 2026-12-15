@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react'
 import { tx, useLang, useT } from '../i18n'
-import { findCategory } from '../content/events'
-import { showcaseTemplates, styleSummary, templateTitle, themes } from '../content/templates'
+import { eventCategories, findCategory } from '../content/events'
+import { showcaseTemplates, styleSummary, templateTitle, templatesByCategory, themes } from '../content/templates'
+import { saveSelection } from '../lib/platform'
 import { paths } from '../lib/router'
 import { InviteCard } from './InviteCard'
 import GlareHover from './reactbits/GlareHover'
@@ -10,10 +11,19 @@ import { ArrowRight } from './Icons'
 import { FoldTitle } from './FoldTitle'
 import './Gallery.css'
 
+/** abas: os destaques (os mais bonitos) e cada evento que já tem modelos */
+const TABS = ['destaques', ...eventCategories.filter((c) => templatesByCategory(c.id).length).map((c) => c.id)]
+
+/**
+ * Os convites logo abaixo do topo: abas por evento, toque para ver de perto e
+ * "Escolher este modelo" já abre a criação (sem passar pela escolha de evento).
+ */
 export function Gallery() {
   const [index, setIndex] = useState<number | null>(null)
+  const [tab, setTab] = useState('destaques')
   const t = useT()
   const { lang } = useLang()
+  const items = tab === 'destaques' ? showcaseTemplates : templatesByCategory(tab)
 
   return (
     <section id="modelos" className="section gallery" aria-labelledby="modelos-title">
@@ -25,10 +35,26 @@ export function Gallery() {
           </h2>
           <p className="section-lead">{t('site.gallery.lead')}</p>
         </div>
+        <div className="gallery__tabs" role="group" aria-label={t('site.gallery.tabs')}>
+          {TABS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="chip"
+              aria-pressed={tab === id}
+              onClick={() => {
+                setTab(id)
+                setIndex(null)
+              }}
+            >
+              {id === 'destaques' ? t('site.gallery.featured') : tx(findCategory(id)?.name, lang)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <ul className="gallery__list" role="list">
-        {showcaseTemplates.map((tpl, i) => (
+      <ul className="gallery__list" role="list" key={tab}>
+        {items.map((tpl, i) => (
           <li key={tpl.id} className="gallery__item" data-reveal>
             <button
               type="button"
@@ -76,15 +102,19 @@ export function Gallery() {
         <p className="gallery__note">
           <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
         </p>
-        <div className="gallery__more">
-          <a href={paths.events()} className="btn btn--primary">
-            {t('site.gallery.all')}
-            <ArrowRight />
-          </a>
-        </div>
       </div>
 
-      <InvitePreviewDialog items={showcaseTemplates} index={index} onIndexChange={setIndex} />
+      <InvitePreviewDialog
+        items={items}
+        index={index}
+        onIndexChange={setIndex}
+        actions={(tpl) => (
+          <a href={paths.create(tpl.id, tpl.category)} className="btn btn--primary" onClick={() => saveSelection(tpl)}>
+            {t('site.flow.models.choose')}
+            <ArrowRight />
+          </a>
+        )}
+      />
     </section>
   )
 }

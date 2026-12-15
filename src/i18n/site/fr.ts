@@ -69,7 +69,9 @@ const dict: DeepPartial<DictSite> = {
     gallery: {
       eyebrow: 'Modèles',
       title: 'Un style pour chaque histoire',
-      lead: 'Un aperçu des faire-part que nous avons dessinés pour les mariages, anniversaires, baby showers, remises de diplôme, baptêmes et autres célébrations. Touchez un modèle pour le voir en grand.',
+      lead: 'Touchez un faire-part pour le voir de près et commencer le vôtre.',
+      featured: 'À la une',
+      tabs: 'Choisissez le type de célébration',
       all: 'Voir tous les événements et modèles',
       note: "Modèles de démonstration. Les prénoms, dates et lieux sont des exemples.",
       badge: 'Démonstration',
@@ -80,6 +82,7 @@ const dict: DeepPartial<DictSite> = {
       eyebrow: 'Comment ça marche',
       title: 'Simple à choisir',
       lead: "Voici l'expérience que nous avons imaginée pour vous.",
+      price: '{price} par faire-part, paiement unique. Sans abonnement.',
       steps: {
         choose: {
           title: "Choisissez l'événement et le modèle",
