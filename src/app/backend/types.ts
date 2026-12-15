@@ -191,6 +191,10 @@ export type Guest = {
   plusOne: boolean
   kids: boolean
   tableId: string | null
+  /** WhatsApp do convidado: só dígitos, com código do país (ex.: 5511912345678) */
+  phone: string | null
+  /** quando os anfitriões abriram a conversa no WhatsApp para enviar o convite */
+  sentAt: string | null
   /** quem chegou pelo link aberto */
   viaOpenLink: boolean
   response: RsvpResponse | null

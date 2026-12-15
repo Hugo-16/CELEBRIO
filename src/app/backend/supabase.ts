@@ -81,6 +81,8 @@ const guestFromRow = (r: Row): Guest => ({
   plusOne: Boolean(r.plus_one),
   kids: Boolean(r.kids),
   tableId: (r.table_id as string) ?? null,
+  phone: (r.phone as string) ?? null,
+  sentAt: (r.sent_at as string) ?? null,
   viaOpenLink: Boolean(r.via_open_link),
   response: (r.response as Guest['response']) ?? null,
   createdAt: r.created_at as string,
@@ -95,6 +97,8 @@ const guestToRow = (g: Guest): Row => ({
   plus_one: g.plusOne,
   kids: g.kids,
   table_id: g.tableId,
+  phone: g.phone ?? null,
+  sent_at: g.sentAt ?? null,
   via_open_link: g.viaOpenLink,
   response: g.response,
 })
@@ -222,6 +226,12 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         const g = { ...guest, token: guest.token || randomToken() }
         const row = check(await sb.from('guests').upsert(guestToRow(g)).select('*').single())
         return guestFromRow(row as Row)
+      },
+      async saveMany(guests) {
+        if (!guests.length) return []
+        const rows = guests.map((g) => guestToRow({ ...g, token: g.token || randomToken() }))
+        const out = check(await sb.from('guests').upsert(rows).select('*'))
+        return (out as Row[]).map(guestFromRow)
       },
       async remove(id) {
         check(await sb.from('guests').delete().eq('id', id))

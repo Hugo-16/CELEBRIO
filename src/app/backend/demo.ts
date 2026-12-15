@@ -161,6 +161,14 @@ export function createDemoBackend(): Backend {
         save(db)
         return g
       },
+      async saveMany(guests) {
+        const db = load()
+        const list = guests.map((g) => ({ ...g, token: g.token || randomToken() }))
+        const ids = new Set(list.map((g) => g.id))
+        db.guests = db.guests.filter((x) => !ids.has(x.id)).concat(list)
+        save(db)
+        return list
+      },
       async remove(id) {
         const db = load()
         db.guests = db.guests.filter((g) => g.id !== id)
@@ -211,6 +219,8 @@ export function createDemoBackend(): Backend {
             plusOne: false,
             kids: response.people.some((p) => p.kid),
             tableId: null,
+            phone: null,
+            sentAt: null,
             viaOpenLink: true,
             response,
             createdAt: new Date().toISOString(),

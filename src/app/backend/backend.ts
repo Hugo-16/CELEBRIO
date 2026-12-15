@@ -37,6 +37,8 @@ export interface Backend {
   guests: {
     list(inviteId: string): Promise<Guest[]>
     save(guest: Guest): Promise<Guest>
+    /** grava vários de uma vez (importação da planilha) */
+    saveMany(guests: Guest[]): Promise<Guest[]>
     remove(id: string): Promise<void>
   }
   photos: {
