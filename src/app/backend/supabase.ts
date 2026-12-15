@@ -6,7 +6,7 @@ import { checkAudio } from './audio'
 
 /** igual ao file_size_limit do bucket invite-music (migration 0004) */
 const MUSIC_MAX = 10 * 1024 * 1024
-import type { Guest, Invite, Member, Photo, PublicInvite, User } from './types'
+import type { ContactPrefs, Guest, Invite, Member, Photo, PublicInvite, User } from './types'
 
 /**
  * Implementação de produção com Supabase (Auth, Postgres, Storage e Edge
@@ -24,6 +24,14 @@ const toUser = (u: SbUser | null | undefined): User | null =>
         avatar: (u.user_metadata?.avatar_url as string) || '',
       }
     : null
+
+const contactFromRow = (r: Row): ContactPrefs => ({
+  whatsapp: (r.whatsapp as string) ?? null,
+  marketingOptIn: Boolean(r.marketing_opt_in),
+  marketingConsentAt: (r.marketing_consent_at as string) ?? null,
+  marketingConsentText: (r.marketing_consent_text as string) ?? null,
+  marketingOptOutAt: (r.marketing_opt_out_at as string) ?? null,
+})
 
 const inviteFromRow = (r: Row): Invite => ({
   id: r.id as string,
@@ -279,6 +287,24 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         const { error } = await sb.functions.invoke('delete-account', { body: {} })
         if (error) throw new Error(error.message)
         await sb.auth.signOut({ scope: 'local' })
+      },
+      async getContact() {
+        const { data, error } = await sb.from('contact_prefs').select('*').maybeSingle()
+        if (error) throw new Error(error.message)
+        return data ? contactFromRow(data as Row) : null
+      },
+      async saveContact({ whatsapp, marketingOptIn, consentText }) {
+        const { data: u } = await sb.auth.getUser()
+        if (!u.user) throw new Error('unauthorized')
+        const row = {
+          user_id: u.user.id,
+          whatsapp,
+          marketing_opt_in: marketingOptIn,
+          marketing_consent_text: marketingOptIn ? (consentText ?? null) : null,
+        }
+        const { data, error } = await sb.from('contact_prefs').upsert(row).select('*').single()
+        if (error) throw new Error(error.message)
+        return contactFromRow(data as Row)
       },
     },
     async translate(texts, from, to) {

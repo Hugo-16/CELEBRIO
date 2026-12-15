@@ -1,5 +1,8 @@
 import type { Lang } from '../../i18n/langs'
-import type { Guest, Invite, Member, Photo, PublicInvite, RsvpResponse, User } from './types'
+import type { ContactPrefs, Guest, Invite, Member, Photo, PublicInvite, RsvpResponse, User } from './types'
+
+/** O que a tela envia: o texto exato do consentimento vai junto como prova */
+export type ContactInput = { whatsapp: string | null; marketingOptIn: boolean; consentText?: string }
 
 export type NewInviteInput = Pick<Invite, 'category' | 'templateId' | 'baseLang' | 'languages' | 'content'>
 
@@ -60,6 +63,10 @@ export interface Backend {
   account: {
     /** apaga a conta, os convites de que é dono (com convidados, respostas e arquivos) e sai dos convites em que é parceiro */
     deleteAccount(): Promise<void>
+    /** WhatsApp e consentimento de novidades de quem está logado (null se nunca informou) */
+    getContact(): Promise<ContactPrefs | null>
+    /** grava o WhatsApp e/ou o consentimento; as datas são marcadas pelo servidor */
+    saveContact(patch: ContactInput): Promise<ContactPrefs>
   }
   /** Tradução automática (DeepL via função do servidor) */
   translate(texts: string[], from: Lang, to: Lang): Promise<string[]>
