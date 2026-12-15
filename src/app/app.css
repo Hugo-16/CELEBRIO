@@ -1447,6 +1447,26 @@
 .pay__card .btn {
   justify-content: center;
 }
+.pay__contact {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--line);
+}
+.pay__optin {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font: 400 0.85rem/1.4 var(--font-sans);
+  cursor: pointer;
+}
+.pay__optin input {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--wine);
+}
 .pay__secure {
   margin: 0;
   text-align: center;

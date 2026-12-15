@@ -4,7 +4,7 @@ import { blobToDataUrl, shrinkImage } from './image'
 import { checkAudio } from './audio'
 
 const DEMO_MUSIC_MAX = 2 * 1024 * 1024
-import type { Guest, Invite, Member, Photo, User } from './types'
+import type { ContactPrefs, Guest, Invite, Member, Photo, User } from './types'
 
 /**
  * Modo demonstração: tudo fica no localStorage deste navegador.
@@ -12,6 +12,16 @@ import type { Guest, Invite, Member, Photo, User } from './types'
  */
 const KEY = 'celebrio:demo'
 const USER_KEY = 'celebrio:demo:usuario'
+/** WhatsApp e consentimento, por conta (a tabela contact_prefs da produção) */
+const CONTACT_KEY = 'celebrio:demo:contato'
+
+function loadContacts(): Record<string, ContactPrefs> {
+  try {
+    return JSON.parse(localStorage.getItem(CONTACT_KEY) ?? '{}') as Record<string, ContactPrefs>
+  } catch {
+    return {}
+  }
+}
 
 type DB = { invites: Invite[]; members: Member[]; guests: Guest[]; photos: Photo[] }
 
@@ -237,7 +247,36 @@ export function createDemoBackend(): Backend {
           guests: db.guests.filter((g) => !owned.has(g.inviteId)),
           photos: db.photos.filter((p) => !owned.has(p.inviteId)),
         })
+        const contacts = loadContacts()
+        delete contacts[user.id]
+        localStorage.setItem(CONTACT_KEY, JSON.stringify(contacts))
         setUser(null)
+      },
+      async getContact() {
+        const user = currentUser()
+        if (!user) throw new Error('unauthorized')
+        return loadContacts()[user.id] ?? null
+      },
+      async saveContact({ whatsapp, marketingOptIn, consentText }) {
+        await wait(150)
+        const user = currentUser()
+        if (!user) throw new Error('unauthorized')
+        const contacts = loadContacts()
+        const old = contacts[user.id]
+        const now = new Date().toISOString()
+        // mesmas regras do gatilho contact_prefs_stamp (migration 0006)
+        const joined = marketingOptIn && !old?.marketingOptIn
+        const left = !marketingOptIn && Boolean(old?.marketingOptIn)
+        const next: ContactPrefs = {
+          whatsapp,
+          marketingOptIn,
+          marketingConsentAt: joined ? now : (old?.marketingConsentAt ?? null),
+          marketingConsentText: joined ? (consentText ?? null) : (old?.marketingConsentText ?? null),
+          marketingOptOutAt: joined ? null : left ? now : (old?.marketingOptOutAt ?? null),
+        }
+        contacts[user.id] = next
+        localStorage.setItem(CONTACT_KEY, JSON.stringify(contacts))
+        return next
       },
     },
     payments: {
