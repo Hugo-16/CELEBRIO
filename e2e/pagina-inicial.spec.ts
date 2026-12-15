@@ -10,6 +10,11 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   await expect(page.locator('#modelos')).toBeAttached()
   await expect(page.locator('#como-funciona')).toContainText('pagamento único')
 
+  // o convite do topo tem música, que só baixa e toca depois do toque em "Toque para abrir"
+  const heroAudio = page.locator('.hero audio')
+  await expect(heroAudio).toHaveAttribute('src', /musica\/convite-exemplo\.mp3$/)
+  await expect(heroAudio).toHaveAttribute('preload', 'none')
+
   // o botão do topo leva aos convites, logo abaixo
   await page.locator('.hero a.btn--primary').click()
   await expect(page).toHaveURL(/#modelos$/)

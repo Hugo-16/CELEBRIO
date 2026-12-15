@@ -40,7 +40,7 @@ export const siteConfig = {
    * Toca quando o visitante toca em "Toque para abrir" (o navegador não deixa
    * tocar som antes de um toque) e a clave de sol no canto corta o som.
    */
-  heroMusic: '',
+  heroMusic: 'musica/convite-exemplo.mp3',
 
   /**
    * Dados da empresa usados na Política de Privacidade, nos Termos de Uso e

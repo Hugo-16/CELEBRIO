@@ -32,7 +32,8 @@ function sampleInvite(): PublicInvite['invite'] {
   c.date = '2027-05-15'
   c.city = 'Belo Horizonte'
   c.envelope.mark = 'names'
-  if (siteConfig.heroMusic) c.music.custom = import.meta.env.BASE_URL + siteConfig.heroMusic
+  // endereço completo: o convite só aceita mídia http(s), data: ou blob:
+  if (siteConfig.heroMusic) c.music.custom = new URL(import.meta.env.BASE_URL + siteConfig.heroMusic, window.location.href).href
   c.venues.ceremony = { name: 'Igreja de Santa Clara', time: '16h', address: 'Rua das Flores, 120', maps: '' }
   c.venues.reception = { name: 'Casa Marfim', time: '18h', address: 'Alameda dos Ipês, 45', maps: '', enabled: true }
   c.program.items = [
