@@ -9,6 +9,7 @@ import '@fontsource-variable/dm-sans/index.css'
 import './styles/tokens.css'
 import './styles/global.css'
 import App from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { ensureLatestVersion } from './lib/freshness'
 import { handleAuthReturn } from './app/session'
 
@@ -17,6 +18,8 @@ handleAuthReturn()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

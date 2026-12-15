@@ -30,6 +30,8 @@ const dict = {
       closeMenu: 'Fechar menu',
       cta: 'Escolher meu convite',
       signIn: 'Entrar',
+      hello: 'Olá, {name}',
+      myInvites: 'Meus convites',
     },
     styles: {
       classico: 'Clássico',

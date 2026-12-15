@@ -111,6 +111,37 @@
 .header__signin:hover::after {
   transform: scaleX(1);
 }
+.header__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.header__user::after {
+  left: 2.25rem;
+}
+.header__user-short {
+  display: none;
+}
+/* na barra do computador o espaço é curto: só o primeiro nome */
+.header__actions .header__user-hello {
+  display: none;
+}
+.header__actions .header__user-short {
+  display: inline;
+}
+.header__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--wine);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 
 .header__toggle {
   display: inline-grid;
@@ -287,22 +318,33 @@
     gap: 0.75rem;
   }
   /* quando os rótulos do idioma não cabem (ver Header.tsx): sai o link
-     "Início", depois o botão principal; se ainda faltar espaço, o menu
-     recolhe como no celular */
-  .header:is(.is-fit-1, .is-fit-2) .header__nav-home {
+     "Início", depois o nome de quem está logado (fica só o avatar), depois o
+     botão principal; se ainda faltar espaço, o menu recolhe como no celular */
+  .header:is(.is-fit-1, .is-fit-2, .is-fit-3) .header__nav-home {
     display: none;
   }
-  .header.is-fit-2 .header__cta {
+  .header:is(.is-fit-2, .is-fit-3) .header__actions .header__user-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .header:is(.is-fit-2, .is-fit-3) .header__actions .header__user::after {
     display: none;
   }
-  .header.is-fit-3 .header__nav,
-  .header.is-fit-3 .header__actions {
+  .header.is-fit-3 .header__cta {
     display: none;
   }
-  .header.is-fit-3 .header__toggle {
+  .header.is-fit-4 .header__nav,
+  .header.is-fit-4 .header__actions {
+    display: none;
+  }
+  .header.is-fit-4 .header__toggle {
     display: inline-grid !important;
   }
-  .header.is-fit-3 .header__panel:not([hidden]) {
+  .header.is-fit-4 .header__panel:not([hidden]) {
     display: block !important;
   }
 }
