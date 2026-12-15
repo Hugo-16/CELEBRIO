@@ -28,6 +28,8 @@ const dict: DeepPartial<DictSite> = {
       closeMenu: 'Fechar menu',
       cta: 'Escolher o meu convite',
       signIn: 'Entrar',
+      hello: 'Olá, {name}',
+      myInvites: 'Os meus convites',
     },
     styles: {
       classico: 'Clássico',

@@ -5,12 +5,49 @@ import { useLang, useT } from '../i18n'
 import { Logo } from './Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Close, Menu } from './Icons'
+import { useSession } from '../app/session'
 import './Header.css'
 
-const MAX_FIT = 3
+const MAX_FIT = 4
 
 /** Entrar no painel: depois do login, volta para #/painel */
 const SIGN_IN_HREF = paths.signin('#/painel')
+
+/** Primeiro nome de quem está logado (do perfil do Google ou do e-mail) */
+function firstName(name: string, email: string) {
+  const n = (name || email.split('@')[0] || '').trim().split(/[\s._-]+/)[0] ?? ''
+  const cap = n.charAt(0).toUpperCase() + n.slice(1)
+  return cap.length > 14 ? cap.slice(0, 13) + '…' : cap
+}
+
+/** "Entrar" para visitantes; avatar e primeiro nome (leva ao painel) para quem está logado */
+function AccountLink({ onClick }: { onClick?: () => void }) {
+  const t = useT()
+  const { user } = useSession()
+  if (!user) {
+    return (
+      <a href={SIGN_IN_HREF} className="header__signin" onClick={onClick}>
+        {t('site.header.signIn')}
+      </a>
+    )
+  }
+  const name = firstName(user.name, user.email)
+  return (
+    <a href={paths.panel()} className="header__signin header__user" onClick={onClick} title={`${t('site.header.myInvites')} · ${user.email}`}>
+      {user.avatar ? (
+        <img className="header__avatar" src={user.avatar} alt="" referrerPolicy="no-referrer" />
+      ) : (
+        <span className="header__avatar" aria-hidden="true">
+          {name.charAt(0)}
+        </span>
+      )}
+      <span className="header__user-name">
+        <span className="header__user-hello">{t('site.header.hello', { name })}</span>
+        <span className="header__user-short">{name}</span>
+      </span>
+    </a>
+  )
+}
 
 export function Header({ isHome = true }: { isHome?: boolean }) {
   const t = useT()
@@ -49,7 +86,8 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
   /*
    * Encaixe no desktop: os rótulos mudam de tamanho de idioma para idioma.
    * 0 = tudo à mostra; 1 = sem o link "Início" (a logo já leva ao início);
-   * 2 = sem o botão principal; 3 = menu recolhido, como no celular.
+   * 2 = só o avatar de quem está logado (sem o nome); 3 = sem o botão
+   * principal; 4 = menu recolhido, como no celular.
    * `needs` guarda a largura que faltou em cada nível, para voltar ao nível
    * anterior quando a tela crescer.
    */
@@ -59,7 +97,9 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
   const needsKey = useRef('')
   // idioma novo ou fontes carregadas: mede de novo a partir do layout completo
   const [fonts, setFonts] = useState(0)
-  const measureKey = `${lang}/${fonts}`
+  const { user } = useSession()
+  // entrar ou sair muda a largura do canto direito (avatar e nome)
+  const measureKey = `${lang}/${fonts}/${user ? user.name || user.email : ''}`
   const [measured, setMeasured] = useState(measureKey)
   if (measured !== measureKey) {
     setMeasured(measureKey)
@@ -195,9 +235,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
 
         <div className="header__actions">
           <LanguageSwitcher className="header__lang" />
-          <a href={SIGN_IN_HREF} className="header__signin">
-            {t('site.header.signIn')}
-          </a>
+          <AccountLink />
           <a href={paths.events()} className="btn btn--primary header__cta">
             {t('site.header.cta')}
           </a>
@@ -239,9 +277,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
           </ul>
           <div className="header__panel-extra">
             <LanguageSwitcher className="header__lang" compact={false} align="start" up />
-            <a href={SIGN_IN_HREF} className="header__signin" onClick={close}>
-              {t('site.header.signIn')}
-            </a>
+            <AccountLink onClick={close} />
           </div>
           <a href={paths.events()} className="btn btn--primary" onClick={close}>
             {t('site.header.cta')}
