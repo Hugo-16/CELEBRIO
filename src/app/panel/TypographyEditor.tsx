@@ -1,4 +1,6 @@
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
+import { ColorPicker } from './ColorPicker'
+import { useOutside } from '../../hooks/useOutside'
 import { FONT_KINDS, FONTS, HEX_COLOR, findFont, loadFont } from '../../content/fonts'
 import { useT } from '../../i18n'
 import { TEXT_ROLES, type InviteContent, type TextRole, type TextStyle } from '../backend'
@@ -26,46 +28,58 @@ export function TypographyEditor({ value, names, onChange }: { value: InviteCont
 
 function RoleEditor({ role, style, sample, onChange }: { role: TextRole; style: TextStyle; sample: string; onChange: (s: TextStyle) => void }) {
   const t = useT()
-  const id = useId()
   const font = findFont(style.font)
+  // mostra cada fonte com a própria letra: baixa todas quando o editor aparece
   useEffect(() => {
-    void loadFont(style.font)
-  }, [style.font])
+    FONTS.forEach((f) => void loadFont(f.id))
+  }, [])
+  const pick = (font: string) => onChange({ ...style, font })
   return (
     <fieldset className="ed-type__role" data-role={role}>
       <legend className="ed-sub">{t(`editor.typography.roles.${role}`)}</legend>
       <p className={`ed-type__sample ed-type__sample--${role}`} style={{ fontFamily: font?.stack, color: style.color || undefined }} aria-hidden="true">
         {sample}
       </p>
-      <div className="wiz__row">
-        <div className="fld">
-          <label className="fld__label" htmlFor={`${id}-font`}>
-            {t('editor.typography.font')}
-          </label>
-          <select id={`${id}-font`} className="fld__input" value={font ? style.font : ''} onChange={(e) => onChange({ ...style, font: e.target.value })}>
-            <option value="">{t('editor.typography.default')}</option>
-            {FONT_KINDS.map((k) => (
-              <optgroup key={k} label={t(`editor.typography.kinds.${k}`)}>
-                {FONTS.filter((f) => f.kind === k).map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+      <div className="fld">
+        <span className="fld__label">{t('editor.typography.font')}</span>
+        <div className="ed-fonts" role="radiogroup" aria-label={t('editor.typography.font')}>
+          <button type="button" role="radio" aria-checked={!font} className={`ed-font ${!font ? 'is-on' : ''}`} onClick={() => pick('')}>
+            <span className="ed-font__aa" aria-hidden="true">Aa</span>
+            <span className="ed-font__name">{t('editor.typography.default')}</span>
+          </button>
+          {FONT_KINDS.map((k) => (
+            <div key={k} className="ed-fonts__group" role="presentation">
+              <span className="ed-fonts__kind" aria-hidden="true">
+                {t(`editor.typography.kinds.${k}`)}
+              </span>
+              {FONTS.filter((f) => f.kind === k).map((f) => (
+                <button key={f.id} type="button" role="radio" aria-checked={style.font === f.id} className={`ed-font ${style.font === f.id ? 'is-on' : ''}`} onClick={() => pick(f.id)}>
+                  <span className="ed-font__aa" style={{ fontFamily: f.stack }} aria-hidden="true">
+                    {k === 'script' ? 'Ana & Pedro' : 'Aa Bb'}
+                  </span>
+                  <span className="ed-font__name">{f.name}</span>
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
-        <HexColor label={t('editor.typography.color')} value={style.color} fallback={PICKER_FALLBACK[role]} onChange={(color) => onChange({ ...style, color })} />
       </div>
+      <HexColor label={t('editor.typography.color')} value={style.color} fallback={PICKER_FALLBACK[role]} onChange={(color) => onChange({ ...style, color })} />
     </fieldset>
   )
 }
 
-/** Campo de cor: seletor nativo + texto HEX conferido por expressão regular */
+/**
+ * Campo de cor: amostra que abre o seletor completo (espectro, HEX, RGB e
+ * cores prontas) + texto HEX conferido por expressão regular.
+ */
 export function HexColor({ label, value, fallback, onChange }: { label: string; value: string; fallback: string; onChange: (v: string) => void }) {
   const t = useT()
   const id = useId()
   const [text, setText] = useState(value)
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+  const box = useOutside(open, close)
   // a cor mudou por fora (seletor, "usar a do modelo"): o texto acompanha
   const [seen, setSeen] = useState(value)
   if (seen !== value) {
@@ -75,13 +89,22 @@ export function HexColor({ label, value, fallback, onChange }: { label: string; 
   const typed = text.trim()
   const invalid = typed !== '' && !HEX_COLOR.test(typed)
   const full = (v: string) => (v.length === 4 ? `#${v[1]}${v[1]}${v[2]}${v[2]}${v[3]}${v[3]}` : v).toLowerCase()
+  const shown = value ? full(value) : fallback
   return (
-    <div className="fld">
+    <div className="fld ed-color" ref={box}>
       <label className="fld__label" htmlFor={id}>
         {label}
       </label>
       <div className="ed-hex">
-        <input type="color" value={value ? full(value) : fallback} onChange={(e) => onChange(e.target.value.toLowerCase())} aria-label={t('editor.typography.pick')} />
+        <button
+          type="button"
+          className={`ed-hex__swatch ${value ? '' : 'is-default'}`}
+          style={{ background: shown }}
+          aria-label={t('editor.typography.pick')}
+          aria-expanded={open}
+          aria-controls={`${id}-picker`}
+          onClick={() => setOpen((o) => !o)}
+        />
         <input
           id={id}
           className="fld__input"
@@ -101,6 +124,11 @@ export function HexColor({ label, value, fallback, onChange }: { label: string; 
           }}
         />
       </div>
+      {open && (
+        <div className="ed-color__pop" id={`${id}-picker`}>
+          <ColorPicker value={shown} onChange={onChange} onDone={close} />
+        </div>
+      )}
       {invalid && (
         <p id={`${id}-err`} className="fld__hint fld__hint--err" role="alert">
           {t('editor.typography.invalid')}

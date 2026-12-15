@@ -26,13 +26,24 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   const [a, b] = opts.names ?? ['Ana', 'Bruno']
   await page.goto('#/criar?modelo=laco-cetim&evento=casamento')
 
+  const stepIs = (n: number) => expect(page.locator('.wiz__step')).toContainText(`Passo ${n} de 7`)
+  // a criação tem tela própria: sem o menu do site
+  await expect(page.locator('.header')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Etapas do convite' })).toBeVisible()
+
   // 1. Modelo
-  await expect(page.getByText('Passo 1 de 4')).toBeVisible()
+  await stepIs(1)
   await expect(page.getByRole('radio', { checked: true }).filter({ hasText: 'Laço de Cetim' })).toBeVisible()
   await page.getByRole('button', { name: 'Continuar' }).click()
 
-  // 2. Pessoas: o botão só libera com os dois nomes e a data
-  await expect(page.getByText('Passo 2 de 4')).toBeVisible()
+  // 2. Envelope e abertura, 3. Fontes e cores, 4. Música (opcionais)
+  for (const n of [2, 3, 4]) {
+    await stepIs(n)
+    await page.getByRole('button', { name: 'Continuar' }).click()
+  }
+
+  // 5. Pessoas: o botão só libera com os dois nomes e a data
+  await stepIs(5)
   const next = page.getByRole('button', { name: 'Continuar' })
   await expect(next).toBeDisabled()
   await page.getByLabel('Primeiro nome').fill(a)
@@ -41,14 +52,14 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   await expect(next).toBeEnabled()
   await next.click()
 
-  // 3. Locais
-  await expect(page.getByText('Passo 3 de 4')).toBeVisible()
+  // 6. Locais
+  await stepIs(6)
   await page.getByLabel('Cidade ou região').fill('Curitiba')
   await page.getByLabel('Nome do local').first().fill('Capela Santa Maria')
   await page.getByRole('button', { name: 'Continuar' }).click()
 
-  // 4. Detalhes, depois cria a conta
-  await expect(page.getByText('Passo 4 de 4')).toBeVisible()
+  // 7. Detalhes, depois cria a conta
+  await stepIs(7)
   await page.getByRole('button', { name: 'Criar conta grátis e salvar o convite' }).click()
 
   // Login por e-mail (no modo demonstração entra na hora)

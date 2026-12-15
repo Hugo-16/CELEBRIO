@@ -6,6 +6,7 @@ import { Logo } from './Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Close, Menu } from './Icons'
 import { useSession } from '../app/session'
+import { useMyInvites } from '../app/myInvites'
 import './Header.css'
 
 const MAX_FIT = 4
@@ -33,7 +34,7 @@ function AccountLink({ onClick }: { onClick?: () => void }) {
   }
   const name = firstName(user.name, user.email)
   return (
-    <a href={paths.panel()} className="header__signin header__user" onClick={onClick} title={`${t('site.header.myInvites')} · ${user.email}`}>
+    <a href={paths.profile()} className="header__signin header__user" onClick={onClick} title={`${t('site.header.profile')} · ${user.email}`}>
       {user.avatar ? (
         <img className="header__avatar" src={user.avatar} alt="" referrerPolicy="no-referrer" />
       ) : (
@@ -98,8 +99,10 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
   // idioma novo ou fontes carregadas: mede de novo a partir do layout completo
   const [fonts, setFonts] = useState(0)
   const { user } = useSession()
+  // "Escolher meu convite" só para quem ainda não tem convite
+  const { showChooseCta } = useMyInvites()
   // entrar ou sair muda a largura do canto direito (avatar e nome)
-  const measureKey = `${lang}/${fonts}/${user ? user.name || user.email : ''}`
+  const measureKey = `${lang}/${fonts}/${user ? user.name || user.email : ''}/${showChooseCta}`
   const [measured, setMeasured] = useState(measureKey)
   if (measured !== measureKey) {
     setMeasured(measureKey)
@@ -236,9 +239,11 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
         <div className="header__actions">
           <LanguageSwitcher className="header__lang" />
           <AccountLink />
-          <a href={paths.events()} className="btn btn--primary header__cta">
-            {t('site.header.cta')}
-          </a>
+          {showChooseCta && (
+            <a href={paths.events()} className="btn btn--primary header__cta">
+              {t('site.header.cta')}
+            </a>
+          )}
         </div>
 
         <button
@@ -279,9 +284,11 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
             <LanguageSwitcher className="header__lang" compact={false} align="start" up />
             <AccountLink onClick={close} />
           </div>
-          <a href={paths.events()} className="btn btn--primary" onClick={close}>
-            {t('site.header.cta')}
-          </a>
+          {showChooseCta && (
+            <a href={paths.events()} className="btn btn--primary" onClick={close}>
+              {t('site.header.cta')}
+            </a>
+          )}
         </nav>
       </div>
     </header>

@@ -23,6 +23,7 @@ import { PreviewPage } from './app/invite/PreviewPage'
 import { LegalPage } from './components/legal/LegalPage'
 import { CookieNotice } from './components/legal/CookieNotice'
 import { AccountPage } from './app/account/AccountPage'
+import { ProfilePage } from './app/account/ProfilePage'
 import { useLang, useT } from './i18n'
 
 export default function App() {
@@ -52,6 +53,17 @@ export default function App() {
   // painel: layout próprio (sem o aviso de cookies, que cobriria a barra de salvar no celular;
   // quem chega aqui já aceitou os termos no login)
   if (route.name === 'panel') return <PanelPage inviteId={route.inviteId} section={route.section} />
+  // criação do convite: tela própria, sem o menu do site, com as etapas num menu lateral
+  if (route.name === 'create' || route.name === 'customize') {
+    return (
+      <>
+        <main id="conteudo" key={key} className="page-enter">
+          <Wizard template={route.template} category={route.category} />
+        </main>
+        <CookieNotice />
+      </>
+    )
+  }
 
   return (
     <>
@@ -79,16 +91,14 @@ export default function App() {
             <Faq />
             <FinalCta />
           </>
-        ) : route.name === 'create' ? (
-          <Wizard template={route.template} category={route.category} />
         ) : route.name === 'signin' ? (
           <SignIn returnTo={route.returnTo} />
-        ) : route.name === 'customize' ? (
-          <Wizard template={route.template} category={route.category} />
         ) : route.name === 'legal' ? (
           <LegalPage doc={route.doc} section={route.section} />
         ) : route.name === 'account' ? (
           <AccountPage />
+        ) : route.name === 'profile' ? (
+          <ProfilePage />
         ) : route.name === 'events' || route.name === 'models' || route.name === 'detail' ? (
           <FlowPage route={route} />
         ) : null}

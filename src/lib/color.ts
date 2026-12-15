@@ -85,3 +85,28 @@ export async function colorFromImage(file: File): Promise<string | null> {
   ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height)
   return dominantColor(ctx.getImageData(0, 0, canvas.width, canvas.height).data)
 }
+
+/** HSV (h 0–360, s e v 0–1) → RGB, para o seletor de espectro */
+export function hsvToRgb(h: number, s: number, v: number): Rgb {
+  const f = (n: number) => {
+    const k = (n + h / 60) % 6
+    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1))
+  }
+  return [f(5), f(3), f(1)].map((x) => Math.round(x * 255)) as Rgb
+}
+
+/** RGB → HSV (h 0–360, s e v 0–1) */
+export function rgbToHsv([r, g, b]: Rgb): [number, number, number] {
+  const [R, G, B] = [r / 255, g / 255, b / 255]
+  const max = Math.max(R, G, B)
+  const d = max - Math.min(R, G, B)
+  let h = 0
+  if (d) {
+    if (max === R) h = ((G - B) / d) % 6
+    else if (max === G) h = (B - R) / d + 2
+    else h = (R - G) / d + 4
+    h *= 60
+    if (h < 0) h += 360
+  }
+  return [h, max ? d / max : 0, max]
+}

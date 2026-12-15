@@ -32,6 +32,8 @@ const dict = {
       signIn: 'Entrar',
       hello: 'Olá, {name}',
       myInvites: 'Meus convites',
+      profile: 'Meu perfil',
+      seeInvites: 'Ver meus convites',
     },
     styles: {
       classico: 'Clássico',

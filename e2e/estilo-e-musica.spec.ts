@@ -43,17 +43,22 @@ test('fontes e cores por tipo de texto, e modelos de qualquer evento', async ({ 
   // Fontes e cores: nomes em Great Vibes, cor digitada em HEX
   await openPanel(page, 'Fontes e cores')
   const names = page.getByRole('group', { name: 'Nomes' })
-  await names.getByLabel('Fonte').selectOption({ label: 'Great Vibes' })
+  await names.getByRole('radio', { name: 'Great Vibes' }).click()
   const hex = names.getByRole('textbox', { name: 'Cor (HEX)' })
   await hex.fill('#12')
   await expect(names.getByText('Use o formato #RRGGBB')).toBeVisible()
   await hex.fill('#39418A')
   await expect(names.getByText('Use o formato #RRGGBB')).toHaveCount(0)
 
-  // Títulos: cor pelo seletor nativo
+  // Títulos: cor pelo seletor completo, digitando em RGB
   const titles = page.getByRole('group', { name: 'Títulos' })
-  await titles.getByLabel('Fonte').selectOption({ label: 'Cinzel' })
-  await titles.getByLabel('Escolher a cor').fill('#5a1e22')
+  await titles.getByRole('radio', { name: 'Cinzel' }).click()
+  await titles.getByRole('button', { name: 'Escolher a cor' }).click()
+  await titles.getByRole('spinbutton', { name: 'Vermelho (R)' }).fill('90')
+  await titles.getByRole('spinbutton', { name: 'Verde (G)' }).fill('30')
+  await titles.getByRole('spinbutton', { name: 'Azul (B)' }).fill('34')
+  await expect(titles.getByRole('textbox', { name: 'Cor (HEX)' })).toHaveValue('#5a1e22')
+  await titles.getByRole('button', { name: 'Pronto' }).click()
 
   // A prévia ao vivo já mostra a fonte e a cor
   const coverNames = page.locator('.ed__preview .iv-cover__names')
@@ -131,7 +136,7 @@ test('música: envio só de áudio, toca na abertura e o convidado pausa', async
   await expect(audio).toHaveJSProperty('paused', false)
 
   // ícone de música: pausa e continua
-  await page.getByRole('button', { name: 'Pausar música' }).click()
+  await page.getByRole('button', { name: 'Deixar a música no mudo' }).click()
   await expect(audio).toHaveJSProperty('paused', true)
   const play = page.getByRole('button', { name: 'Tocar música' })
   await expect(play).toBeVisible()
