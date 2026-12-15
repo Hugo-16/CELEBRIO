@@ -9,6 +9,8 @@ import GlareHover from './reactbits/GlareHover'
 import { InvitePreviewDialog } from './InvitePreviewDialog'
 import { ArrowRight } from './Icons'
 import { FoldTitle } from './FoldTitle'
+import { PriceAll } from './PriceAll'
+import { formatInvitePrice } from '../lib/price'
 import './Gallery.css'
 
 /** abas: os destaques (os mais bonitos) e cada evento que já tem modelos */
@@ -34,6 +36,7 @@ export function Gallery() {
             <FoldTitle text={t('site.gallery.title')} />
           </h2>
           <p className="section-lead">{t('site.gallery.lead')}</p>
+          <PriceAll className="gallery__price" />
         </div>
         <div className="gallery__tabs" role="group" aria-label={t('site.gallery.tabs')}>
           {TABS.map((id) => (
@@ -56,13 +59,7 @@ export function Gallery() {
       <ul className="gallery__list" role="list" key={tab}>
         {items.map((tpl, i) => (
           <li key={tpl.id} className="gallery__item" data-reveal>
-            <button
-              type="button"
-              className="gcard"
-              onClick={() => setIndex(i)}
-              aria-haspopup="dialog"
-              style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}
-            >
+            <button type="button" className="gcard" onClick={() => setIndex(i)} aria-haspopup="dialog" style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
               <span className="gcard__stage">
                 {/* brilho acetinado de papel ao passar o mouse (GlareHover, React Bits) */}
                 <GlareHover
@@ -83,14 +80,14 @@ export function Gallery() {
                 </GlareHover>
               </span>
               <span className="gcard__body">
-                <span className="gcard__style">
-                  {tx(findCategory(tpl.category)?.name, lang) || styleSummary(tpl)}
+                <span className="gcard__top">
+                  <span className="gcard__style">{tx(findCategory(tpl.category)?.name, lang) || styleSummary(tpl)}</span>
+                  <span className="gcard__price">{formatInvitePrice(lang)}</span>
                 </span>
                 <span className="gcard__name">{templateTitle(tpl, lang)}</span>
                 <span className="gcard__desc">{tx(tpl.description, lang)}</span>
                 <span className="gcard__cta">
-                  {t('site.gallery.preview')}{' '}
-                  <span className="visually-hidden">{t('site.gallery.previewOf', { name: templateTitle(tpl, lang) })}</span>
+                  {t('site.gallery.preview')} <span className="visually-hidden">{t('site.gallery.previewOf', { name: templateTitle(tpl, lang) })}</span>
                 </span>
               </span>
             </button>

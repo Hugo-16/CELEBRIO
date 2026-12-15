@@ -31,6 +31,9 @@ type Props = {
   onUploadPhoto?: (file: File, by: string) => Promise<void>
   loadPhotos?: () => Promise<{ url: string; by: string }[]>
   banner?: ReactNode
+  /** mudo controlado de fora (botão de som acima do celular da página inicial) */
+  muted?: boolean
+  onMutedChange?: (muted: boolean) => void
 }
 
 const NAV: { id: string; key: string }[] = [
@@ -94,7 +97,7 @@ function Rings() {
 const sectionAnchor: Partial<Record<SectionId, string>> = { venues: 'local', rsvp: 'confirmar', photos: 'fotos' }
 
 /** Convite que o convidado abre no celular (também usado na prévia do editor) */
-export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey = 0, onSubmitRsvp, onUploadPhoto, loadPhotos, banner }: Props) {
+export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey = 0, onSubmitRsvp, onUploadPhoto, loadPhotos, banner, muted: mutedProp, onMutedChange }: Props) {
   const t = useT(lang)
   const c = useMemo(() => safeContent(invite.content), [invite.content])
   const template: InviteTemplate | undefined = findTemplate(invite.templateId)
@@ -199,7 +202,14 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   // mudo escolhido pelo convidado na clave de sol (vale até antes de abrir o convite)
-  const [muted, setMuted] = useState(false)
+  const [ownMuted, setOwnMuted] = useState(false)
+  const muted = mutedProp ?? ownMuted
+  const outerMuted = useRef(mutedProp)
+  const setMuted = (m: boolean) => {
+    if (mutedProp === undefined) setOwnMuted(m)
+    outerMuted.current = m // mudança feita pela clave: o efeito de baixo não repete o play/pause
+    onMutedChange?.(m)
+  }
   const [everPlayed, setEverPlayed] = useState(false)
   const musicStarted = useRef(false)
   // o convidado já tocou no convite: o navegador libera o som a partir daqui
@@ -233,6 +243,24 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       void a.play().catch(() => setPlaying(false))
     }
   }
+  // som ligado ou desligado pelo botão de fora do convite: obedece na hora
+  // (o clique nesse botão também libera o som no navegador)
+  useEffect(() => {
+    if (mutedProp === undefined || mutedProp === outerMuted.current) return
+    const was = outerMuted.current
+    outerMuted.current = mutedProp
+    const a = audio.current
+    if (!a || mode === 'editor') return
+    if (mutedProp) {
+      a.pause()
+    } else if (was !== undefined) {
+      musicStarted.current = true
+      void a.play().catch(() => {
+        musicStarted.current = false
+        setPlaying(false)
+      })
+    }
+  }, [mutedProp, mode])
   // aba em segundo plano: pausa, e volta a tocar quando o convidado voltar
   useEffect(() => {
     if (!c.music.custom) return
