@@ -2178,7 +2178,8 @@ export const templates: InviteTemplate[] = [
 ]
 
 /** Modelos exibidos na vitrine da página inicial: um de cada tipo de celebração */
-export const showcaseTemplateIds = ['lirio', 'nuvem', 'baloes', 'capelo', 'pomba']
+/** destaques da página inicial: um de cada evento, começando pelo Laço de Cetim */
+export const showcaseTemplateIds = ['laco-cetim', 'nuvem', 'baloes', 'capelo', 'pomba']
 
 export const findTemplate = (id: string | undefined) => templates.find((t) => t.id === id)
 

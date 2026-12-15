@@ -12,6 +12,8 @@ export type Draft = {
   languages: Lang[]
   content: InviteContent
   marketing: boolean
+  /** a pessoa chegou sem modelo escolhido: a criação começa pela escolha do modelo */
+  pickModel: boolean
 }
 
 const KEY = 'celebrio:rascunho'
@@ -31,6 +33,7 @@ export function loadDraft(): Draft | null {
       languages: Array.isArray(d.languages) && d.languages.length ? d.languages : [d.baseLang],
       content: normalizeContent(d.content),
       marketing: Boolean(d.marketing),
+      pickModel: typeof d.pickModel === 'boolean' ? d.pickModel : !d.templateId,
     }
   } catch {
     return null
@@ -63,5 +66,6 @@ export function newDraft(lang: Lang, templateId?: string, category?: string): Dr
     languages: [lang],
     content: emptyContent(t?.theme),
     marketing: false,
+    pickModel: !t,
   }
 }

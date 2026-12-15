@@ -69,7 +69,9 @@ const dict: DeepPartial<DictSite> = {
     gallery: {
       eyebrow: 'Designs',
       title: 'Styles for every story',
-      lead: "A glimpse of the invitations we've designed for weddings, birthdays, showers, graduations, baptisms and other celebrations. Tap a design to see the invitation up close.",
+      lead: 'Tap an invitation to see it up close and start yours.',
+      featured: 'Highlights',
+      tabs: 'Choose the type of celebration',
       all: 'See all events and designs',
       note: 'Sample designs. Names, dates and venues are examples.',
       badge: 'Sample',
@@ -80,6 +82,7 @@ const dict: DeepPartial<DictSite> = {
       eyebrow: 'How it works',
       title: 'Simple to choose',
       lead: "This is the experience we've created for you.",
+      price: '{price} per invitation, one-time payment. No subscription.',
       steps: {
         choose: {
           title: 'Choose the event and design',
@@ -194,7 +197,7 @@ const dict: DeepPartial<DictSite> = {
         back: 'Change the type of event',
         eyebrow: '{event} invitations',
         title: 'Designs for {event}',
-        lead: "We're so happy to be part of this moment! Browse the designs, filter by the style that suits you and tap an invitation to see it on a phone.",
+        lead: "We're so happy to be part of this moment! Browse the designs and tap an invitation to see it on a phone.",
         filter: 'Filter by style',
         all: 'All',
         foundOne: '1 design found',

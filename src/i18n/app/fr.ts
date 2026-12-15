@@ -53,7 +53,10 @@ const dict: DeepPartial<DictApp> = {
     title: 'Créons votre invitation',
     lead: 'Quelques étapes suffisent, et vous pourrez tout modifier ensuite.',
     stepOf: 'Étape {n} sur {total}',
-    steps: { model: 'Modèle', envelope: 'Enveloppe et ouverture', style: 'Polices et couleurs', music: 'Musique', people: 'Qui célèbre', places: 'Lieux', details: 'Détails' },
+    steps: { model: 'Modèle', envelope: 'Enveloppe et ouverture', style: 'Polices et couleurs', music: 'Musique', people: 'Qui célèbre', places: 'Lieux', details: 'Détails', extras: 'Touches finales' },
+    peek: 'Voir l’aperçu',
+    peekClose: 'Revenir à l’édition',
+    extras: { optional: 'Tout est facultatif ici. Touchez un élément pour le peaufiner, ou continuez : vous pourrez tout modifier ensuite dans le tableau de bord.', model: 'Changer de modèle', more: 'Plus de détails (tenue, cadeaux, contact)' },
     backHome: 'Retour à l’accueil du site',
     exit: 'Quitter la création',
     stepsNav: 'Étapes de l’invitation',
@@ -66,6 +69,7 @@ const dict: DeepPartial<DictApp> = {
       colors: 'Couleurs de l’invitation',
     },
     heads: {
+      extras: { title: 'Votre invitation est prête', lead: 'Regardez l’aperçu et, si vous le souhaitez, ajoutez les touches finales.' },
       music: {
         title: 'Musique de l’invitation',
         lead: 'Choisissez la chanson qui se lance dès que l’invité ouvre l’invitation.',
@@ -97,7 +101,7 @@ const dict: DeepPartial<DictApp> = {
     },
     preview: 'Aperçu de l’invitation',
     createAccount: 'Créer un compte gratuit et enregistrer l’invitation',
-    saveGo: 'Enregistrer et aller au tableau de bord',
+    saveGo: 'Enregistrer et continuer',
     model: {
       event: 'Type de célébration',
       model: 'Modèle',
@@ -455,6 +459,7 @@ const dict: DeepPartial<DictApp> = {
     once: 'paiement unique',
     features: {
       languages: 'Invitation en ligne dans les 6 langues, avec traduction automatique',
+      online: 'Invitation en ligne avec ouverture animée et musique',
       rsvp: 'Réponses, restrictions et enfants dans une seule liste',
       gifts: 'Liste de cadeaux avec Pix, musique et album photo',
       photos: 'Plan de table et exports en PDF et CSV',
@@ -468,7 +473,17 @@ const dict: DeepPartial<DictApp> = {
     promise2: 'Ce que vous publiez est exactement l’invitation que vous avez créée.',
     promise3: 'Vous pouvez tout modifier quand vous le souhaitez, même après.',
     doneTitle: 'Invitation publiée !',
-    doneText: 'Paiement confirmé. Il ne reste plus qu’à envoyer les liens depuis Invités.',
+    doneText: 'Paiement confirmé. Il ne reste plus qu’à l’envoyer à vos invités.',
+    preview: 'Voir le rendu de l’invitation',
+    share: {
+      open: 'Un lien pour tous',
+      openText: 'Le plus rapide : chaque invité écrit son nom et répond.',
+      whatsapp: 'Envoyer sur WhatsApp',
+      copy: 'Copier le lien',
+      personal: 'Une invitation au nom de chaque famille',
+      personalText: 'Ajoutez vos invités et envoyez à chacun son lien personnel.',
+      personalCta: 'Aller aux Invités',
+    },
     whatsapp: {
       label: 'WhatsApp (facultatif)',
       placeholder: '+33 6 12 34 56 78',

@@ -69,7 +69,9 @@ const dict: DeepPartial<DictSite> = {
     gallery: {
       eyebrow: 'Modelos',
       title: 'Estilos para cada historia',
-      lead: 'Un adelanto de las invitaciones que diseñamos para bodas, cumpleaños, baby showers, graduaciones, bautizos y otras celebraciones. Toca un modelo para ver la invitación en tamaño grande.',
+      lead: 'Toca una invitación para verla de cerca y empezar la tuya.',
+      featured: 'Destacados',
+      tabs: 'Elige el tipo de celebración',
       all: 'Ver todos los eventos y modelos',
       note: 'Modelos de demostración. Nombres, fechas y lugares son ejemplos.',
       badge: 'Demostración',
@@ -80,6 +82,7 @@ const dict: DeepPartial<DictSite> = {
       eyebrow: 'Cómo funciona',
       title: 'Fácil de elegir',
       lead: 'Esta es la experiencia que creamos para ti.',
+      price: '{price} por invitación, pago único. Sin mensualidades.',
       steps: {
         choose: {
           title: 'Elige el evento y el modelo',
@@ -194,7 +197,7 @@ const dict: DeepPartial<DictSite> = {
         back: 'Cambiar el tipo de evento',
         eyebrow: 'Invitaciones {event}',
         title: 'Modelos para tu {event}',
-        lead: '¡Nos hace muy felices formar parte de este momento! Mira los modelos, filtra por el estilo que va contigo y toca una invitación para verla en el móvil.',
+        lead: '¡Nos hace muy felices formar parte de este momento! Mira los modelos y toca una invitación para verla en el móvil.',
         filter: 'Filtrar por estilo',
         all: 'Todos',
         foundOne: '1 modelo encontrado',

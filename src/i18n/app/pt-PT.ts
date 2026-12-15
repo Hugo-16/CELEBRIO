@@ -53,7 +53,10 @@ const dict: DeepPartial<DictApp> = {
     title: 'Vamos preparar o seu convite',
     lead: 'São poucos passos, e pode alterar tudo mais tarde.',
     stepOf: 'Passo {n} de {total}',
-    steps: { model: 'Modelo', envelope: 'Envelope e abertura', style: 'Tipos de letra e cores', music: 'Música', people: 'Quem celebra', places: 'Locais', details: 'Detalhes' },
+    steps: { model: 'Modelo', envelope: 'Envelope e abertura', style: 'Tipos de letra e cores', music: 'Música', people: 'Quem celebra', places: 'Locais', details: 'Detalhes', extras: 'Toques finais' },
+    peek: 'Ver pré-visualização',
+    peekClose: 'Voltar a editar',
+    extras: { optional: 'Tudo aqui é opcional. Toque num item para caprichar, ou siga em frente: pode mudar tudo depois no painel.', model: 'Trocar o modelo', more: 'Mais detalhes (traje, presentes, contacto)' },
     backHome: 'Voltar ao início do site',
     exit: 'Sair da criação',
     stepsNav: 'Etapas do convite',
@@ -66,6 +69,7 @@ const dict: DeepPartial<DictApp> = {
       colors: 'Cores do convite',
     },
     heads: {
+      extras: { title: 'O seu convite está pronto', lead: 'Veja a pré-visualização e, se quiser, dê os toques finais.' },
       music: {
         title: 'Música do convite',
         lead: 'Escolha a música que toca assim que o convidado abre o convite.',
@@ -97,7 +101,7 @@ const dict: DeepPartial<DictApp> = {
     },
     preview: 'Pré-visualização do convite',
     createAccount: 'Criar conta gratuita e guardar o convite',
-    saveGo: 'Guardar e ir para o painel',
+    saveGo: 'Guardar e continuar',
     model: {
       event: 'Tipo de celebração',
       model: 'Modelo',
@@ -455,6 +459,7 @@ const dict: DeepPartial<DictApp> = {
     once: 'pagamento único',
     features: {
       languages: 'Convite online nos 6 idiomas, com tradução automática',
+      online: 'Convite online com abertura animada e música',
       rsvp: 'Confirmações, restrições e crianças numa só lista',
       gifts: 'Lista de presentes com Pix, música e álbum de fotografias',
       photos: 'Organização de mesas e exportações em PDF e CSV',
@@ -468,7 +473,17 @@ const dict: DeepPartial<DictApp> = {
     promise2: 'O que publica é exatamente o convite que criou.',
     promise3: 'Pode alterar tudo quando quiser, mesmo depois.',
     doneTitle: 'Convite publicado!',
-    doneText: 'Pagamento confirmado. Agora é só enviar os links em Convidados.',
+    doneText: 'Pagamento confirmado. Agora é só enviar aos convidados.',
+    preview: 'Ver como ficou o convite',
+    share: {
+      open: 'Um link para todos',
+      openText: 'A forma mais rápida: cada convidado escreve o próprio nome e confirma.',
+      whatsapp: 'Enviar no WhatsApp',
+      copy: 'Copiar link',
+      personal: 'Um convite com o nome de cada família',
+      personalText: 'Registe os convidados e envie o link pessoal de cada um.',
+      personalCta: 'Ir para Convidados',
+    },
     whatsapp: {
       label: 'WhatsApp (opcional)',
       placeholder: '+351 912 345 678',

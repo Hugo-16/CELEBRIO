@@ -66,12 +66,9 @@ export function Hero() {
           </h1>
           <p className="hero__lead">{t('site.hero.lead')}</p>
           <div className="hero__actions">
-            <a href={hasInvites ? paths.profile() : paths.events()} className="btn btn--primary">
+            <a href={hasInvites ? paths.profile() : paths.home('modelos')} className="btn btn--primary">
               {hasInvites ? t('site.header.seeInvites') : t('site.hero.primaryCta')}
               <ArrowRight />
-            </a>
-            <a href="#como-funciona" className="btn hero__secondary">
-              {t('site.hero.secondaryCta')}
             </a>
           </div>
         </div>

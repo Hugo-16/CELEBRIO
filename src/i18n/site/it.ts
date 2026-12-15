@@ -69,7 +69,9 @@ const dict: DeepPartial<DictSite> = {
     gallery: {
       eyebrow: 'Modelli',
       title: 'Stili per ogni storia',
-      lead: "Un assaggio degli inviti che abbiamo disegnato per matrimoni, compleanni, baby shower, lauree, battesimi e altre celebrazioni. Tocca un modello per vedere l'invito più da vicino.",
+      lead: 'Tocca un invito per vederlo da vicino e iniziare il tuo.',
+      featured: 'In evidenza',
+      tabs: 'Scegli il tipo di celebrazione',
       all: 'Vedi tutti gli eventi e i modelli',
       note: 'Modelli dimostrativi. Nomi, date e luoghi sono esempi.',
       badge: 'Esempio',
@@ -80,6 +82,7 @@ const dict: DeepPartial<DictSite> = {
       eyebrow: 'Come funziona',
       title: 'Semplice da scegliere',
       lead: "Questa è l'esperienza che abbiamo creato per te.",
+      price: '{price} per invito, pagamento unico. Nessun abbonamento.',
       steps: {
         choose: {
           title: "Scegli l'evento e il modello",
@@ -194,7 +197,7 @@ const dict: DeepPartial<DictSite> = {
         back: 'Cambia tipo di evento',
         eyebrow: 'Inviti {event}',
         title: 'Modelli per {event}',
-        lead: 'Siamo felicissimi di far parte di questo momento! Guarda i modelli, filtra per lo stile che ti somiglia e tocca un invito per vederlo sullo smartphone.',
+        lead: 'Siamo felicissimi di far parte di questo momento! Guarda i modelli e tocca un invito per vederlo sullo smartphone.',
         filter: 'Filtra per stile',
         all: 'Tutti',
         foundOne: '1 modello trovato',

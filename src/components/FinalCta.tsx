@@ -19,7 +19,7 @@ export function FinalCta() {
           </h2>
           <p className="final__text">{t('site.finalCta.text')}</p>
           <div className="final__actions">
-            <a href={hasInvites ? paths.profile() : paths.events()} className="btn btn--primary">
+            <a href={hasInvites ? paths.profile() : paths.home('modelos')} className="btn btn--primary">
               {hasInvites ? t('site.header.seeInvites') : t('site.finalCta.primary')}
               <ArrowRight />
             </a>
