@@ -206,3 +206,13 @@ export type PublicInvite = {
   invite: Pick<Invite, 'id' | 'slug' | 'category' | 'templateId' | 'baseLang' | 'languages' | 'content' | 'translations' | 'openLink' | 'paid' | 'showTables' | 'tables'>
   guest: Guest | null
 }
+
+/** WhatsApp da conta e consentimento (separado) para novidades e ofertas */
+export type ContactPrefs = {
+  /** só dígitos, com código do país (ex.: 5511912345678) */
+  whatsapp: string | null
+  marketingOptIn: boolean
+  marketingConsentAt: string | null
+  marketingConsentText: string | null
+  marketingOptOutAt: string | null
+}

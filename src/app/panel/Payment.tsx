@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { INVITE_TRANSLATION, siteConfig } from '../../config/site'
 import { absoluteUrl, paths } from '../../lib/router'
-import { formatMoney, useT } from '../../i18n'
+import { formatMoney, useLang, useT } from '../../i18n'
 import { backend, isDemo } from '../backend'
 import type { PanelCtx } from './PanelLayout'
 import { FUNNEL, track } from '../../lib/analytics'
+import { Field } from '../ui'
+import { formatWhatsapp, normalizeWhatsapp } from '../phone'
 
 /** Conta "Convite publicado" uma vez por convite neste navegador */
 function markPublished(id: string) {
@@ -24,6 +26,31 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   const { invite } = ctx
   const [state, setState] = useState<'idle' | 'busy' | 'error' | 'waiting'>('idle')
   const returned = window.location.hash.includes('status=')
+  const { lang } = useLang()
+  // WhatsApp (opcional) para avisos do pedido e, à parte, o consentimento de novidades
+  const [phone, setPhone] = useState('')
+  const [optIn, setOptIn] = useState(false)
+  const [phoneError, setPhoneError] = useState(false)
+  const [savedOptIn, setSavedOptIn] = useState(false)
+
+  useEffect(() => {
+    if (invite.paid) return
+    let alive = true
+    backend.account
+      .getContact()
+      .then((c) => {
+        if (!alive || !c) return
+        setPhone(formatWhatsapp(c.whatsapp))
+        setOptIn(c.marketingOptIn)
+        setSavedOptIn(c.marketingOptIn)
+      })
+      .catch(() => {
+        /* sem os dados salvos o campo só começa vazio */
+      })
+    return () => {
+      alive = false
+    }
+  }, [invite.id, invite.paid])
 
   useEffect(() => {
     if (!invite.paid) track(FUNNEL.paymentView)
@@ -53,7 +80,29 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [returned, invite.id])
 
+  /** grava o WhatsApp antes de ir ao checkout; uma falha aqui nunca impede o pagamento */
+  const saveContact = async (): Promise<boolean> => {
+    const whatsapp = normalizeWhatsapp(phone, lang)
+    if (whatsapp === null) {
+      setPhoneError(true)
+      return false
+    }
+    setPhoneError(false)
+    if (!whatsapp && !optIn && !savedOptIn) return true
+    try {
+      await backend.account.saveContact({
+        whatsapp: whatsapp || null,
+        marketingOptIn: Boolean(whatsapp) && optIn,
+        consentText: t('payment.whatsapp.optIn'),
+      })
+    } catch {
+      /* segue para o pagamento */
+    }
+    return true
+  }
+
   const pay = async () => {
+    if (!(await saveContact())) return
     setState('busy')
     track(FUNNEL.paymentStart)
     try {
@@ -101,6 +150,28 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
             <li key={f}>{t(`payment.features.${f}`)}</li>
           ))}
         </ul>
+        <div className="pay__contact">
+          <Field
+            label={t('payment.whatsapp.label')}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder={t('payment.whatsapp.placeholder')}
+            value={phone}
+            onChange={(v) => {
+              setPhone(v)
+              if (phoneError) setPhoneError(false)
+            }}
+            aria-invalid={phoneError || undefined}
+            hint={phoneError ? <span className="fld__hint--err">{t('payment.whatsapp.invalid')}</span> : t('payment.whatsapp.hint')}
+          />
+          {phone.trim() !== '' && (
+            <label className="pay__optin">
+              <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} />
+              <span>{t('payment.whatsapp.optIn')}</span>
+            </label>
+          )}
+        </div>
         <button type="button" className="btn btn--primary" onClick={pay} disabled={state === 'busy' || state === 'waiting'}>
           {state === 'busy' ? t('common.loading') : state === 'waiting' ? t('payment.waiting') : t('payment.cta', { price })}
         </button>
