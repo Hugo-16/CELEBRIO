@@ -53,7 +53,10 @@ const dict: DeepPartial<DictApp> = {
     title: "Let's create your invitation",
     lead: 'Just a few steps, and you can change everything later.',
     stepOf: 'Step {n} of {total}',
-    steps: { model: 'Design', envelope: 'Envelope & opening', style: 'Fonts & colours', music: 'Music', people: 'Who is celebrating', places: 'Venues', details: 'Details' },
+    steps: { model: 'Design', envelope: 'Envelope & opening', style: 'Fonts & colours', music: 'Music', people: 'Who is celebrating', places: 'Venues', details: 'Details', extras: 'Finishing touches' },
+    peek: 'See preview',
+    peekClose: 'Back to editing',
+    extras: { optional: 'Everything here is optional. Tap an item to fine-tune it, or carry on: you can change it all later in your dashboard.', model: 'Change the design', more: 'More details (dress code, gifts, contact)' },
     backHome: 'Back to the home page',
     exit: 'Leave the editor',
     stepsNav: 'Invitation steps',
@@ -66,6 +69,7 @@ const dict: DeepPartial<DictApp> = {
       colors: 'Invitation colours',
     },
     heads: {
+      extras: { title: 'Your invitation is ready', lead: 'Check the preview and, if you like, add the finishing touches.' },
       music: {
         title: 'Invitation music',
         lead: 'Choose the song that plays as soon as your guest opens the invitation.',
@@ -97,7 +101,7 @@ const dict: DeepPartial<DictApp> = {
     },
     preview: 'Invitation preview',
     createAccount: 'Create a free account and save your invitation',
-    saveGo: 'Save and go to dashboard',
+    saveGo: 'Save and continue',
     model: {
       event: 'Type of celebration',
       model: 'Design',
@@ -400,6 +404,7 @@ const dict: DeepPartial<DictApp> = {
     once: 'one-time payment',
     features: {
       languages: 'Online invitation in 6 languages, with automatic translation',
+      online: 'Online invitation with animated opening and music',
       rsvp: 'RSVPs, dietary needs and children in a single list',
       gifts: 'Gift registry with Pix, music and photo album',
       photos: 'Table planning and PDF and CSV exports',
@@ -413,7 +418,17 @@ const dict: DeepPartial<DictApp> = {
     promise2: 'What you publish is exactly the invitation you created.',
     promise3: 'You can change everything whenever you like, even afterwards.',
     doneTitle: 'Invitation published!',
-    doneText: 'Payment confirmed. Now just send the links from Guests.',
+    doneText: 'Payment confirmed. Now just send it to your guests.',
+    preview: 'See how your invitation looks',
+    share: {
+      open: 'One link for everyone',
+      openText: 'The quickest way: each guest types their name and replies.',
+      whatsapp: 'Send on WhatsApp',
+      copy: 'Copy link',
+      personal: 'A named invitation for each family',
+      personalText: 'Add your guests and send each one their personal link.',
+      personalCta: 'Go to Guests',
+    },
   },
   invite: {
     envelope: { tap: 'Tap to open', skip: 'Skip' },

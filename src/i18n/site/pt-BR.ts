@@ -196,7 +196,7 @@ const dict = {
         back: 'Trocar o tipo de evento',
         eyebrow: 'Convites de {event}',
         title: 'Modelos para {event}',
-        lead: 'Ficamos muito felizes em fazer parte desse momento! Veja os modelos, filtre pelo estilo que combina com você e toque em um convite para vê-lo no celular.',
+        lead: 'Ficamos muito felizes em fazer parte desse momento! Veja os modelos e toque em um convite para vê-lo no celular.',
         filter: 'Filtrar por estilo',
         all: 'Todos',
         foundOne: '1 modelo encontrado',

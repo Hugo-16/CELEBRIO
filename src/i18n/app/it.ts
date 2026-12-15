@@ -53,7 +53,10 @@ const dict: DeepPartial<DictApp> = {
     title: 'Prepariamo il tuo invito',
     lead: 'Bastano pochi passaggi, e potrai modificare tutto in seguito.',
     stepOf: 'Passaggio {n} di {total}',
-    steps: { model: 'Modello', envelope: 'Busta e apertura', style: 'Caratteri e colori', music: 'Musica', people: 'Chi festeggia', places: 'Luoghi', details: 'Dettagli' },
+    steps: { model: 'Modello', envelope: 'Busta e apertura', style: 'Caratteri e colori', music: 'Musica', people: 'Chi festeggia', places: 'Luoghi', details: 'Dettagli', extras: 'Ultimi ritocchi' },
+    peek: 'Vedi anteprima',
+    peekClose: 'Torna a modificare',
+    extras: { optional: 'Qui è tutto facoltativo. Tocca una voce per personalizzarla, oppure prosegui: puoi cambiare tutto dopo nel pannello.', model: 'Cambia modello', more: 'Altri dettagli (dress code, regali, contatti)' },
     backHome: 'Torna alla home del sito',
     exit: 'Esci dalla creazione',
     stepsNav: 'Passaggi dell’invito',
@@ -66,6 +69,7 @@ const dict: DeepPartial<DictApp> = {
       colors: 'Colori dell’invito',
     },
     heads: {
+      extras: { title: 'Il tuo invito è pronto', lead: 'Guarda l’anteprima e, se vuoi, aggiungi gli ultimi ritocchi.' },
       music: {
         title: 'Musica dell’invito',
         lead: 'Scegli la canzone che parte appena l’invitato apre l’invito.',
@@ -97,7 +101,7 @@ const dict: DeepPartial<DictApp> = {
     },
     preview: 'Anteprima dell’invito',
     createAccount: 'Crea un account gratuito e salva l’invito',
-    saveGo: 'Salva e vai al pannello',
+    saveGo: 'Salva e continua',
     model: {
       event: 'Tipo di celebrazione',
       model: 'Modello',
@@ -400,6 +404,7 @@ const dict: DeepPartial<DictApp> = {
     once: 'pagamento unico',
     features: {
       languages: 'Invito online in 6 lingue, con traduzione automatica',
+      online: 'Invito online con apertura animata e musica',
       rsvp: 'Conferme, restrizioni e bambini in un unico elenco',
       gifts: 'Lista regali con Pix, musica e album fotografico',
       photos: 'Organizzazione dei tavoli ed esportazioni in PDF e CSV',
@@ -413,7 +418,17 @@ const dict: DeepPartial<DictApp> = {
     promise2: 'Ciò che pubblichi è esattamente l’invito che hai creato.',
     promise3: 'Puoi modificare tutto quando vuoi, anche dopo.',
     doneTitle: 'Invito pubblicato!',
-    doneText: 'Pagamento confermato. Ora non resta che inviare i link da Invitati.',
+    doneText: 'Pagamento confermato. Ora non resta che inviarlo agli invitati.',
+    preview: 'Guarda com’è venuto l’invito',
+    share: {
+      open: 'Un link per tutti',
+      openText: 'Il modo più rapido: ogni invitato scrive il proprio nome e risponde.',
+      whatsapp: 'Invia su WhatsApp',
+      copy: 'Copia link',
+      personal: 'Un invito con il nome di ogni famiglia',
+      personalText: 'Aggiungi gli invitati e invia a ciascuno il suo link personale.',
+      personalCta: 'Vai a Invitati',
+    },
   },
   invite: {
     envelope: { tap: 'Tocca per aprire', skip: 'Salta' },

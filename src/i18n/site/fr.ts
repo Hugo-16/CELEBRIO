@@ -194,7 +194,7 @@ const dict: DeepPartial<DictSite> = {
         back: "Changer de type d'événement",
         eyebrow: 'Faire-part {event}',
         title: 'Modèles pour {event}',
-        lead: "Nous sommes si heureux de faire partie de ce moment ! Parcourez les modèles, filtrez selon le style qui vous ressemble et touchez un faire-part pour le voir sur téléphone.",
+        lead: "Nous sommes si heureux de faire partie de ce moment ! Parcourez les modèles et touchez un faire-part pour le voir sur téléphone.",
         filter: 'Filtrer par style',
         all: 'Tous',
         foundOne: '1 modèle trouvé',

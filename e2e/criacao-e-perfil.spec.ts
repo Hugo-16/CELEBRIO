@@ -31,9 +31,13 @@ test('criação com menu lateral: fontes, seletor de cor, música, e depois o pe
   await page.goto('#/criar?modelo=laco-cetim&evento=casamento')
   const steps = page.getByRole('navigation', { name: 'Etapas do convite' })
 
+  // Toques finais: tudo opcional, em seções que abrem com um toque
+  await steps.getByRole('button', { name: /Toques finais/ }).click()
+  await expect(page.getByRole('heading', { name: 'Seu convite está pronto' })).toBeVisible()
+  const openPanel = (title: string) => page.locator('.acc__head').getByRole('button', { name: title, exact: true }).click()
+
   // Fontes e cores: fonte com a própria letra e cor pelo espectro, HEX e cores prontas
-  await steps.getByRole('button', { name: /Fontes e cores/ }).click()
-  await expect(page.getByRole('heading', { name: 'Fontes e cores' })).toBeVisible()
+  await openPanel('Fontes e cores')
   const names = page.getByRole('group', { name: 'Nomes' })
   await names.getByRole('radio', { name: 'Parisienne' }).click()
   await expect(names.getByRole('radio', { name: 'Parisienne' })).toHaveAttribute('aria-checked', 'true')
@@ -48,13 +52,13 @@ test('criação com menu lateral: fontes, seletor de cor, música, e depois o pe
   await names.getByRole('button', { name: 'Pronto' }).click()
 
   // Música: escolhida na criação, guardada no navegador até o convite existir
-  await steps.getByRole('button', { name: /Música/ }).click()
+  await openPanel('Música')
   await page.getByTestId('wiz-music-upload').setInputFiles({ name: 'valsa.wav', mimeType: 'audio/wav', buffer: silentWav(3) })
   await expect(page.getByText('valsa.wav')).toBeVisible()
   await expect(page.getByTestId('wiz-audio')).toBeAttached()
 
   // volta ao começo e segue o assistente normal
-  await steps.getByRole('button', { name: /Modelo/ }).click()
+  await steps.getByRole('button', { name: /Quem celebra/ }).click()
   await createInviteThroughWizard(page, { email: 'perfil@exemplo.com' })
 
   const inv = await page.evaluate(() => JSON.parse(localStorage.getItem('celebrio:demo') ?? '{}').invites[0])
