@@ -209,6 +209,7 @@ const dict: DeepPartial<DictApp> = {
     userMenu: 'Account menu',
     signOut: 'Sign out',
     dash: {
+      when: { days: '{n} days to go', day: '1 day to go', today: 'It’s today!', past: 'Celebration done' },
       title: 'Your invitation',
       next: 'Next step',
       view: 'View invitation',
@@ -333,6 +334,7 @@ const dict: DeepPartial<DictApp> = {
     share: 'Send this link so they can sign in with the email you entered:',
   },
   guests: {
+    intro: { title: 'In three steps', steps: ['Add one invitation per family, couple or person, or import a spreadsheet.', 'After publishing, send each one their personal link on WhatsApp.', 'Follow who confirmed in Responses.'] },
     lead: 'Create invitations and send each guest their personal link.',
     add: 'Add invitation',
     editTitle: 'Edit invitation',
@@ -458,6 +460,8 @@ const dict: DeepPartial<DictApp> = {
     capacity: 'Seats',
   },
   photos: {
+    how: { title: 'How the album works', steps: ['On the day, guests open the album from the invitation or the QR code on the tables.', 'Everyone sends photos from their phone, nothing to install.', 'You see and download every photo here.'] },
+    sample: 'Sample',
     locked: 'The guest photo album opens once the invitation is published.',
     lead: 'On the day, each guest uploads photos through the invitation or the QR code on the tables, with nothing to install.',
     qr: 'Print this QR code on the table cards: it opens the invitation straight to the album.',

@@ -56,6 +56,18 @@ const EDITOR_GROUPS: { id: EditorGroup; keys: string[] }[] = [
 ]
 
 /** Configurar convite: formulário em seções com prévia ao vivo no celular */
+/** seção do editor → parte do convite mostrada na prévia ('' = não rola) */
+const PREVIEW_SECTION: Record<string, string> = {
+  main: 'inicio',
+  cover: 'inicio',
+  theme: 'inicio',
+  typography: 'inicio',
+  decor: 'inicio',
+  music: 'inicio',
+  languages: 'inicio',
+  order: '',
+}
+
 export function Editor({ ctx }: { ctx: PanelCtx }) {
   const t = useT()
   const { invite } = ctx
@@ -115,6 +127,12 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
   }
 
   const preview = useMemo(() => ({ ...invite, ...draft }), [invite, draft])
+  // a prévia rola até a parte do convite que está sendo editada
+  const [focus, setFocus] = useState<{ sec: string; n: number }>()
+  const follow = (key: string) => {
+    const sec = PREVIEW_SECTION[key] ?? key
+    if (sec) setFocus((f) => (f?.sec === sec ? f : { sec, n: (f?.n ?? 0) + 1 }))
+  }
   const models = modelFilter === 'all' ? templates : templates.filter((m) => m.category === modelFilter)
   const musicMb = Math.round(backend.musicMaxBytes / (1024 * 1024))
   const match = (title: string) => !query || title.toLowerCase().includes(query.toLowerCase())
@@ -731,7 +749,18 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
         {!query && (
           <div className="ed__groups" role="tablist" aria-label={t('panel.nav.convite')}>
             {EDITOR_GROUPS.map((g) => (
-              <button key={g.id} type="button" role="tab" aria-selected={group === g.id} className="chip" aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>
+              <button
+                key={g.id}
+                type="button"
+                role="tab"
+                aria-selected={group === g.id}
+                className="chip"
+                aria-pressed={group === g.id}
+                onClick={() => {
+                  setGroup(g.id)
+                  follow(g.keys[0])
+                }}
+              >
                 {t(`editor.groups.${g.id}`)}
               </button>
             ))}
@@ -741,8 +770,10 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           .filter((p) => INVITE_TRANSLATION || p.key !== 'languages')
           .filter((p) => (query ? match(sec(p.key)) : EDITOR_GROUPS.find((g) => g.id === group)!.keys.includes(p.key)))
           .map((p, i) => (
-            <Panel key={p.key} title={sec(p.key)} defaultOpen={i === 0 || Boolean(query)}>
-              {p.render()}
+            <Panel key={p.key} title={sec(p.key)} defaultOpen={i === 0 || Boolean(query)} onToggle={(open) => open && follow(p.key)}>
+              <div className="acc__follow" onFocusCapture={() => follow(p.key)} onPointerDownCapture={() => follow(p.key)}>
+                {p.render()}
+              </div>
             </Panel>
           ))}
         <p className="fld__hint ed__help">{t('editor.help')}</p>
@@ -757,7 +788,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             </div>
           }
         >
-          <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} />
+          <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} focus={focus} />
         </LivePhone>
       </aside>
       <div className="ed__bar">

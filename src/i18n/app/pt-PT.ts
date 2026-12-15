@@ -209,6 +209,7 @@ const dict: DeepPartial<DictApp> = {
     userMenu: 'Menu da conta',
     signOut: 'Terminar sessão',
     dash: {
+      when: { days: 'Faltam {n} dias', day: 'Falta 1 dia', today: 'É hoje!', past: 'Celebração realizada' },
       title: 'O seu convite',
       next: 'Próximo passo',
       view: 'Ver o convite',
@@ -333,6 +334,7 @@ const dict: DeepPartial<DictApp> = {
     share: 'Envie este link para a pessoa entrar com o e-mail que indicou:',
   },
   guests: {
+    intro: { title: 'Em três passos', steps: ['Adicione um convite por família, casal ou pessoa, ou importe uma folha de cálculo.', 'Depois de publicar, envie a cada um a ligação pessoal pelo WhatsApp.', 'Acompanhe quem confirmou em Respostas.'] },
     lead: 'Crie convites e envie a cada convidado o seu link pessoal.',
     add: 'Adicionar convite',
     editTitle: 'Editar convite',
@@ -458,6 +460,8 @@ const dict: DeepPartial<DictApp> = {
     capacity: 'Lugares',
   },
   photos: {
+    how: { title: 'Como funciona o álbum', steps: ['No dia, os convidados abrem o álbum pelo convite ou pelo código QR nas mesas.', 'Cada um envia as fotografias pelo telemóvel, sem instalar nada.', 'Vocês veem e descarregam todas as fotografias aqui.'] },
+    sample: 'Exemplo',
     locked: 'O álbum de fotografias dos convidados abre quando o convite for publicado.',
     lead: 'No dia do evento, cada convidado envia as fotografias pelo convite ou pelo código QR nas mesas, sem instalar nada.',
     qr: 'Imprima este código QR nos cartões das mesas: abre o convite diretamente no álbum.',

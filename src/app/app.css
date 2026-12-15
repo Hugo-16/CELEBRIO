@@ -931,6 +931,9 @@
 .acc__body[hidden] {
   display: none;
 }
+.acc__follow {
+  display: contents; /* só escuta o foco para a prévia acompanhar; não muda o layout */
+}
 .acc__body {
   display: grid;
   gap: 1rem;
@@ -2696,4 +2699,214 @@
 .del__confirm:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Início, Convidados e Fotos: conteúdo centralizado sobre um fundo de papel com buquê */
+.pnl__content:has(.dash--wide, .pg--center) {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(60rem 30rem at 85% 0%, color-mix(in srgb, var(--wine) 6%, transparent), transparent 70%),
+    radial-gradient(50rem 30rem at 0% 100%, color-mix(in srgb, var(--indigo) 6%, transparent), transparent 70%);
+}
+.pnl__content:has(.dash--wide, .pg--center)::after {
+  content: '';
+  position: absolute;
+  right: clamp(-2rem, -1vw, 0rem);
+  bottom: 0;
+  z-index: -1;
+  width: min(34vw, 360px);
+  aspect-ratio: 1;
+  background: url('../assets/convites/laco-cetim/pecas/buque.webp') no-repeat bottom right / contain;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.pg--center {
+  margin-inline: auto;
+  width: 100%;
+}
+
+/* início: convite em destaque + celular ao lado */
+.dash--wide {
+  max-width: 1120px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2.5rem;
+}
+.dash__main {
+  display: grid;
+  gap: 1.3rem;
+  min-width: 0;
+}
+.dash__phone {
+  position: sticky;
+  top: 5.5rem;
+  width: 300px;
+}
+@media (max-width: 1100px) {
+  .dash--wide {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+  }
+  .dash__phone {
+    display: none;
+  }
+}
+.dash__hero {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.8rem 1.4rem 1.6rem;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--cream) 55%, transparent), transparent 70%), var(--paper);
+  box-shadow: var(--shadow-paper);
+  text-align: center;
+}
+.dash__names {
+  margin: 0.2rem 0 0;
+  font: 400 clamp(2.4rem, 5vw, 3.4rem) / 1.1 var(--font-script);
+  color: var(--wine);
+}
+.dash__lily {
+  width: min(220px, 70%);
+  color: var(--wine);
+  opacity: 0.7;
+}
+.dash__date {
+  margin: 0;
+  font: 500 1.1rem/1.3 var(--font-serif);
+  color: var(--ink);
+}
+.dash__when {
+  margin: 0.4rem 0 0;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wine) 9%, transparent);
+  color: var(--wine);
+  font: 600 0.85rem/1.2 var(--font-sans);
+}
+
+/* "como funciona" em 3 passos */
+.how3 {
+  display: grid;
+  gap: 0.7rem;
+  text-align: left;
+}
+.how3__title {
+  margin: 0;
+  font: 500 1.2rem/1.2 var(--font-serif);
+  color: var(--ink);
+}
+.how3__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.how3__list li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+.how3__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--wine);
+  color: #fff;
+  font: 600 0.8rem/1 var(--font-sans);
+}
+
+/* fotos: álbum de exemplo enquanto está vazio */
+.ph-intro {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 2rem;
+  padding: 1.8rem;
+}
+.ph-intro__text {
+  display: grid;
+  gap: 1.2rem;
+  justify-items: start;
+}
+.ph-intro__text .pg__lead {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .ph-intro {
+    grid-template-columns: 1fr;
+  }
+}
+.ph-sample {
+  position: relative;
+  height: 260px;
+}
+.ph-sample__pic {
+  position: absolute;
+  margin: 0;
+  width: 46%;
+  padding: 0.5rem 0.5rem 1.6rem;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px -10px rgba(41, 47, 99, 0.35);
+}
+.ph-sample__pic img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--cream-100, #f7efe2);
+}
+.ph-sample__pic figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.35rem;
+  text-align: center;
+  font: 400 1.05rem/1 var(--font-script);
+  color: var(--ink-soft);
+}
+.ph-sample__pic--0 {
+  left: 2%;
+  top: 14%;
+  transform: rotate(-7deg);
+}
+.ph-sample__pic--1 {
+  left: 27%;
+  top: 0;
+  transform: rotate(3deg);
+  z-index: 1;
+}
+.ph-sample__pic--2 {
+  right: 2%;
+  top: 20%;
+  transform: rotate(8deg);
+}
+
+/* convidados: lista vazia com os 3 passos */
+.g-empty {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+.g-empty p {
+  margin: 0;
+}
+.g-empty__art {
+  width: 120px;
+  mix-blend-mode: multiply;
+}
+.g-empty .how3 {
+  max-width: 34rem;
 }
