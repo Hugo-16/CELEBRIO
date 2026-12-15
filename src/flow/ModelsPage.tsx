@@ -9,6 +9,7 @@ import { ArrowRight } from '../components/Icons'
 import { FlowLayout } from './FlowLayout'
 import { TemplateCard } from './TemplateCard'
 import { Slotted } from './Slotted'
+import { PriceAll } from '../components/PriceAll'
 
 type Props = { category: EventCategory; initialStyle?: InviteStyle }
 
@@ -49,6 +50,7 @@ export function ModelsPage({ category, initialStyle }: Props) {
       lead={t('site.flow.models.lead')}
       docTitle={eyebrow.charAt(0).toLocaleUpperCase(lang) + eyebrow.slice(1)}
     >
+      <PriceAll className="models__price" />
       {/* com poucos modelos, filtros só atrapalham: aparecem quando o catálogo crescer */}
       {all.length >= FILTERS_FROM && (
         <div className="filters" role="group" aria-label={t('site.flow.models.filter')}>

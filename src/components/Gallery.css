@@ -74,6 +74,24 @@
   flex: 1;
   padding: 1.15rem 1.25rem 1.3rem;
 }
+.gcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.gcard__price {
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wine) 9%, transparent);
+  color: var(--wine);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.gallery__price {
+  margin-top: 1rem;
+}
 .gcard__style {
   font-size: 0.75rem;
   font-weight: 600;

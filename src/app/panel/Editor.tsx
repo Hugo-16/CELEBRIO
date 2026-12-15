@@ -70,6 +70,8 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
   const [group, setGroup] = useState<EditorGroup>('essential')
   // modelos: começa nos do próprio evento, mas qualquer estilo do site pode ser usado
   const [modelFilter, setModelFilter] = useState<string>(invite.category)
+  /** Depois de pago, nomes, data e modelo ficam como foram enviados (decisão do Hugo, 15/dez) */
+  const locked = invite.paid
   const c = draft.content
 
   const setC = (patch: Partial<InviteContent>) => {
@@ -160,11 +162,11 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       render: () => (
         <>
           <div className="wiz__row">
-            <Field label={t('wizard.people.name1')} value={c.names[0] ?? ''} onChange={(v) => setC({ names: [v, c.names[1] ?? ''] })} />
-            <Field label={t('wizard.people.name2Optional')} value={c.names[1] ?? ''} onChange={(v) => setC({ names: [c.names[0] ?? '', v] })} />
+            <Field label={t('wizard.people.name1')} value={c.names[0] ?? ''} onChange={(v) => setC({ names: [v, c.names[1] ?? ''] })} readOnly={locked} />
+            <Field label={t('wizard.people.name2Optional')} value={c.names[1] ?? ''} onChange={(v) => setC({ names: [c.names[0] ?? '', v] })} readOnly={locked} />
           </div>
           <div className="wiz__row">
-            <Field label={t('wizard.people.date')} type="date" value={c.date} onChange={(date) => setC({ date })} hint={t('editor.main.dateHint')} />
+            <Field label={t('wizard.people.date')} type="date" value={c.date} onChange={(date) => setC({ date })} hint={t(locked ? 'editor.main.locked' : 'editor.main.dateHint')} readOnly={locked} />
             <Field label={t('wizard.places.city')} value={c.city} onChange={(city) => setC({ city })} />
           </div>
           <Toggle label={t('wizard.people.kids')} hint={t('wizard.people.kidsHint')} checked={c.kidsAllowed} onChange={(kidsAllowed) => setC({ kidsAllowed })} />
@@ -231,32 +233,39 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'theme',
       render: () => (
         <>
-          <div className="fld">
-            <span className="fld__label">{t('wizard.model.model')}</span>
-            <p className="fld__hint">{t('editor.theme.modelsHint')}</p>
-            <div className="chips__row ed-models__filter" role="group" aria-label={t('wizard.model.event')}>
-              {['all', ...eventCategories.map((e) => e.id)].map((id) => (
-                <button key={id} type="button" className={`chip ${modelFilter === id ? 'is-on' : ''}`} aria-pressed={modelFilter === id} onClick={() => setModelFilter(id)}>
-                  {id === 'all' ? t('editor.theme.all') : t(`events.${id}`)}
-                </button>
-              ))}
+          {locked ? (
+            <div className="fld">
+              <span className="fld__label">{t('wizard.model.model')}</span>
+              <p className="fld__hint">{t('editor.theme.modelLocked')}</p>
             </div>
-            <div className="wiz__models wiz__models--small">
-              {models.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={draft.templateId === m.id}
-                  className={`wiz__model ${draft.templateId === m.id ? 'is-on' : ''}`}
-                  style={{ '--backdrop': themes[m.theme].backdrop } as CSSProperties}
-                  onClick={() => setD({ templateId: m.id, content: { ...c, palette: m.theme, colors: { paper: '', ink: '', accent: '', soft: '' } } })} // modelo = conjunto pronto: traz junto as cores dele
-                >
-                  <InviteCard template={m} decorative />
-                  <span>{templateTitle(m)}</span>
-                </button>
-              ))}
+          ) : (
+            <div className="fld">
+              <span className="fld__label">{t('wizard.model.model')}</span>
+              <p className="fld__hint">{t('editor.theme.modelsHint')}</p>
+              <div className="chips__row ed-models__filter" role="group" aria-label={t('wizard.model.event')}>
+                {['all', ...eventCategories.map((e) => e.id)].map((id) => (
+                  <button key={id} type="button" className={`chip ${modelFilter === id ? 'is-on' : ''}`} aria-pressed={modelFilter === id} onClick={() => setModelFilter(id)}>
+                    {id === 'all' ? t('editor.theme.all') : t(`events.${id}`)}
+                  </button>
+                ))}
+              </div>
+              <div className="wiz__models wiz__models--small">
+                {models.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={draft.templateId === m.id}
+                    className={`wiz__model ${draft.templateId === m.id ? 'is-on' : ''}`}
+                    style={{ '--backdrop': themes[m.theme].backdrop } as CSSProperties}
+                    onClick={() => setD({ templateId: m.id, content: { ...c, palette: m.theme, colors: { paper: '', ink: '', accent: '', soft: '' } } })} // modelo = conjunto pronto: traz junto as cores dele
+                  >
+                    <InviteCard template={m} decorative />
+                    <span>{templateTitle(m)}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
           <Choice<ThemeName>
             label={t('editor.theme.palette')}
             value={c.palette}
@@ -369,7 +378,13 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             )}
             <p className="fld__hint">{t('editor.cover.photoHint')}</p>
           </div>
-          <Field label={t('editor.cover.phrase')} value={c.cover.phrase} onChange={(phrase) => setC({ cover: { ...c.cover, phrase } })} placeholder={t(`invite.cover.phrase.${invite.category}`)} hint={t('editor.emptyDefault')} />
+          <Field
+            label={t('editor.cover.phrase')}
+            value={c.cover.phrase}
+            onChange={(phrase) => setC({ cover: { ...c.cover, phrase } })}
+            placeholder={t(`invite.cover.phrase.${invite.category}`)}
+            hint={t('editor.emptyDefault')}
+          />
           <Field label={t('editor.cover.parents')} value={c.cover.parents} onChange={(parents) => setC({ cover: { ...c.cover, parents } })} />
           <Field label={t('editor.cover.celebrating')} value={c.cover.celebrating} onChange={(celebrating) => setC({ cover: { ...c.cover, celebrating } })} hint={t('editor.cover.celebratingHint')} />
           <Area label={t('editor.cover.quote')} value={c.cover.quote} onChange={(quote) => setC({ cover: { ...c.cover, quote } })} />
@@ -404,40 +419,40 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'order',
       render: () => (
         <>
-        <Toggle label={t('editor.order.numbered')} checked={c.layout.numbered} onChange={(numbered) => setC({ layout: { ...c.layout, numbered } })} />
-        <ol className="ed-order">
-          {c.sections.order.map((s, i) => {
-            const hidden = c.sections.hidden.includes(s)
-            const move = (dir: -1 | 1) => {
-              const order = [...c.sections.order]
-              const j = i + dir
-              if (j < 0 || j >= order.length) return
-              ;[order[i], order[j]] = [order[j], order[i]]
-              setC({ sections: { ...c.sections, order } })
-            }
-            return (
-              <li key={s} className={hidden ? 'is-hidden' : ''}>
-                <span>{sec(s)}</span>
-                <button type="button" onClick={() => move(-1)} disabled={i === 0} aria-label={t('editor.order.up')}>
-                  ↑
-                </button>
-                <button type="button" onClick={() => move(1)} disabled={i === c.sections.order.length - 1} aria-label={t('editor.order.down')}>
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setC({
-                      sections: { ...c.sections, hidden: hidden ? c.sections.hidden.filter((x) => x !== s) : [...c.sections.hidden, s as SectionId] },
-                    })
-                  }
-                >
-                  {hidden ? t('editor.order.show') : t('editor.order.hide')}
-                </button>
-              </li>
-            )
-          })}
-        </ol>
+          <Toggle label={t('editor.order.numbered')} checked={c.layout.numbered} onChange={(numbered) => setC({ layout: { ...c.layout, numbered } })} />
+          <ol className="ed-order">
+            {c.sections.order.map((s, i) => {
+              const hidden = c.sections.hidden.includes(s)
+              const move = (dir: -1 | 1) => {
+                const order = [...c.sections.order]
+                const j = i + dir
+                if (j < 0 || j >= order.length) return
+                ;[order[i], order[j]] = [order[j], order[i]]
+                setC({ sections: { ...c.sections, order } })
+              }
+              return (
+                <li key={s} className={hidden ? 'is-hidden' : ''}>
+                  <span>{sec(s)}</span>
+                  <button type="button" onClick={() => move(-1)} disabled={i === 0} aria-label={t('editor.order.up')}>
+                    ↑
+                  </button>
+                  <button type="button" onClick={() => move(1)} disabled={i === c.sections.order.length - 1} aria-label={t('editor.order.down')}>
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setC({
+                        sections: { ...c.sections, hidden: hidden ? c.sections.hidden.filter((x) => x !== s) : [...c.sections.hidden, s as SectionId] },
+                      })
+                    }
+                  >
+                    {hidden ? t('editor.order.show') : t('editor.order.hide')}
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
         </>
       ),
     },
@@ -445,7 +460,13 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'countdown',
       render: () => (
         <>
-          <Field label={t('editor.countdown.title')} value={c.countdown.title} onChange={(title) => setC({ countdown: { ...c.countdown, title } })} placeholder={t('invite.countdown.title')} hint={t('editor.emptyDefault')} />
+          <Field
+            label={t('editor.countdown.title')}
+            value={c.countdown.title}
+            onChange={(title) => setC({ countdown: { ...c.countdown, title } })}
+            placeholder={t('invite.countdown.title')}
+            hint={t('editor.emptyDefault')}
+          />
           <Field label={t('editor.countdown.phrase')} value={c.countdown.phrase} onChange={(phrase) => setC({ countdown: { ...c.countdown, phrase } })} />
         </>
       ),
@@ -515,40 +536,40 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'program',
       render: () => (
         <>
-        <Choice<ProgramStyle>
-          label={t('editor.program.style')}
-          value={c.program.style}
-          onChange={(style) => setC({ program: { ...c.program, style } })}
-          columns={2}
-          options={PROGRAM_STYLES.map((v) => ({ value: v, label: t(`editor.program.styles.${v}`) }))}
-        />
-        <Field label={t('editor.program.sectionTitle')} value={c.program.title} onChange={(title) => setC({ program: { ...c.program, title } })} placeholder={t('invite.program.title')} />
-        <Field label={t('editor.program.eyebrow')} value={c.program.eyebrow} onChange={(eyebrow) => setC({ program: { ...c.program, eyebrow } })} hint={t('editor.program.eyebrowHint')} />
-        <ListEditor
-          items={c.program.items}
-          onChange={(items) => setC({ program: { ...c.program, items } })}
-          blank={{ time: '', kind: 'other' as MomentKind, title: '', description: '' }}
-          addLabel={t('editor.program.add')}
-          render={(m, put) => (
-            <>
-              <div className="wiz__row">
-                <Field label={t('wizard.places.time')} type="time" value={m.time} onChange={(time) => put({ time })} />
-                <div className="fld">
-                  <label className="fld__label">{t('editor.program.kind')}</label>
-                  <select className="fld__input" value={m.kind} onChange={(e) => put({ kind: e.target.value as MomentKind })}>
-                    {MOMENT_KINDS.map((k) => (
-                      <option key={k} value={k}>
-                        {t(`invite.moments.${k}`)}
-                      </option>
-                    ))}
-                  </select>
+          <Choice<ProgramStyle>
+            label={t('editor.program.style')}
+            value={c.program.style}
+            onChange={(style) => setC({ program: { ...c.program, style } })}
+            columns={2}
+            options={PROGRAM_STYLES.map((v) => ({ value: v, label: t(`editor.program.styles.${v}`) }))}
+          />
+          <Field label={t('editor.program.sectionTitle')} value={c.program.title} onChange={(title) => setC({ program: { ...c.program, title } })} placeholder={t('invite.program.title')} />
+          <Field label={t('editor.program.eyebrow')} value={c.program.eyebrow} onChange={(eyebrow) => setC({ program: { ...c.program, eyebrow } })} hint={t('editor.program.eyebrowHint')} />
+          <ListEditor
+            items={c.program.items}
+            onChange={(items) => setC({ program: { ...c.program, items } })}
+            blank={{ time: '', kind: 'other' as MomentKind, title: '', description: '' }}
+            addLabel={t('editor.program.add')}
+            render={(m, put) => (
+              <>
+                <div className="wiz__row">
+                  <Field label={t('wizard.places.time')} type="time" value={m.time} onChange={(time) => put({ time })} />
+                  <div className="fld">
+                    <label className="fld__label">{t('editor.program.kind')}</label>
+                    <select className="fld__input" value={m.kind} onChange={(e) => put({ kind: e.target.value as MomentKind })}>
+                      {MOMENT_KINDS.map((k) => (
+                        <option key={k} value={k}>
+                          {t(`invite.moments.${k}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-              </div>
-              <Field label={t('editor.program.title')} value={m.title} onChange={(title) => put({ title })} placeholder={t(`invite.moments.${m.kind}`)} />
-              <Field label={t('editor.program.description')} value={m.description} onChange={(description) => put({ description })} />
-            </>
-          )}
-        />
+                <Field label={t('editor.program.title')} value={m.title} onChange={(title) => put({ title })} placeholder={t(`invite.moments.${m.kind}`)} />
+                <Field label={t('editor.program.description')} value={m.description} onChange={(description) => put({ description })} />
+              </>
+            )}
+          />
         </>
       ),
     },
@@ -598,7 +619,9 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <Field label={t('editor.rsvp.deadline')} type="date" value={c.rsvp.deadline} onChange={(deadline) => setC({ rsvp: { ...c.rsvp, deadline } })} />
           <Field label={t('editor.rsvp.thanks')} value={c.rsvp.thanks} onChange={(thanks) => setC({ rsvp: { ...c.rsvp, thanks } })} placeholder={t('invite.rsvp.thanks')} />
           <Toggle label={t('editor.rsvp.askMessage')} checked={c.rsvp.askMessage} onChange={(askMessage) => setC({ rsvp: { ...c.rsvp, askMessage } })} />
-          {c.rsvp.askMessage && <Field label={t('editor.rsvp.messageLabel')} value={c.rsvp.messageLabel} onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })} placeholder={t('invite.rsvp.message')} />}
+          {c.rsvp.askMessage && (
+            <Field label={t('editor.rsvp.messageLabel')} value={c.rsvp.messageLabel} onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })} placeholder={t('invite.rsvp.message')} />
+          )}
           <h4 className="ed-sub">{t('editor.rsvp.extra')}</h4>
           <p className="fld__hint">{t('editor.rsvp.extraHint')}</p>
           {EXTRA_QUESTIONS.map((k) => (
@@ -636,7 +659,12 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
               </>
             )}
           />
-          <Chips<Diet> label={t('editor.rsvp.diets')} values={c.rsvp.diets} onChange={(diets) => setC({ rsvp: { ...c.rsvp, diets } })} options={DIETS.map((d) => ({ value: d, label: t(`diets.${d}`) }))} />
+          <Chips<Diet>
+            label={t('editor.rsvp.diets')}
+            values={c.rsvp.diets}
+            onChange={(diets) => setC({ rsvp: { ...c.rsvp, diets } })}
+            options={DIETS.map((d) => ({ value: d, label: t(`diets.${d}`) }))}
+          />
           <Toggle label={t('editor.rsvp.dietNotes')} checked={c.rsvp.askDietNotes} onChange={(askDietNotes) => setC({ rsvp: { ...c.rsvp, askDietNotes } })} />
         </>
       ),
@@ -752,12 +780,7 @@ function UploadButton({ label, accept, onFile, testId }: { label: string; accept
   const [busy, setBusy] = useState(false)
   return (
     <>
-      <button
-        type="button"
-        className="btn btn--small"
-        disabled={busy}
-        onClick={() => ref.current?.click()}
-      >
+      <button type="button" className="btn btn--small" disabled={busy} onClick={() => ref.current?.click()}>
         {busy ? '…' : label}
       </button>
       <input
@@ -777,7 +800,21 @@ function UploadButton({ label, accept, onFile, testId }: { label: string; accept
   )
 }
 
-function ListEditor<T>({ items, onChange, blank, render, addLabel, hint }: { items: T[]; onChange: (v: T[]) => void; blank: T; render: (item: T, put: (p: Partial<T>) => void) => React.ReactNode; addLabel: string; hint?: string }) {
+function ListEditor<T>({
+  items,
+  onChange,
+  blank,
+  render,
+  addLabel,
+  hint,
+}: {
+  items: T[]
+  onChange: (v: T[]) => void
+  blank: T
+  render: (item: T, put: (p: Partial<T>) => void) => React.ReactNode
+  addLabel: string
+  hint?: string
+}) {
   const t = useT()
   return (
     <div className="ed-list">

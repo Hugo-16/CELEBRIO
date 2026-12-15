@@ -43,9 +43,7 @@ function sampleInvite(): PublicInvite['invite'] {
   ]
   c.dress = { title: TEXTS['dress.title']['pt-BR'], note: TEXTS['dress.note']['pt-BR'], colors: ['#742428', '#E6DFD3', '#39418A'], photo: '' }
   c.gifts = { title: '', text: TEXTS['gifts.text']['pt-BR'], pixKey: 'beatriz.henrique@exemplo.com', holder: 'Beatriz S.', link: '' }
-  const translations = Object.fromEntries(
-    LANGS.map(({ code }) => [code, Object.fromEntries(Object.entries(TEXTS).map(([path, v]) => [path, v[code]]))]),
-  ) as PublicInvite['invite']['translations']
+  const translations = Object.fromEntries(LANGS.map(({ code }) => [code, Object.fromEntries(Object.entries(TEXTS).map(([path, v]) => [path, v[code]]))])) as PublicInvite['invite']['translations']
   return {
     id: 'exemplo-laco-cetim',
     slug: 'exemplo',
@@ -63,12 +61,12 @@ function sampleInvite(): PublicInvite['invite'] {
 }
 
 /** O convite Laço de Cetim inteiro, de verdade, dentro do celular da primeira tela */
-export default function HeroInvite() {
+export default function HeroInvite({ muted, onMutedChange }: { muted: boolean; onMutedChange: (m: boolean) => void }) {
   const { lang: siteLang } = useLang()
   // o idioma escolhido no celular vale até o site trocar de idioma
   const [picked, setPicked] = useState<{ site: Lang; lang: Lang } | null>(null)
   // sem tradução de convites, o exemplo aparece no idioma em que foi escrito
   const lang = !INVITE_TRANSLATION ? 'pt-BR' : picked?.site === siteLang ? picked.lang : siteLang
   const invite = useMemo(() => sampleInvite(), [])
-  return <InviteView invite={invite} guest={null} lang={lang} onLangChange={(l) => setPicked({ site: siteLang, lang: l })} mode="preview" />
+  return <InviteView invite={invite} guest={null} lang={lang} onLangChange={(l) => setPicked({ site: siteLang, lang: l })} mode="preview" muted={muted} onMutedChange={onMutedChange} />
 }

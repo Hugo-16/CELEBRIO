@@ -57,6 +57,8 @@ const dict: DeepPartial<DictSite> = {
       primaryCta: 'Elegir mi invitación',
       secondaryCta: 'Cómo funciona',
       phoneLabel: 'Vista previa de una invitación digital en el móvil: modelo {name}, con datos de ejemplo',
+      music: { note: 'Esta invitación tiene música. Empieza cuando la abres.', on: 'Música activada', off: 'Música desactivada', label: 'Activar o desactivar la música de la invitación de ejemplo' },
+      weekly: { title: 'Nuevas invitaciones cada semana', text: 'Cada semana llegan modelos nuevos. Vuelve para ver las novedades.' },
     },
     events: {
       eyebrow: 'Elige tu evento',
@@ -152,6 +154,7 @@ const dict: DeepPartial<DictSite> = {
     },
     price: {
       label: 'Precio de la invitación',
+      all: 'Todos los modelos por {price}, pago único',
     },
     invite: {
       sectionTitle: 'La celebración',

@@ -252,7 +252,7 @@ const dict: DeepPartial<DictApp> = {
       footer: 'Footer',
     },
     emptyDefault: 'Leave empty to use the default phrase, already translated into every language.',
-    main: { dateHint: 'Shown on the cover and in the countdown.' },
+    main: { dateHint: 'Shown on the cover and in the countdown.', locked: 'Names and date are fixed after publishing, because the invitation has already been sent this way.' },
     languages: {
       hint: 'The invitation is written in {lang}. When you save, we automatically translate your texts into the selected languages.',
       review: 'Review translations',
@@ -260,7 +260,7 @@ const dict: DeepPartial<DictApp> = {
       pending: 'Will be translated when you save',
     },
     music: { upload: 'Upload music', replace: 'Replace music', hint: 'MP3, M4A, AAC, OGG or WAV, up to {mb} MB. We keep only the first 2 minutes (MP3 and WAV). Plays from the opening to the end of the invitation, and guests can pause it with the music icon. Use music you have the right to share.', loop: 'Repeat the music', loopHint: 'On: starts again when it ends. Off: plays once.', errorType: 'This file does not look like audio. Upload MP3, M4A, AAC, OGG or WAV.', errorSize: 'The file is over {mb} MB. Upload a smaller version.' },
-    theme: { palette: 'Colors', fonts: 'Typography', mark: 'On the envelope', all: 'All', modelsHint: 'Each event’s designs are ready-made combinations. Use any of them, from any event, then change fonts and colors as you like.' },
+    theme: { palette: 'Colors', fonts: 'Typography', mark: 'On the envelope', all: 'All', modelsHint: 'Each event’s designs are ready-made combinations. Use any of them, from any event, then change fonts and colors as you like.', modelLocked: 'The design is fixed after publishing. You can still change fonts and colors.' },
     finish: { paper: 'Paper finish', papers: { smooth: 'Smooth', linen: 'Linen', relief: 'Embossed', watercolor: 'Watercolor' }, bands: 'Colored bands', bandTypes: { light: 'Light', dark: 'Dark', card: 'Cardstock' } },
     couple: { label: 'Couple in the illustration', mixed: 'Bride and groom', brides: 'Two brides', grooms: 'Two grooms', soon: 'Coming soon for this design' },
     light: { label: 'Light when opening', off: 'No light', warm: 'Warm', cool: 'Cool' },

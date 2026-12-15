@@ -124,3 +124,14 @@ export function newInvite(input: {
     ...input,
   }
 }
+
+/**
+ * Convite pago: nomes, data e modelo ficam como foram publicados.
+ * O servidor faz o mesmo (migration 0008); aqui vale para o modo demonstração.
+ */
+export function keepPublishedEssentials(old: Invite, patch: Partial<Invite>): Partial<Invite> {
+  if (!old.paid) return patch
+  const next: Partial<Invite> = { ...patch, templateId: old.templateId, category: old.category }
+  if (patch.content) next.content = { ...patch.content, names: old.content.names, date: old.content.date }
+  return next
+}

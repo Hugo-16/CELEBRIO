@@ -1,5 +1,5 @@
 import type { Backend } from './backend'
-import { newInvite, normalizeContent, randomToken } from './defaults'
+import { keepPublishedEssentials, newInvite, normalizeContent, randomToken } from './defaults'
 import { blobToDataUrl, shrinkImage } from './image'
 import { checkAudio } from './audio'
 
@@ -121,7 +121,7 @@ export function createDemoBackend(): Backend {
         const db = load()
         const i = db.invites.findIndex((x) => x.id === id)
         if (i < 0) throw new Error('not-found')
-        db.invites[i] = { ...db.invites[i], ...patch, id, updatedAt: new Date().toISOString() }
+        db.invites[i] = { ...db.invites[i], ...keepPublishedEssentials(db.invites[i], patch), id, updatedAt: new Date().toISOString() }
         save(db)
         await wait()
         return db.invites[i]

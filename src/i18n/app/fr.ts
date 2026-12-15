@@ -252,7 +252,7 @@ const dict: DeepPartial<DictApp> = {
       footer: 'Pied de page',
     },
     emptyDefault: 'Laissez vide pour utiliser la phrase par défaut, déjà traduite dans toutes les langues.',
-    main: { dateHint: 'Apparaît sur la couverture et dans le compte à rebours.' },
+    main: { dateHint: 'Apparaît sur la couverture et dans le compte à rebours.', locked: 'Les noms et la date sont fixés après la publication, car l’invitation a déjà été envoyée ainsi.' },
     languages: {
       hint: 'L’invitation est rédigée en {lang}. À l’enregistrement, nous traduisons automatiquement les textes dans les langues cochées.',
       review: 'Relire les traductions',
@@ -260,7 +260,7 @@ const dict: DeepPartial<DictApp> = {
       pending: 'Sera traduit à l’enregistrement',
     },
     music: { upload: 'Importer une musique', replace: 'Changer de musique', hint: 'MP3, M4A, AAC, OGG ou WAV, jusqu’à {mb} Mo. Nous gardons seulement les 2 premières minutes (MP3 et WAV). Elle joue de l’ouverture jusqu’à la fin de l’invitation, et l’invité peut la mettre en pause avec l’icône de musique. Utilisez une musique que vous avez le droit de partager.', loop: 'Répéter la musique', loopHint: 'Activé : elle recommence à la fin. Désactivé : elle joue une seule fois.', errorType: 'Ce fichier ne semble pas être un audio. Importez un MP3, M4A, AAC, OGG ou WAV.', errorSize: 'Le fichier dépasse {mb} Mo. Importez une version plus légère.' },
-    theme: { palette: 'Couleurs', fonts: 'Typographie', mark: 'Sur l’enveloppe', all: 'Tous', modelsHint: 'Les modèles de chaque événement sont des ensembles prêts. Utilisez-en un, de n’importe quel événement, puis changez polices et couleurs comme vous voulez.' },
+    theme: { palette: 'Couleurs', fonts: 'Typographie', mark: 'Sur l’enveloppe', all: 'Tous', modelsHint: 'Les modèles de chaque événement sont des ensembles prêts. Utilisez-en un, de n’importe quel événement, puis changez polices et couleurs comme vous voulez.', modelLocked: 'Le modèle est fixé après la publication. Vous pouvez encore changer polices et couleurs.' },
     finish: { paper: 'Finition du papier', papers: { smooth: 'Lisse', linen: 'Lin', relief: 'Relief', watercolor: 'Aquarelle' }, bands: 'Bandeaux colorés', bandTypes: { light: 'Clairs', dark: 'Foncés', card: 'Carton' } },
     couple: { label: 'Couple de l’illustration', mixed: 'Mariée et marié', brides: 'Deux mariées', grooms: 'Deux mariés', soon: 'Bientôt pour ce modèle' },
     light: { label: 'Lumière à l’ouverture', off: 'Sans lumière', warm: 'Chaude', cool: 'Froide' },

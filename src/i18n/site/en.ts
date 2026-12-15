@@ -57,6 +57,8 @@ const dict: DeepPartial<DictSite> = {
       primaryCta: 'Choose my invitation',
       secondaryCta: 'How it works',
       phoneLabel: 'Preview of a digital invitation on a phone: {name} design, with sample details',
+      music: { note: 'This invitation has music. It starts when you open it.', on: 'Music on', off: 'Music off', label: 'Turn the sample invitation’s music on or off' },
+      weekly: { title: 'New invitations every week', text: 'New designs arrive every week. Come back to see what’s new.' },
     },
     events: {
       eyebrow: 'Choose your event',
@@ -152,6 +154,7 @@ const dict: DeepPartial<DictSite> = {
     },
     price: {
       label: 'Invitation price',
+      all: 'Every design for {price}, one-time payment',
     },
     invite: {
       sectionTitle: 'The celebration',

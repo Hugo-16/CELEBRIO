@@ -252,7 +252,7 @@ const dict: DeepPartial<DictApp> = {
       footer: 'Piè di pagina',
     },
     emptyDefault: 'Lascia vuoto per usare la frase predefinita, già tradotta in tutte le lingue.',
-    main: { dateHint: 'Appare in copertina e nel conto alla rovescia.' },
+    main: { dateHint: 'Appare in copertina e nel conto alla rovescia.', locked: 'Nomi e data restano fissi dopo la pubblicazione, perché l’invito è già stato inviato così.' },
     languages: {
       hint: 'L’invito è scritto in {lang}. Al salvataggio, traduciamo automaticamente i testi nelle lingue selezionate.',
       review: 'Rivedi le traduzioni',
@@ -260,7 +260,7 @@ const dict: DeepPartial<DictApp> = {
       pending: 'Verrà tradotto al salvataggio',
     },
     music: { upload: 'Carica musica', replace: 'Cambia musica', hint: 'MP3, M4A, AAC, OGG o WAV, fino a {mb} MB. Teniamo solo i primi 2 minuti (MP3 e WAV). Suona dall’apertura fino alla fine dell’invito, e l’ospite può metterla in pausa con l’icona della musica. Usa un brano che hai il diritto di condividere.', loop: 'Ripeti la musica', loopHint: 'Attivo: alla fine ricomincia. Disattivo: suona una sola volta.', errorType: 'Questo file non sembra un audio. Carica MP3, M4A, AAC, OGG o WAV.', errorSize: 'Il file supera {mb} MB. Carica una versione più leggera.' },
-    theme: { palette: 'Colori', fonts: 'Tipografia', mark: 'Sulla busta', all: 'Tutti', modelsHint: 'I modelli di ogni evento sono combinazioni pronte. Usane uno qualsiasi, di qualsiasi evento, e poi cambia font e colori come vuoi.' },
+    theme: { palette: 'Colori', fonts: 'Tipografia', mark: 'Sulla busta', all: 'Tutti', modelsHint: 'I modelli di ogni evento sono combinazioni pronte. Usane uno qualsiasi, di qualsiasi evento, e poi cambia font e colori come vuoi.', modelLocked: 'Il modello resta fisso dopo la pubblicazione. Puoi ancora cambiare font e colori.' },
     finish: { paper: 'Finitura della carta', papers: { smooth: 'Liscia', linen: 'Lino', relief: 'Rilievo', watercolor: 'Acquerello' }, bands: 'Fasce colorate', bandTypes: { light: 'Chiare', dark: 'Scure', card: 'Cartoncino' } },
     couple: { label: 'Coppia dell’illustrazione', mixed: 'Sposa e sposo', brides: 'Due spose', grooms: 'Due sposi', soon: 'Presto per questo modello' },
     light: { label: 'Luce all’apertura', off: 'Nessuna', warm: 'Calda', cool: 'Fredda' },

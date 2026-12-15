@@ -94,8 +94,73 @@
   .hero__visual {
     justify-self: center;
     /* o celular cabe inteiro abaixo do cabeçalho, sem encostar nele (9:19) */
-    width: clamp(260px, calc((100svh - var(--header-h) - 6rem) * 9 / 19), 360px);
+    width: clamp(260px, calc((100svh - var(--header-h) - 9rem) * 9 / 19), 360px);
   }
+}
+
+/* preço único, logo abaixo do botão */
+.hero__price {
+  margin-top: 1.25rem;
+}
+
+/* novos convites toda semana: destaque logo abaixo do botão */
+.hero__weekly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.75rem;
+  padding: 0.7rem 1rem;
+  max-width: 34rem;
+  border: 1px solid color-mix(in srgb, var(--wine) 30%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--wine) 7%, var(--paper, #fff));
+  font: 400 0.92rem/1.4 var(--font-sans);
+  color: var(--ink-soft);
+}
+.hero__weekly strong {
+  color: var(--wine);
+  font-weight: 700;
+}
+.hero__weekly-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wine) 18%, transparent);
+}
+
+/* som do convite de exemplo: aviso + botão acima do celular */
+.hero__sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 0.75rem;
+  font: 400 0.82rem/1.3 var(--font-sans);
+  color: var(--ink-soft);
+  text-align: center;
+}
+.hero__sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line-strong, currentColor);
+  border-radius: 999px;
+  background: var(--paper, #fff);
+  color: var(--ink);
+  font: 600 0.82rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.hero__sound-btn.is-on {
+  border-color: var(--wine);
+  color: var(--wine);
+}
+.hero__sound-btn:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
 }
 
 /* convite de verdade dentro do celular: espaço para a ilha no topo */

@@ -1,5 +1,6 @@
-import { Suspense, lazy, useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
+import { siteConfig } from '../config/site'
 import { paths } from '../lib/router'
 import { useMyInvites } from '../app/myInvites'
 import { findTemplate, templateTitle, templates } from '../content/templates'
@@ -9,6 +10,7 @@ import { PhoneFrame } from './PhoneFrame'
 import SplitText from './reactbits/SplitText'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { ArrowRight } from './Icons'
+import { PriceAll } from './PriceAll'
 import './Hero.css'
 
 // o convite completo (com a abertura em vídeo) carrega à parte, para não pesar a página
@@ -20,6 +22,8 @@ export function Hero() {
   const reduced = useReducedMotion()
   const t = useT()
   const { hasInvites } = useMyInvites()
+  // som do convite de exemplo: botão bem visível acima do celular, para quem só está pesquisando
+  const [muted, setMuted] = useState(false)
 
   // título da aba na página inicial, no idioma atual
   useEffect(() => {
@@ -71,13 +75,28 @@ export function Hero() {
               <ArrowRight />
             </a>
           </div>
+          <PriceAll className="hero__price" />
+          <p className="hero__weekly">
+            <span className="hero__weekly-dot" aria-hidden="true" />
+            <strong>{t('site.hero.weekly.title')}</strong>
+            <span>{t('site.hero.weekly.text')}</span>
+          </p>
         </div>
 
         <div className="hero__visual">
+          {siteConfig.heroMusic && (
+            <div className="hero__sound">
+              <span className="hero__sound-note">{t('site.hero.music.note')}</span>
+              <button type="button" className={`hero__sound-btn ${muted ? '' : 'is-on'}`} aria-pressed={!muted} aria-label={t('site.hero.music.label')} onClick={() => setMuted((m) => !m)}>
+                <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+                {muted ? t('site.hero.music.off') : t('site.hero.music.on')}
+              </button>
+            </div>
+          )}
           <div className="hero__phone" role="region" aria-label={t('site.hero.phoneLabel', { name: templateTitle(main) })}>
             <PhoneFrame className="hero__phoneframe">
               <Suspense fallback={<InviteCard template={main} variant="screen" decorative />}>
-                <HeroInvite />
+                <HeroInvite muted={muted} onMutedChange={setMuted} />
               </Suspense>
             </PhoneFrame>
           </div>

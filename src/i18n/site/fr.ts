@@ -57,6 +57,8 @@ const dict: DeepPartial<DictSite> = {
       primaryCta: 'Choisir mon faire-part',
       secondaryCta: 'Comment ça marche',
       phoneLabel: "Aperçu d'un faire-part numérique sur téléphone : modèle {name}, avec des informations d'exemple",
+      music: { note: 'Cette invitation a de la musique. Elle démarre à l’ouverture.', on: 'Musique activée', off: 'Musique coupée', label: 'Activer ou couper la musique de l’invitation d’exemple' },
+      weekly: { title: 'De nouvelles invitations chaque semaine', text: 'De nouveaux modèles arrivent chaque semaine. Revenez voir les nouveautés.' },
     },
     events: {
       eyebrow: 'Votre événement',
@@ -152,6 +154,7 @@ const dict: DeepPartial<DictSite> = {
     },
     price: {
       label: 'Prix du faire-part',
+      all: 'Tous les modèles à {price}, paiement unique',
     },
     invite: {
       sectionTitle: 'La célébration',

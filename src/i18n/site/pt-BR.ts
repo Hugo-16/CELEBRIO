@@ -59,6 +59,8 @@ const dict = {
       primaryCta: 'Escolher meu convite',
       secondaryCta: 'Como funciona',
       phoneLabel: 'Prévia de convite digital no celular: modelo {name}, com dados de exemplo',
+      music: { note: 'Este convite tem música. Ela começa quando você abre.', on: 'Música ligada', off: 'Música desligada', label: 'Ligar ou desligar a música do convite de exemplo' },
+      weekly: { title: 'Novos convites toda semana', text: 'Toda semana chegam modelos novos. Volte para ver as novidades.' },
     },
     events: {
       eyebrow: 'Escolha seu evento',
@@ -154,6 +156,7 @@ const dict = {
     },
     price: {
       label: 'Valor do convite',
+      all: 'Todos os modelos por {price}, pagamento único',
     },
     invite: {
       sectionTitle: 'A celebração',

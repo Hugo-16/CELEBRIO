@@ -1,0 +1,15 @@
+.price-all {
+  display: inline-block;
+  margin: 0;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--indigo) 28%, transparent);
+  border-radius: 999px;
+  background: var(--paper);
+  font: 500 0.95rem/1.35 var(--font-sans);
+  color: var(--ink);
+}
+.price-all strong {
+  color: var(--wine);
+  font-weight: 700;
+  white-space: nowrap;
+}

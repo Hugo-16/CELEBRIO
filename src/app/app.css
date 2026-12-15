@@ -23,6 +23,11 @@
     border-color 200ms,
     box-shadow 200ms;
 }
+.fld__input[readonly] {
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: default;
+}
 .fld__input:focus {
   outline: none;
   border-color: var(--wine);

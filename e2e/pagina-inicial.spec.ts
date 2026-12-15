@@ -21,6 +21,17 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   await expect(clef).toHaveAttribute('aria-label', 'Tocar música')
   await clef.click()
   await expect(clef).toHaveAttribute('aria-label', 'Deixar a música no mudo')
+  // acima do celular: aviso de que o convite tem música e um botão de som, ligado à clave
+  await expect(page.locator('.hero__sound')).toContainText('Este convite tem música')
+  const sound = page.getByRole('button', { name: 'Ligar ou desligar a música do convite de exemplo' })
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  await sound.click()
+  await expect(sound).toHaveText(/Música desligada/)
+  await expect(clef).toHaveAttribute('aria-label', 'Tocar música')
+  await clef.click()
+  await expect(sound).toHaveText(/Música ligada/)
+  // convites novos toda semana, em destaque no topo
+  await expect(page.locator('.hero__weekly')).toContainText('Novos convites toda semana')
 
   // o botão do topo leva aos convites, logo abaixo
   await page.locator('.hero a.btn--primary').click()
