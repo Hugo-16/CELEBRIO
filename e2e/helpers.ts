@@ -77,3 +77,20 @@ export async function openInvitation(page: Page) {
   await page.getByRole('button', { name: 'Toque para abrir' }).click()
   await expect(page.locator('.vopen')).toHaveCount(0, { timeout: 30_000 })
 }
+
+/**
+ * Abre uma seção do editor do painel pelo título. As seções ficam em grupos
+ * (Essencial, Visual, Informações, Confirmação): troca de grupo até achar.
+ */
+export async function openEditorPanel(page: Page, title: string) {
+  const head = page.locator('.acc__head').getByRole('button', { name: title, exact: true })
+  if (!(await head.isVisible())) {
+    const groups = page.locator('.ed__groups').getByRole('tab')
+    for (let i = 0; i < (await groups.count()); i++) {
+      await groups.nth(i).click()
+      if (await head.isVisible()) break
+    }
+  }
+  // a primeira seção de cada grupo já vem aberta
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click()
+}

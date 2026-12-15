@@ -101,6 +101,7 @@ supabase functions deploy translate
 supabase functions deploy create-checkout
 supabase functions deploy mp-webhook --no-verify-jwt
 supabase functions deploy delete-account
+supabase functions deploy delete-invite
 supabase functions deploy usage-report --no-verify-jwt
 ```
 
@@ -151,6 +152,7 @@ grátis) não aparece por SQL: confira em **Organization › Usage** no painel d
 | `mp-webhook` | Recebe a confirmação do Mercado Pago e publica o convite (só o servidor consegue marcar como pago) |
 | `usage-report` | Números de uso para o radar diário (só com o `RADAR_TOKEN`) |
 | `delete-account` | Botão "Excluir minha conta" em Meus dados (LGPD): apaga arquivos, convites e o usuário |
+| `delete-invite` | Botão "Excluir convite" no painel: apaga os arquivos (fotos, música) e o convite; só rascunho (não pago) e só da dona ou do dono |
 
 ## Privacidade e termos (LGPD)
 

@@ -14,6 +14,13 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   const heroAudio = page.locator('.hero audio')
   await expect(heroAudio).toHaveAttribute('src', /musica\/convite-exemplo\.mp3$/)
   await expect(heroAudio).toHaveAttribute('preload', 'none')
+  // a clave de sol já aparece no convite fechado e deixa no mudo antes de abrir
+  const clef = page.locator('.hero .iv-music')
+  await expect(clef).toBeVisible()
+  await clef.click()
+  await expect(clef).toHaveAttribute('aria-label', 'Tocar música')
+  await clef.click()
+  await expect(clef).toHaveAttribute('aria-label', 'Deixar a música no mudo')
 
   // o botão do topo leva aos convites, logo abaixo
   await page.locator('.hero a.btn--primary').click()

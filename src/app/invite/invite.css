@@ -596,7 +596,7 @@
 /* ---------- Capa ---------- */
 .iv-cover {
   position: relative;
-  min-height: max(100cqh, 560px);
+  min-height: max(var(--iv-h, 100cqh), 560px);
   min-height: 100%;
   display: grid;
   place-items: center;
@@ -608,7 +608,7 @@
 .iv--preview .iv-cover,
 .iv--live .iv-cover {
   min-height: 100%;
-  height: 100cqh;
+  height: var(--iv-h, 100cqh);
 }
 .iv-cover__media {
   position: absolute;
@@ -1409,6 +1409,11 @@
   padding: 0;
   cursor: pointer;
   box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.3);
+}
+/* convite ainda fechado: a clave fica por cima da abertura, para silenciar antes de abrir */
+.iv-music.is-before {
+  z-index: 21;
+  bottom: 1rem; /* no canto, na altura do "Pular", sem cobrir o "toque para abrir" */
 }
 .iv-music__clef {
   width: 1.45rem;

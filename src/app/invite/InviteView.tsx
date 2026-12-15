@@ -1,4 +1,4 @@
-import { cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from 'react'
+import { cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from 'react'
 import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
 import { Countdown, eventInstant } from '../../components/Countdown'
 import { findFont, loadFont } from '../../content/fonts'
@@ -121,6 +121,19 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     }
   }, [replay, c.envelope.style, art])
 
+  // altura real da tela do convite (a capa ocupa exatamente essa altura). O 100cqh
+  // não serve: o contêiner só mede a largura, então ele cai na altura da janela, e
+  // dentro de um celular de prévia a capa ficava maior que a abertura em vídeo.
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const set = () => el.style.setProperty('--iv-h', `${el.clientHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   // revela os blocos ao rolar (dentro do próprio convite, que é quem rola)
   useEffect(() => {
     if (!opened) return
@@ -185,22 +198,40 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   // que libera o som no navegador. Quem pausou não é forçado a ouvir de novo.
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
+  // mudo escolhido pelo convidado na clave de sol (vale até antes de abrir o convite)
+  const [muted, setMuted] = useState(false)
+  const [everPlayed, setEverPlayed] = useState(false)
   const musicStarted = useRef(false)
+  // o convidado já tocou no convite: o navegador libera o som a partir daqui
+  const tapped = useRef(false)
   const startMusicOnTap = (e: ReactMouseEvent) => {
     const a = audio.current
     if (!a || musicStarted.current || mode === 'editor') return
     if ((e.target as HTMLElement).closest('.iv-music')) return
+    tapped.current = true
+    if (muted) return
     musicStarted.current = true
     a.play().catch(() => {
       musicStarted.current = false
     })
   }
+  /**
+   * Clave de sol: aparece desde o convite fechado. Antes de abrir, só liga ou
+   * desliga o mudo (a música começa no toque que abre); depois, toca ou pausa.
+   */
   const toggleMusic = () => {
     const a = audio.current
     if (!a) return
-    musicStarted.current = true
-    if (a.paused) void a.play().catch(() => setPlaying(false))
-    else a.pause()
+    if (!muted) {
+      setMuted(true)
+      a.pause()
+      return
+    }
+    setMuted(false)
+    if (opened || tapped.current || musicStarted.current) {
+      musicStarted.current = true
+      void a.play().catch(() => setPlaying(false))
+    }
   }
   // aba em segundo plano: pausa, e volta a tocar quando o convidado voltar
   useEffect(() => {
@@ -472,7 +503,10 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     <Decor.Provider value={c.decor}>
       <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass} iv--paper-${c.finish.paper} iv--bands-${c.finish.bands} iv--glow-${c.envelope.light}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
       {c.music.custom && (
-        <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload={mode === 'preview' ? 'none' : 'auto'} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
+        <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload={mode === 'preview' ? 'none' : 'auto'} onPlay={() => {
+            setPlaying(true)
+            setEverPlayed(true)
+          }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
       )}
       {art && videoOpening && (
         <VideoOpening
@@ -589,8 +623,14 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           </nav>
         </div>
       )}
-      {opened && c.music.custom && (
-        <button type="button" className={`iv-music ${playing ? 'is-playing' : ''}`} aria-label={playing ? t('invite.musicPause') : t('invite.musicPlay')} aria-pressed={playing} onClick={toggleMusic}>
+      {c.music.custom && (
+        <button
+          type="button"
+          className={`iv-music ${!muted && (playing || !everPlayed) ? 'is-playing' : ''} ${opened ? '' : 'is-before'}`}
+          aria-label={muted ? t('invite.musicPlay') : t('invite.musicPause')}
+          aria-pressed={!muted}
+          onClick={toggleMusic}
+        >
           {/* clave de sol: parada quando toca, cortada quando está no mudo */}
           <svg viewBox="0 0 24 24" aria-hidden="true" className="iv-music__clef">
             <path d="M12.6 21.2 11.4 3.6c-.1-1.6 1.6-1.8 2.2-.6.9 1.7-.1 3.9-2.2 5.7-2.6 2.2-4.1 4-3.8 6.4.3 2.4 2.9 3.6 5.2 2.9 2.2-.7 3.2-3.1 2.1-4.7-1-1.5-3.4-1.6-4.4-.2-.8 1.1-.3 2.6 1 2.9" />

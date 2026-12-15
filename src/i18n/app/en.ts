@@ -176,14 +176,24 @@ const dict: DeepPartial<DictApp> = {
   panel: {
     navLabel: 'Dashboard menu',
     nav: {
-      inicio: 'Dashboard',
-      convite: 'Set up invitation',
+      inicio: 'Home',
+      convite: 'Invitation',
       parceiro: 'Shared access',
       convidados: 'Guests',
       confirmacoes: 'RSVPs',
       mesas: 'Tables',
-      fotos: 'Guest photos',
+      fotos: 'Photos',
       pagamento: 'Payment',
+    },
+    tabs: { edit: 'Edit invitation', partner: 'Who edits with you', list: 'List', answers: 'Replies', tables: 'Tables' },
+    publish: 'Publish · {price}',
+    remove: {
+      open: 'Delete this invitation',
+      title: 'Delete the invitation for {names}?',
+      text: 'This deletes the invitation, guests, replies, photos and music. It cannot be undone.',
+      type: 'To confirm, type {word}',
+      word: 'DELETE',
+      confirm: 'Delete forever',
     },
     status: { draft: 'Draft', published: 'Published' },
     pending: {
@@ -199,7 +209,11 @@ const dict: DeepPartial<DictApp> = {
     userMenu: 'Account menu',
     signOut: 'Sign out',
     dash: {
-      title: 'Your dashboard',
+      title: 'Your invitation',
+      next: 'Next step',
+      view: 'View invitation',
+      edit: 'Edit invitation',
+      stats: { people: 'Guests', yes: 'Attending', waiting: 'No reply' },
       progress: '{done} of {total} steps completed',
       done: 'Done',
       steps: {
@@ -207,13 +221,14 @@ const dict: DeepPartial<DictApp> = {
         personal: { title: 'Make it yours', text: 'Add a photo of you, your story and the music that suits the moment.' },
         partner: { title: 'Decide together', text: 'Give the person celebrating with you access to view and edit the same invitation.' },
         publish: { title: 'Publish the invitation', text: 'Make a one-time payment to share the invitation with your guests.' },
-        send: { title: 'Create and send invitations', text: 'Add your guests and share each one’s personal link.' },
+        send: { title: 'Create and send invitations', text: 'Send the link on WhatsApp or create a named invitation for each family.' },
         rsvp: { title: 'Receive your first RSVP', text: 'Follow responses in real time and export the list.' },
         tables: { title: 'Arrange the tables', text: 'Seat your confirmed guests at the tables.' },
       },
     },
   },
   editor: {
+    groups: { essential: 'Essentials', visual: 'Look', info: 'Information', rsvp: 'RSVP' },
     search: 'Search settings',
     sections: {
       main: 'Main information',
