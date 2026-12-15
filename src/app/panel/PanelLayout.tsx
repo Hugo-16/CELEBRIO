@@ -40,6 +40,8 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
   const [invite, setInvite] = useState<Invite | null | undefined>(undefined)
   const [list, setList] = useState<Invite[] | null>(null)
   const [guests, setGuests] = useState<Guest[]>([])
+  // erro ao buscar a lista: mostra o aviso em vez de ficar em "Carregando…" para sempre
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     if (ready && !user) navigate(paths.signin(window.location.hash))
@@ -48,10 +50,14 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
   // sem convite na rota: abre o único ou mostra a lista
   useEffect(() => {
     if (!user || inviteId) return
-    backend.invites.listMine().then((all) => {
-      if (all.length === 1) navigate(paths.panel(all[0].id, section))
-      else setList(all)
-    })
+    setLoadError(false)
+    backend.invites
+      .listMine()
+      .then((all) => {
+        if (all.length === 1) navigate(paths.panel(all[0].id, section))
+        else setList(all)
+      })
+      .catch(() => setLoadError(true))
   }, [user, inviteId, section])
 
   useEffect(() => {
@@ -80,6 +86,7 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
   if (!ready || !user) return <div className="pnl-msg">{t('common.loading')}</div>
 
   if (!inviteId) {
+    if (loadError) return <div className="pnl-msg">{t('common.error')}</div>
     if (!list) return <div className="pnl-msg">{t('common.loading')}</div>
     return (
       <section className="pnl-list container">

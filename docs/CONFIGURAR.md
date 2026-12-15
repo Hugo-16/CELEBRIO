@@ -18,9 +18,11 @@ planos grátis; o Mercado Pago cobra só a taxa de cada venda.
    Isso cria as tabelas (convites, convidados, fotos, pagamentos), as regras de acesso
    e as duas pastas de arquivos. Depois, numa nova query, rode também
    `supabase/migrations/0002_seguranca.sql` (reforços de segurança),
-   `supabase/migrations/0003_radar_uso.sql` (medidor de uso para o radar do passo 8) e, por último,
+   `supabase/migrations/0003_radar_uso.sql` (medidor de uso para o radar do passo 8),
    `supabase/migrations/0004_musica.sql` (pasta só para a música do convite: áudio até 10 MB,
-   20 envios por hora e até 30 arquivos por convite).
+   20 envios por hora e até 30 arquivos por convite) e, por último,
+   `supabase/migrations/0005_permissoes.sql` (libera as tabelas para quem está logado:
+   projetos novos do Supabase não liberam sozinhos e o painel dá "permission denied").
 3. Em **Project Settings › API**, copie:
    - **Project URL** (ex.: `https://abcd1234.supabase.co`)
    - **anon public key**
