@@ -130,6 +130,8 @@ export function createDemoBackend(): Backend {
         const db = load()
         db.invites = db.invites.filter((i) => i.id !== id)
         db.guests = db.guests.filter((g) => g.inviteId !== id)
+        db.members = db.members.filter((m) => m.inviteId !== id)
+        db.photos = db.photos.filter((p) => p.inviteId !== id)
         save(db)
       },
     },

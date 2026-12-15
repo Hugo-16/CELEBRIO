@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { collectErrors, createInviteThroughWizard, openInvitation, payInvite } from './helpers'
+import { collectErrors, createInviteThroughWizard, openInvitation, payInvite, openEditorPanel } from './helpers'
 
 type Content = {
   palette: string
@@ -33,7 +33,7 @@ function silentWav(seconds: number) {
   return b
 }
 
-const openPanel = (page: Page, title: string) => page.locator('.acc__head').getByRole('button', { name: title, exact: true }).click()
+const openPanel = openEditorPanel
 
 test('fontes e cores por tipo de texto, e modelos de qualquer evento', async ({ page }) => {
   const errors = collectErrors(page)
@@ -104,7 +104,7 @@ test('música: envio só de áudio, toca na abertura e o convidado pausa', async
   // música longa: fica só com os 2 primeiros minutos (5 min de WAV = 2,4 MB vira 0,96 MB)
   await input.setInputFiles({ name: 'longa.wav', mimeType: 'audio/wav', buffer: silentWav(300) })
   await expect.poll(() => page.locator('.ed-music audio').evaluate((a: HTMLAudioElement) => Math.round(a.duration || 0))).toBe(120)
-  await page.getByRole('button', { name: 'Remover' }).first().click()
+  await page.locator('.ed-music').getByRole('button', { name: 'Remover' }).first().click()
 
   await input.setInputFiles({ name: 'valsa.wav', mimeType: 'audio/wav', buffer: silentWav(20) })
   await expect(page.locator('.ed-music audio')).toHaveCount(1)

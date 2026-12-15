@@ -176,14 +176,24 @@ const dict: DeepPartial<DictApp> = {
   panel: {
     navLabel: 'Menú del panel',
     nav: {
-      inicio: 'Panel',
-      convite: 'Configurar invitación',
+      inicio: 'Inicio',
+      convite: 'Invitación',
       parceiro: 'Acceso compartido',
       convidados: 'Invitados',
       confirmacoes: 'Confirmaciones',
       mesas: 'Mesas',
-      fotos: 'Fotos de los invitados',
+      fotos: 'Fotos',
       pagamento: 'Pago',
+    },
+    tabs: { edit: 'Editar invitación', partner: 'Quién edita contigo', list: 'Lista', answers: 'Respuestas', tables: 'Mesas' },
+    publish: 'Publicar · {price}',
+    remove: {
+      open: 'Eliminar esta invitación',
+      title: '¿Eliminar la invitación de {names}?',
+      text: 'Esto borra la invitación, los invitados, las respuestas, las fotos y la música. No se puede deshacer.',
+      type: 'Para confirmar, escribe {word}',
+      word: 'ELIMINAR',
+      confirm: 'Eliminar para siempre',
     },
     status: { draft: 'Borrador', published: 'Publicada' },
     pending: {
@@ -199,7 +209,11 @@ const dict: DeepPartial<DictApp> = {
     userMenu: 'Menú de la cuenta',
     signOut: 'Cerrar sesión',
     dash: {
-      title: 'Tu panel',
+      title: 'Tu invitación',
+      next: 'Siguiente paso',
+      view: 'Ver la invitación',
+      edit: 'Editar la invitación',
+      stats: { people: 'Invitados', yes: 'Confirmados', waiting: 'Sin respuesta' },
       progress: '{done} de {total} pasos completados',
       done: 'Completado',
       steps: {
@@ -207,13 +221,14 @@ const dict: DeepPartial<DictApp> = {
         personal: { title: 'Dale tu toque', text: 'Agrega una foto de ustedes, su historia y la música que acompaña el momento.' },
         partner: { title: 'Decidan juntos', text: 'Da acceso a quien celebra contigo para ver y editar la misma invitación.' },
         publish: { title: 'Publica la invitación', text: 'Haz el pago único para habilitar la invitación a tus invitados.' },
-        send: { title: 'Crea y envía las invitaciones', text: 'Registra a tus invitados y comparte el enlace personal de cada uno.' },
+        send: { title: 'Crea y envía las invitaciones', text: 'Envía el enlace por WhatsApp o crea una invitación con el nombre de cada familia.' },
         rsvp: { title: 'Recibe la primera confirmación', text: 'Sigue las respuestas en tiempo real y exporta la lista.' },
         tables: { title: 'Organiza las mesas', text: 'Distribuye a los invitados confirmados en las mesas.' },
       },
     },
   },
   editor: {
+    groups: { essential: 'Esencial', visual: 'Visual', info: 'Información', rsvp: 'Confirmación' },
     search: 'Buscar ajuste',
     sections: {
       main: 'Información principal',

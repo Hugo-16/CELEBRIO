@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { useT } from '../../i18n'
+import { formatMoney, useT } from '../../i18n'
+import { siteConfig } from '../../config/site'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { navigate, paths, type PanelSection } from '../../lib/router'
 import { backend, isDemo, type Guest, type Invite } from '../backend'
@@ -23,16 +24,34 @@ export type PanelCtx = {
   setGuests: (g: Guest[]) => void
 }
 
-const NAV: { id: PanelSection; icon: string }[] = [
-  { id: 'inicio', icon: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z' },
-  { id: 'convite', icon: 'M4 6h16M4 12h10M4 18h7M17 14l3 3-5 5h-3v-3z' },
-  { id: 'parceiro', icon: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 8v6M14 11h6' },
-  { id: 'convidados', icon: 'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a2.5 2.5 0 1 0 0-5M2 20c0-3 3-5 6-5s6 2 6 5M16 14c3 0 6 2 6 5' },
-  { id: 'confirmacoes', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6' },
-  { id: 'mesas', icon: 'M4 9h16M6 9v10M18 9v10M8 5h8l2 4H6z' },
-  { id: 'fotos', icon: 'M4 6h16v13H4zM8 6l2-2h4l2 2M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
-  { id: 'pagamento', icon: 'M3 6h18v12H3zM3 10h18M7 15h4' },
+/**
+ * Menu do painel: só 4 itens. Telas que tratam da mesma coisa ficam juntas, em
+ * abas (o convite e quem edita junto; a lista de convidados, as respostas e as
+ * mesas). O pagamento não é item de menu: vira o botão "Publicar" no topo
+ * enquanto o convite é rascunho.
+ */
+const NAV: { id: PanelSection; icon: string; tabs: { id: PanelSection; label: string }[] }[] = [
+  { id: 'inicio', icon: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', tabs: [] },
+  {
+    id: 'convite',
+    icon: 'M4 6h16M4 12h10M4 18h7M17 14l3 3-5 5h-3v-3z',
+    tabs: [
+      { id: 'convite', label: 'panel.tabs.edit' },
+      { id: 'parceiro', label: 'panel.tabs.partner' },
+    ],
+  },
+  {
+    id: 'convidados',
+    icon: 'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a2.5 2.5 0 1 0 0-5M2 20c0-3 3-5 6-5s6 2 6 5M16 14c3 0 6 2 6 5',
+    tabs: [
+      { id: 'convidados', label: 'panel.tabs.list' },
+      { id: 'confirmacoes', label: 'panel.tabs.answers' },
+      { id: 'mesas', label: 'panel.tabs.tables' },
+    ],
+  },
+  { id: 'fotos', icon: 'M4 6h16v13H4zM8 6l2-2h4l2 2M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', tabs: [] },
 ]
+const groupOf = (section: PanelSection) => NAV.find((n) => n.id === section || n.tabs.some((x) => x.id === section))
 
 export function PanelPage({ inviteId, section }: { inviteId?: string; section: PanelSection }) {
   const t = useT()
@@ -113,6 +132,7 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
   if (invite === null) return <div className="pnl-msg">{t('panel.notFound')}</div>
 
   const ctx: PanelCtx = { invite, update, setInvite, guests, reloadGuests, setGuests }
+  const group = groupOf(section)
   const title = invite.content.names.filter(Boolean).join(' & ')
 
   let body: ReactNode
@@ -150,7 +170,7 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
         </a>
         <nav aria-label={t('panel.navLabel')}>
           {NAV.map((n) => (
-            <a key={n.id} href={paths.panel(invite.id, n.id)} className={section === n.id ? 'is-active' : ''} aria-current={section === n.id ? 'page' : undefined}>
+            <a key={n.id} href={paths.panel(invite.id, n.id)} className={group === n ? 'is-active' : ''} aria-current={group === n ? 'page' : undefined}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={n.icon} />
               </svg>
@@ -166,19 +186,22 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
           </a>
           <span className={`pnl__badge ${invite.paid ? 'is-live' : ''}`}>{invite.paid ? t('panel.status.published') : t('panel.status.draft')}</span>
           <span className="pnl__spacer" />
-          <LanguageSwitcher />
+          {!invite.paid && section !== 'pagamento' && (
+            <a href={paths.panel(invite.id, 'pagamento')} className="btn btn--primary btn--small pnl__publish" title={t('panel.pending.text')}>
+              {t('panel.publish', { price: formatMoney(siteConfig.pricing.invitePrice, siteConfig.pricing.currency) })}
+            </a>
+          )}
+          <LanguageSwitcher className="pnl__lang" />
           <UserMenu name={user.name} avatar={user.avatar} />
         </header>
-        {!invite.paid && section !== 'pagamento' && (
-          <div className="pnl__alert" role="status">
-            <div>
-              <strong>{t('panel.pending.title')}</strong>
-              <p>{t('panel.pending.text')}</p>
-            </div>
-            <a href={paths.panel(invite.id, 'pagamento')} className="btn btn--small">
-              {t('panel.pending.cta')}
-            </a>
-          </div>
+        {group && group.tabs.length > 0 && (
+          <nav className="pnl__tabs" aria-label={t(`panel.nav.${group.id}`)}>
+            {group.tabs.map((x) => (
+              <a key={x.id} href={paths.panel(invite.id, x.id)} className={section === x.id ? 'is-active' : ''} aria-current={section === x.id ? 'page' : undefined}>
+                {t(x.label)}
+              </a>
+            ))}
+          </nav>
         )}
         {isDemo && <p className="pnl__demo">{t('common.demoMode')}</p>}
         <div className="pnl__content">{body}</div>

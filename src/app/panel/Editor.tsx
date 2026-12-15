@@ -43,6 +43,18 @@ import { INVITE_TRANSLATION } from '../../config/site'
 
 type Draft = Pick<Invite, 'content' | 'languages' | 'templateId' | 'translations'>
 
+/**
+ * Grupos do editor: o essencial primeiro, depois o visual, as informações para
+ * os convidados e a confirmação de presença.
+ */
+type EditorGroup = 'essential' | 'visual' | 'info' | 'rsvp'
+const EDITOR_GROUPS: { id: EditorGroup; keys: string[] }[] = [
+  { id: 'essential', keys: ['main', 'venues', 'program', 'story', 'countdown', 'languages'] },
+  { id: 'visual', keys: ['theme', 'typography', 'cover', 'decor', 'music', 'order'] },
+  { id: 'info', keys: ['dress', 'gifts', 'stays', 'faq', 'photos', 'footer'] },
+  { id: 'rsvp', keys: ['rsvp'] },
+]
+
 /** Configurar convite: formulário em seções com prévia ao vivo no celular */
 export function Editor({ ctx }: { ctx: PanelCtx }) {
   const t = useT()
@@ -54,6 +66,8 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
   const [previewLang, setPreviewLang] = useState<Lang>(invite.baseLang)
   const [replay, setReplay] = useState(0)
   const [query, setQuery] = useState('')
+  // as seções do editor ficam em 4 grupos; a busca procura em todos
+  const [group, setGroup] = useState<EditorGroup>('essential')
   // modelos: começa nos do próprio evento, mas qualquer estilo do site pode ser usado
   const [modelFilter, setModelFilter] = useState<string>(invite.category)
   const c = draft.content
@@ -686,9 +700,18 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <h1 className="pnl__h1">{t('panel.nav.convite')}</h1>
           <input className="fld__input ed__search" type="search" placeholder={t('editor.search')} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('editor.search')} />
         </div>
+        {!query && (
+          <div className="ed__groups" role="tablist" aria-label={t('panel.nav.convite')}>
+            {EDITOR_GROUPS.map((g) => (
+              <button key={g.id} type="button" role="tab" aria-selected={group === g.id} className="chip" aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>
+                {t(`editor.groups.${g.id}`)}
+              </button>
+            ))}
+          </div>
+        )}
         {panels
           .filter((p) => INVITE_TRANSLATION || p.key !== 'languages')
-          .filter((p) => match(sec(p.key)))
+          .filter((p) => (query ? match(sec(p.key)) : EDITOR_GROUPS.find((g) => g.id === group)!.keys.includes(p.key)))
           .map((p, i) => (
             <Panel key={p.key} title={sec(p.key)} defaultOpen={i === 0 || Boolean(query)}>
               {p.render()}

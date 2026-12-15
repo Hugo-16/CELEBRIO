@@ -176,14 +176,24 @@ const dict: DeepPartial<DictApp> = {
   panel: {
     navLabel: 'Menu del pannello',
     nav: {
-      inicio: 'Pannello',
-      convite: 'Configura invito',
+      inicio: 'Home',
+      convite: 'Invito',
       parceiro: 'Accesso condiviso',
       convidados: 'Invitati',
       confirmacoes: 'Conferme',
       mesas: 'Tavoli',
-      fotos: 'Foto degli invitati',
+      fotos: 'Foto',
       pagamento: 'Pagamento',
+    },
+    tabs: { edit: 'Modifica invito', partner: 'Chi modifica con te', list: 'Elenco', answers: 'Risposte', tables: 'Tavoli' },
+    publish: 'Pubblica · {price}',
+    remove: {
+      open: 'Elimina questo invito',
+      title: 'Eliminare l’invito di {names}?',
+      text: 'Così cancelli l’invito, gli invitati, le risposte, le foto e la musica. Non si può annullare.',
+      type: 'Per confermare, scrivi {word}',
+      word: 'ELIMINA',
+      confirm: 'Elimina per sempre',
     },
     status: { draft: 'Bozza', published: 'Pubblicato' },
     pending: {
@@ -199,7 +209,11 @@ const dict: DeepPartial<DictApp> = {
     userMenu: 'Menu dell’account',
     signOut: 'Esci',
     dash: {
-      title: 'Il tuo pannello',
+      title: 'Il tuo invito',
+      next: 'Prossimo passo',
+      view: 'Vedi l’invito',
+      edit: 'Modifica l’invito',
+      stats: { people: 'Invitati', yes: 'Confermati', waiting: 'Senza risposta' },
       progress: '{done} di {total} passaggi completati',
       done: 'Completato',
       steps: {
@@ -207,13 +221,14 @@ const dict: DeepPartial<DictApp> = {
         personal: { title: 'Rendilo vostro', text: 'Aggiungi una vostra foto, la vostra storia e la musica giusta per il momento.' },
         partner: { title: 'Decidete insieme', text: 'Dai accesso a chi festeggia con te per vedere e modificare lo stesso invito.' },
         publish: { title: 'Pubblica l’invito', text: 'Effettua il pagamento unico per rendere l’invito disponibile agli invitati.' },
-        send: { title: 'Crea e invia gli inviti', text: 'Registra gli invitati e condividi il link personale di ciascuno.' },
+        send: { title: 'Crea e invia gli inviti', text: 'Invia il link su WhatsApp o crea un invito con il nome di ogni famiglia.' },
         rsvp: { title: 'Ricevi la prima conferma', text: 'Segui le risposte in tempo reale ed esporta l’elenco.' },
         tables: { title: 'Organizza i tavoli', text: 'Distribuisci gli invitati confermati ai tavoli.' },
       },
     },
   },
   editor: {
+    groups: { essential: 'Essenziale', visual: 'Aspetto', info: 'Informazioni', rsvp: 'Conferma' },
     search: 'Cerca impostazione',
     sections: {
       main: 'Informazioni principali',

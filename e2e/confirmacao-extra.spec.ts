@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { collectErrors, createInviteThroughWizard, payInvite, readDb } from './helpers'
+import { collectErrors, createInviteThroughWizard, payInvite, readDb, openEditorPanel } from './helpers'
 
-const panel = (page: import('@playwright/test').Page, title: string) => page.locator('.acc__head').getByRole('button', { name: title, exact: true }).click()
+const panel = openEditorPanel
 
 test('confirmação: perguntas extras com níveis, menu, faixas de idade e painel', async ({ page }) => {
   const errors = collectErrors(page)

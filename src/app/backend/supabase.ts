@@ -183,7 +183,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         return inviteFromRow(row as Row)
       },
       async remove(id) {
-        check(await sb.from('invites').delete().eq('id', id))
+        // pela função: apaga também os arquivos (fotos, música) do Storage
+        const { error } = await sb.functions.invoke('delete-invite', { body: { inviteId: id } })
+        if (error) throw error
       },
     },
     members: {
