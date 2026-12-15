@@ -49,6 +49,7 @@ const texts: LegalTexts = {
           '- **Google** (login com a conta Google, quando você escolhe essa opção);',
           '- **Mercado Pago** (pagamento; os dados de pagamento seguem a política de privacidade do Mercado Pago);',
           '- **GitHub** (hospedagem das páginas do site);',
+          '- **PostHog** (análise de uso do site, só se você aceitar no aviso de cookies);',
           '- **DeepL** (tradução automática do texto do convite, só quando essa função estiver ativa).',
           'Alguns desses fornecedores guardam dados fora do Brasil. Nesses casos, a transferência internacional acontece com base no art. 33 da LGPD, com garantias contratuais de proteção.',
           'Também podemos compartilhar dados quando exigido por lei ou por ordem de autoridade competente.',
@@ -105,12 +106,13 @@ const texts: LegalTexts = {
         id: 'cookies',
         title: '10. Cookies e armazenamento no navegador',
         body: [
-          'A Celebrio não usa cookies de publicidade nem ferramentas de análise ou rastreamento. Guardamos no seu navegador (armazenamento local) só o que é essencial para o site funcionar:',
+          'A Celebrio não usa cookies de publicidade. Guardamos no seu navegador (armazenamento local) o que é essencial para o site funcionar:',
           '- a sessão de login, para você continuar conectado;',
           '- o idioma escolhido;',
           '- o rascunho do convite que você ainda não salvou;',
-          '- o registro de que você já viu o aviso de cookies.',
+          '- o registro de que você já viu o aviso de cookies e a sua escolha sobre a ferramenta de análise.',
           'Por serem essenciais, esses itens não dependem de consentimento. Você pode apagá-los nas configurações do navegador, mas aí sairá da conta e perderá o rascunho. Ao entrar com o Google ou pagar no Mercado Pago, você passa pelas páginas deles, que têm suas próprias políticas de cookies.',
+          '**Ferramenta de análise (só com a sua permissão):** se você clicar em “Aceitar” no aviso de cookies, usamos o PostHog (servidores na União Europeia) para contar visitas e entender em que etapa as pessoas desistem de criar o convite, com mapas de cliques e gravações da navegação no site. Ninguém é identificado pelo nome ou e-mail, os campos que você digita ficam mascarados, endereços vão sem códigos de convite e nada é coletado no painel nem nos convites abertos pelos convidados. Se clicar em “Recusar”, nada disso é carregado. Você pode mudar de ideia quando quiser em “Preferências de cookies”, no rodapé do site.',
         ],
       },
       {

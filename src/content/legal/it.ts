@@ -50,6 +50,7 @@ const texts: LegalTexts = {
           '- **Google** (accesso con account Google, se scegli questa opzione);',
           '- **Mercado Pago** (pagamento; i dati di pagamento seguono l’informativa privacy di Mercado Pago);',
           '- **GitHub** (hosting delle pagine del sito);',
+          '- **PostHog** (analisi dell’uso del sito, solo se accetti nell’avviso sui cookie);',
           '- **DeepL** (traduzione automatica del testo dell’invito, solo quando questa funzione è attiva).',
           'Alcuni di questi fornitori conservano dati fuori dal Brasile. In questi casi, il trasferimento internazionale si basa sull’art. 33 della LGPD, con garanzie contrattuali di protezione.',
           'Possiamo inoltre condividere dati quando richiesto dalla legge o da un ordine dell’autorità competente.',
@@ -106,12 +107,13 @@ const texts: LegalTexts = {
         id: 'cookies',
         title: '10. Cookie e memoria del browser',
         body: [
-          'Celebrio non usa cookie pubblicitari né strumenti di analisi o tracciamento. Salviamo nel tuo browser (memoria locale) solo ciò che è essenziale per il funzionamento del sito:',
+          'Celebrio non usa cookie pubblicitari. Salviamo nel tuo browser (memoria locale) ciò che è essenziale per il funzionamento del sito:',
           '- la sessione di accesso, per restare collegato;',
           '- la lingua scelta;',
           '- la bozza dell’invito non ancora salvata;',
-          '- l’indicazione che hai già visto l’avviso sui cookie.',
+          '- l’indicazione che hai visto l’avviso sui cookie e la tua scelta sullo strumento di analisi.',
           'Essendo essenziali, questi elementi non richiedono consenso. Puoi cancellarli dalle impostazioni del browser, ma verrai disconnesso e perderai la bozza. Quando accedi con Google o paghi su Mercado Pago, passi per le loro pagine, che hanno proprie politiche sui cookie.',
+          '**Strumento di analisi (solo con il tuo consenso):** se clicchi su “Accetta” nell’avviso sui cookie, usiamo PostHog (server nell’Unione Europea) per contare le visite e capire in quale passaggio le persone abbandonano la creazione dell’invito, con mappe dei clic e registrazioni della navigazione sul sito. Nessuno viene identificato per nome o e-mail, ciò che scrivi viene mascherato, gli indirizzi sono inviati senza codici d’invito e nulla viene raccolto nel pannello né negli inviti aperti dagli ospiti. Se clicchi su “Rifiuta”, niente di tutto questo viene caricato. Puoi cambiare idea quando vuoi da “Preferenze cookie”, in fondo al sito.',
         ],
       },
       {

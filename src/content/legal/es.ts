@@ -50,6 +50,7 @@ const texts: LegalTexts = {
           '- **Google** (inicio de sesión con la cuenta de Google, cuando eliges esa opción);',
           '- **Mercado Pago** (pago; los datos de pago siguen la política de privacidad de Mercado Pago);',
           '- **GitHub** (alojamiento de las páginas del sitio);',
+          '- **PostHog** (análisis de uso del sitio, solo si aceptas en el aviso de cookies);',
           '- **DeepL** (traducción automática del texto de la invitación, solo cuando esa función está activa).',
           'Algunos de estos proveedores guardan datos fuera de Brasil. En esos casos, la transferencia internacional se basa en el art. 33 de la LGPD, con garantías contractuales de protección.',
           'También podemos compartir datos cuando lo exija la ley o una orden de autoridad competente.',
@@ -106,12 +107,13 @@ const texts: LegalTexts = {
         id: 'cookies',
         title: '10. Cookies y almacenamiento en el navegador',
         body: [
-          'Celebrio no usa cookies de publicidad ni herramientas de análisis o seguimiento. Solo guardamos en tu navegador (almacenamiento local) lo esencial para que el sitio funcione:',
+          'Celebrio no usa cookies de publicidad. Guardamos en tu navegador (almacenamiento local) lo esencial para que el sitio funcione:',
           '- la sesión iniciada, para que sigas conectado;',
           '- el idioma elegido;',
           '- el borrador de la invitación que aún no guardaste;',
-          '- el registro de que ya viste el aviso de cookies.',
+          '- el registro de que ya viste el aviso de cookies y tu elección sobre la herramienta de análisis.',
           'Al ser esenciales, estos elementos no requieren consentimiento. Puedes borrarlos en la configuración del navegador, pero se cerrará tu sesión y perderás el borrador. Al entrar con Google o pagar en Mercado Pago, pasas por sus páginas, que tienen sus propias políticas de cookies.',
+          '**Herramienta de análisis (solo con tu permiso):** si haces clic en “Aceptar” en el aviso de cookies, usamos PostHog (servidores en la Unión Europea) para contar visitas y entender en qué paso las personas abandonan la creación de la invitación, con mapas de clics y grabaciones de la navegación en el sitio. Nadie es identificado por nombre o correo, lo que escribes queda enmascarado, las direcciones se envían sin códigos de invitación y no se recoge nada en el panel ni en las invitaciones que abren los invitados. Si haces clic en “Rechazar”, nada de esto se carga. Puedes cambiar de opinión cuando quieras en “Preferencias de cookies”, en el pie del sitio.',
         ],
       },
       {

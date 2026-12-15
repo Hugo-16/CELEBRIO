@@ -33,6 +33,10 @@ jobs:
           # Nunca coloque aqui a service_role/secret key.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://briqavqiurilnqayisgn.supabase.co' }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyaXFhdnFpdXJpbG5xYXlpc2duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODg3MzUsImV4cCI6MjExMjg2NDczNX0.D1ghC3-oKalQ7s49gu0PdZbmz6DygpvC0dHV17RHhE4' }}
+          # Análise de visitantes (PostHog, servidor na Europa). A chave do projeto (phc_...) é
+          # pública. Sem a variável VITE_POSTHOG_KEY no repositório, o site fica sem análise.
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
+          VITE_POSTHOG_HOST: ${{ vars.VITE_POSTHOG_HOST || 'https://eu.i.posthog.com' }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
