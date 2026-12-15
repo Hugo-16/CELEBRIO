@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { collectErrors, createInviteThroughWizard, payInvite, readDb } from './helpers'
+import { collectErrors, createInviteThroughWizard, openEditorPanel, payInvite, readDb } from './helpers'
 
 test('painel enxuto: 4 itens, abas, Publicar no topo e excluir só rascunho', async ({ page }) => {
   const errors = collectErrors(page)
@@ -30,6 +30,17 @@ test('painel enxuto: 4 itens, abas, Publicar no topo e excluir só rascunho', as
   await page.goto(`#/painel/${id}`)
   await expect(page.locator('.pnl__publish')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Excluir este convite' })).toHaveCount(0)
+
+  // pago: nomes, data e modelo ficam fixos; o resto continua editável
+  await page.goto(`#/painel/${id}/convite`)
+  await openEditorPanel(page, 'Informações principais')
+  await expect(page.getByLabel('Primeiro nome')).toHaveAttribute('readonly', '')
+  await expect(page.getByLabel('Data do evento')).toHaveAttribute('readonly', '')
+  await expect(page.getByText('Nomes e data ficam fixos depois de publicar', { exact: false })).toBeVisible()
+  await expect(page.getByLabel('Cidade ou região')).toBeEditable()
+  await openEditorPanel(page, 'Modelo, cores e envelope')
+  await expect(page.getByText('O modelo fica fixo depois de publicar', { exact: false })).toBeVisible()
+  await expect(page.locator('.wiz__models')).toHaveCount(0)
 
   // um segundo convite, ainda rascunho, pode ser excluído
   await page.goto('#/criar?modelo=lirio&evento=casamento')

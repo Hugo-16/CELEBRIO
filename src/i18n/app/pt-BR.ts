@@ -250,7 +250,7 @@ const dict = {
       footer: 'Rodapé',
     },
     emptyDefault: 'Deixe vazio para usar a frase padrão, já traduzida em todos os idiomas.',
-    main: { dateHint: 'Aparece na capa e na contagem regressiva.' },
+    main: { dateHint: 'Aparece na capa e na contagem regressiva.', locked: 'Nomes e data ficam fixos depois de publicar, porque o convite já foi enviado assim.' },
     languages: {
       hint: 'O convite é escrito em {lang}. Ao salvar, traduzimos automaticamente os textos para os idiomas marcados.',
       review: 'Revisar traduções',
@@ -258,7 +258,7 @@ const dict = {
       pending: 'Será traduzido ao salvar',
     },
     music: { upload: 'Enviar música', replace: 'Trocar música', hint: 'MP3, M4A, AAC, OGG ou WAV, até {mb} MB. Guardamos só os 2 primeiros minutos (MP3 e WAV). Toca desde a abertura até o fim do convite, e o convidado pode pausar no ícone de música. Use uma música que você tenha direito de compartilhar.', loop: 'Repetir a música', loopHint: 'Ligado: quando acabar, começa de novo. Desligado: toca uma vez só.', errorType: 'Esse arquivo não parece ser um áudio. Envie MP3, M4A, AAC, OGG ou WAV.', errorSize: 'O arquivo passa de {mb} MB. Envie uma versão menor.' },
-    theme: { palette: 'Cores', fonts: 'Tipografia', mark: 'No envelope', all: 'Todos', modelsHint: 'Os modelos de cada evento são combinações prontas. Use qualquer um, de qualquer evento, e depois mude fontes e cores como quiser.' },
+    theme: { palette: 'Cores', fonts: 'Tipografia', mark: 'No envelope', all: 'Todos', modelsHint: 'Os modelos de cada evento são combinações prontas. Use qualquer um, de qualquer evento, e depois mude fontes e cores como quiser.', modelLocked: 'O modelo fica fixo depois de publicar. Fontes e cores você ainda pode mudar.' },
     finish: { paper: 'Acabamento do papel', papers: { smooth: 'Liso', linen: 'Linho', relief: 'Relevo', watercolor: 'Aquarela' }, bands: 'Faixas coloridas', bandTypes: { light: 'Claras', dark: 'Escuras', card: 'Cartão' } },
     couple: { label: 'Casal da ilustração', mixed: 'Noiva e noivo', brides: 'Duas noivas', grooms: 'Dois noivos', soon: 'Em breve neste modelo' },
     light: { label: 'Luz ao abrir', off: 'Sem luz', warm: 'Quente', cool: 'Fria' },

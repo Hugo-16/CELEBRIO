@@ -25,9 +25,11 @@ planos grátis; o Mercado Pago cobra só a taxa de cada venda.
    projetos novos do Supabase não liberam sozinhos e o painel dá "permission denied") e
    `supabase/migrations/0006_whatsapp.sql` (WhatsApp do pagamento e quem aceitou receber
    novidades; no fim do arquivo estão a consulta da lista de remarketing e o comando para
-   tirar da lista quem responder SAIR) e
+   tirar da lista quem responder SAIR),
    `supabase/migrations/0007_convidados_whatsapp.sql` (WhatsApp de cada convidado para o
-   envio guiado do painel; a página do convidado não mostra esse número).
+   envio guiado do painel; a página do convidado não mostra esse número) e
+   `supabase/migrations/0008_convite_pago_fixo.sql` (depois de pago, nomes, data e modelo
+   do convite não mudam mais; o resto continua editável).
 3. Em **Project Settings › API**, copie:
    - **Project URL** (ex.: `https://abcd1234.supabase.co`)
    - **anon public key**

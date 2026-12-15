@@ -252,7 +252,7 @@ const dict: DeepPartial<DictApp> = {
       footer: 'Rodapé',
     },
     emptyDefault: 'Deixe em branco para usar a frase predefinida, já traduzida em todos os idiomas.',
-    main: { dateHint: 'Aparece na capa e na contagem decrescente.' },
+    main: { dateHint: 'Aparece na capa e na contagem decrescente.', locked: 'Os nomes e a data ficam fixos depois de publicar, porque o convite já foi enviado assim.' },
     languages: {
       hint: 'O convite é escrito em {lang}. Ao guardar, traduzimos automaticamente os textos para os idiomas selecionados.',
       review: 'Rever traduções',
@@ -260,7 +260,7 @@ const dict: DeepPartial<DictApp> = {
       pending: 'Será traduzido ao guardar',
     },
     music: { upload: 'Carregar música', replace: 'Trocar música', hint: 'MP3, M4A, AAC, OGG ou WAV, até {mb} MB. Guardamos só os 2 primeiros minutos (MP3 e WAV). Toca desde a abertura até ao fim do convite, e o convidado pode pausar no ícone de música. Use uma música que tenha direito a partilhar.', loop: 'Repetir a música', loopHint: 'Ligado: quando acabar, recomeça. Desligado: toca só uma vez.', errorType: 'Este ficheiro não parece ser um áudio. Envie MP3, M4A, AAC, OGG ou WAV.', errorSize: 'O ficheiro tem mais de {mb} MB. Envie uma versão mais pequena.' },
-    theme: { palette: 'Cores', fonts: 'Tipografia', mark: 'No envelope', all: 'Todos', modelsHint: 'Os modelos de cada evento são combinações prontas. Use qualquer um, de qualquer evento, e depois mude tipos de letra e cores como quiser.' },
+    theme: { palette: 'Cores', fonts: 'Tipografia', mark: 'No envelope', all: 'Todos', modelsHint: 'Os modelos de cada evento são combinações prontas. Use qualquer um, de qualquer evento, e depois mude tipos de letra e cores como quiser.', modelLocked: 'O modelo fica fixo depois de publicar. Tipos de letra e cores ainda pode mudar.' },
     finish: { paper: 'Acabamento do papel', papers: { smooth: 'Liso', linen: 'Linho', relief: 'Relevo', watercolor: 'Aguarela' }, bands: 'Faixas coloridas', bandTypes: { light: 'Claras', dark: 'Escuras', card: 'Cartolina' } },
     couple: { label: 'Casal da ilustração', mixed: 'Noiva e noivo', brides: 'Duas noivas', grooms: 'Dois noivos', soon: 'Em breve neste modelo' },
     light: { label: 'Luz ao abrir', off: 'Sem luz', warm: 'Quente', cool: 'Fria' },

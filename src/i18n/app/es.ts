@@ -252,7 +252,7 @@ const dict: DeepPartial<DictApp> = {
       footer: 'Pie de página',
     },
     emptyDefault: 'Déjalo vacío para usar la frase predeterminada, ya traducida a todos los idiomas.',
-    main: { dateHint: 'Aparece en la portada y en la cuenta regresiva.' },
+    main: { dateHint: 'Aparece en la portada y en la cuenta regresiva.', locked: 'Los nombres y la fecha quedan fijos después de publicar, porque la invitación ya se envió así.' },
     languages: {
       hint: 'La invitación está escrita en {lang}. Al guardar, traducimos automáticamente los textos a los idiomas marcados.',
       review: 'Revisar traducciones',
@@ -260,7 +260,7 @@ const dict: DeepPartial<DictApp> = {
       pending: 'Se traducirá al guardar',
     },
     music: { upload: 'Subir música', replace: 'Cambiar música', hint: 'MP3, M4A, AAC, OGG o WAV, hasta {mb} MB. Guardamos solo los 2 primeros minutos (MP3 y WAV). Suena desde la apertura hasta el final de la invitación, y el invitado puede pausarla con el icono de música. Usa una canción que tengas derecho a compartir.', loop: 'Repetir la música', loopHint: 'Activado: al terminar, vuelve a empezar. Desactivado: suena una sola vez.', errorType: 'Este archivo no parece ser un audio. Sube MP3, M4A, AAC, OGG o WAV.', errorSize: 'El archivo supera los {mb} MB. Sube una versión más pequeña.' },
-    theme: { palette: 'Colores', fonts: 'Tipografía', mark: 'En el sobre', all: 'Todos', modelsHint: 'Los modelos de cada evento son combinaciones listas. Usa cualquiera, de cualquier evento, y luego cambia fuentes y colores como quieras.' },
+    theme: { palette: 'Colores', fonts: 'Tipografía', mark: 'En el sobre', all: 'Todos', modelsHint: 'Los modelos de cada evento son combinaciones listas. Usa cualquiera, de cualquier evento, y luego cambia fuentes y colores como quieras.', modelLocked: 'El modelo queda fijo después de publicar. Aún puedes cambiar fuentes y colores.' },
     finish: { paper: 'Acabado del papel', papers: { smooth: 'Liso', linen: 'Lino', relief: 'Relieve', watercolor: 'Acuarela' }, bands: 'Franjas de color', bandTypes: { light: 'Claras', dark: 'Oscuras', card: 'Cartulina' } },
     couple: { label: 'Pareja de la ilustración', mixed: 'Novia y novio', brides: 'Dos novias', grooms: 'Dos novios', soon: 'Pronto en este modelo' },
     light: { label: 'Luz al abrir', off: 'Sin luz', warm: 'Cálida', cool: 'Fría' },
