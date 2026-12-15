@@ -10,7 +10,6 @@ import { InvitePreviewDialog } from './InvitePreviewDialog'
 import { ArrowRight } from './Icons'
 import { FoldTitle } from './FoldTitle'
 import { PriceAll } from './PriceAll'
-import { formatInvitePrice } from '../lib/price'
 import './Gallery.css'
 
 /** abas: os destaques (os mais bonitos) e cada evento que já tem modelos */
@@ -80,10 +79,7 @@ export function Gallery() {
                 </GlareHover>
               </span>
               <span className="gcard__body">
-                <span className="gcard__top">
-                  <span className="gcard__style">{tx(findCategory(tpl.category)?.name, lang) || styleSummary(tpl)}</span>
-                  <span className="gcard__price">{formatInvitePrice(lang)}</span>
-                </span>
+                <span className="gcard__style">{tx(findCategory(tpl.category)?.name, lang) || styleSummary(tpl)}</span>
                 <span className="gcard__name">{templateTitle(tpl, lang)}</span>
                 <span className="gcard__desc">{tx(tpl.description, lang)}</span>
                 <span className="gcard__cta">
