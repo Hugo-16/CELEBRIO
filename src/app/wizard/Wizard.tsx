@@ -4,16 +4,35 @@ import { templatesByCategory, themes, templateTitle } from '../../content/templa
 import { InviteCard } from '../../components/InviteCard'
 import { LANGS, useLang, useT, type Lang } from '../../i18n'
 import { paths, navigate } from '../../lib/router'
-import { backend, isDemo, type EnvelopeColor, type EnvelopeStyle, type EventFormat, type InviteContent } from '../backend'
+import { backend, isDemo, type EnvelopeColor, type EnvelopeStyle, type EventFormat, type FontPair, type InviteContent, type OpeningLight } from '../backend'
 import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../draft'
 import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
 import { Choice, Chips, ColorList, Field, LivePhone, Toggle, Area } from '../ui'
 import { Flag } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
+import { Logo } from '../../components/Logo'
+import { LanguageSwitcher } from '../../components/LanguageSwitcher'
+import { TypographyEditor } from '../panel/TypographyEditor'
+import { ColorsEditor } from '../panel/ColorsEditor'
+import { refreshMyInvites } from '../myInvites'
+import { checkAudio, MUSIC_ACCEPT } from '../backend/audio'
+import { clearDraftMusic, loadDraftMusic, saveDraftMusic, type DraftMusic } from '../draftMusic'
+import type { ThemeName } from '../../content/templates'
 
 const COUPLE_EVENTS = ['casamento', 'noivado', 'cha-de-panela', 'cha-revelacao']
-const STEPS = ['model', 'people', 'places', 'details'] as const
+/** etapas do menu lateral, na ordem em que a pessoa monta o convite */
+const STEPS = ['model', 'envelope', 'style', 'music', 'people', 'places', 'details'] as const
+type Step = (typeof STEPS)[number]
+const STEP_ICONS: Record<Step, string> = {
+  model: 'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',
+  envelope: 'M3 6h18v12H3zM3 6l9 7 9-7',
+  style: 'M4 20l6-16h1l6 16M7 14h7M19 4v6M16 7h6',
+  music: 'M12.6 21.2 11.4 3.6c-.1-1.6 1.6-1.8 2.2-.6.9 1.7-.1 3.9-2.2 5.7-2.6 2.2-4.1 4-3.8 6.4.3 2.4 2.9 3.6 5.2 2.9 2.2-.7 3.2-3.1 2.1-4.7-1-1.5-3.4-1.6-4.4-.2-.8 1.1-.3 2.6 1 2.9M12.6 21.2c.1 1.3-.9 2.1-2 1.9-.8-.1-1.3-.8-1-1.5',
+  people: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
+  places: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  details: 'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
+}
 
 /**
  * Assistente de criação em 4 passos, sem login. O rascunho fica salvo neste
@@ -26,9 +45,42 @@ export function Wizard({ template, category }: { template?: string; category?: s
   const finishing = window.location.hash.includes('finalizar=1')
   const [draft, setDraft] = useState<Draft>(() => {
     const saved = loadDraft()
-    if (saved && (!template || saved.templateId === template)) return saved
-    return newDraft(lang, template, category)
+    const d = saved && (!template || saved.templateId === template) ? saved : newDraft(lang, template, category)
+    return { ...d, step: Math.min(Math.max(d.step, 0), STEPS.length - 1) }
   })
+  const [visited, setVisited] = useState<Set<number>>(() => new Set(Array.from({ length: draft.step + 1 }, (_, i) => i)))
+  const main = useRef<HTMLDivElement>(null)
+  // música: fica neste navegador até o convite ser criado, e aí vai para o servidor
+  const [music, setMusic] = useState<DraftMusic | null>(null)
+  const [musicUrl, setMusicUrl] = useState('')
+  const [musicErr, setMusicErr] = useState('')
+  const musicInput = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    void loadDraftMusic().then((m) => m && setMusic(m))
+  }, [])
+  useEffect(() => {
+    if (!music) {
+      setMusicUrl('')
+      return
+    }
+    const url = URL.createObjectURL(music.blob)
+    setMusicUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [music])
+  const musicMb = Math.round(backend.musicMaxBytes / (1024 * 1024))
+  const pickMusic = async (file: File | undefined) => {
+    if (!file) return
+    setMusicErr('')
+    try {
+      const { kind, blob } = await checkAudio(file, backend.musicMaxBytes)
+      const m = { blob, name: file.name.replace(/\.[^.]+$/, '') + '.' + kind.ext, type: kind.mime }
+      setMusic(m)
+      await saveDraftMusic(m).catch(() => {})
+    } catch (e) {
+      const code = e instanceof Error ? e.message : ''
+      setMusicErr(code === 'audio-size' ? t('editor.music.errorSize', { mb: musicMb }) : code === 'audio-type' ? t('editor.music.errorType') : t('editor.uploadError'))
+    }
+  }
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const creating = useRef(false)
@@ -51,12 +103,26 @@ export function Wizard({ template, category }: { template?: string; category?: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finishing, user])
 
-  const canNext = [
-    Boolean(draft.templateId),
-    Boolean(c.names[0]?.trim() && (!couple || c.names[1]?.trim()) && c.date),
-    Boolean(c.city.trim() && c.venues.ceremony.name.trim()),
-    true,
-  ][draft.step]
+  // o que cada etapa exige antes de salvar (as outras são opcionais)
+  const valid: Record<Step, boolean> = {
+    model: Boolean(draft.templateId),
+    envelope: true,
+    style: true,
+    music: true,
+    people: Boolean(c.names[0]?.trim() && (!couple || c.names[1]?.trim()) && c.date),
+    places: Boolean(c.city.trim() && c.venues.ceremony.name.trim()),
+    details: true,
+  }
+  const step = STEPS[draft.step]
+  const canNext = valid[step]
+
+  const go = (i: number) => {
+    setError('')
+    set({ step: i })
+    setVisited((v) => new Set(v).add(i))
+    main.current?.scrollTo?.({ top: 0 })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   async function create() {
     if (creating.current) return
@@ -71,7 +137,20 @@ export function Wizard({ template, category }: { template?: string; category?: s
         languages: INVITE_TRANSLATION ? draft.languages : [draft.baseLang],
         content: draft.content,
       })
+      // a música escolhida na criação vai junto (se falhar, dá para enviar de novo no painel)
+      // (volta do login: a tela acabou de abrir e ainda pode não ter lido a música guardada)
+      const song = music ?? (await loadDraftMusic())
+      if (song) {
+        try {
+          const custom = await backend.uploadMusic(inv.id, new File([song.blob], song.name, { type: song.type }))
+          await backend.invites.update(inv.id, { content: { ...inv.content, music: { ...inv.content.music, custom } } })
+        } catch {
+          /* segue sem a música */
+        }
+        await clearDraftMusic()
+      }
       clearDraft()
+      refreshMyInvites()
       navigate(paths.panel(inv.id))
     } catch (e) {
       setError(t('common.error') + (import.meta.env.DEV ? ` (${(e as Error).message})` : ''))
@@ -81,6 +160,13 @@ export function Wizard({ template, category }: { template?: string; category?: s
   }
 
   const finish = () => {
+    // falta algo obrigatório: leva para a etapa e explica
+    const missing = STEPS.findIndex((s) => !valid[s])
+    if (missing >= 0) {
+      go(missing)
+      setError(t('wizard.missing', { step: t(`wizard.steps.${STEPS[missing]}`) }))
+      return
+    }
     if (user) void create()
     else navigate(paths.signin(paths.create() + '?finalizar=1'))
   }
@@ -93,34 +179,90 @@ export function Wizard({ template, category }: { template?: string; category?: s
       templateId: draft.templateId || models[0]?.id || '',
       baseLang: draft.baseLang,
       languages: INVITE_TRANSLATION ? draft.languages : [draft.baseLang],
-      content: draft.content,
+      content: musicUrl ? { ...draft.content, music: { ...draft.content.music, custom: musicUrl } } : draft.content,
       translations: {},
       openLink: false,
       paid: false,
       showTables: false,
       tables: [],
     }),
-    [draft, models],
+    [draft, models, musicUrl],
   )
   const [replay, setReplay] = useState(0)
 
+  const name = user ? (user.name || user.email.split('@')[0]).split(/\s+/)[0] : ''
+
   return (
-    <section className="wiz container">
-      <div className="wiz__main">
+    <div className="crt">
+      <header className="crt__top">
+        <a href="#inicio" className="crt__brand" aria-label={t('wizard.backHome')}>
+          <Logo />
+        </a>
+        <span className="crt__title">{t('wizard.docTitle')}</span>
+        <span className="crt__spacer" />
+        <LanguageSwitcher className="crt__lang" />
+        {user ? (
+          <a href={paths.profile()} className="crt__user" title={user.email}>
+            {user.avatar ? <img src={user.avatar} alt="" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
+            <span className="visually-hidden">{t('site.header.profile')}</span>
+          </a>
+        ) : null}
+        <a href={paths.events()} className="crt__exit">
+          {t('wizard.exit')}
+        </a>
+      </header>
+
+      <nav className="crt__steps" aria-label={t('wizard.stepsNav')}>
+        <p className="crt__steps-title">{t('wizard.title')}</p>
+        <ol>
+          {STEPS.map((s, i) => {
+            const done = visited.has(i) && valid[s] && i !== draft.step
+            return (
+              <li key={s}>
+                <button
+                  type="button"
+                  className={`crt__step ${i === draft.step ? 'is-active' : ''} ${done ? 'is-done' : ''}`}
+                  aria-current={i === draft.step ? 'step' : undefined}
+                  onClick={() => go(i)}
+                >
+                  <span className="crt__step-icon" aria-hidden="true">
+                    {done ? (
+                      <svg viewBox="0 0 24 24">
+                        <path d="M5 12l5 5 9-10" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24">
+                        <path d={STEP_ICONS[s]} />
+                      </svg>
+                    )}
+                  </span>
+                  <span className="crt__step-text">
+                    <span className="crt__step-n">{t('wizard.stepOf', { n: i + 1, total: STEPS.length })}</span>
+                    <span className="crt__step-label">{t(`wizard.steps.${s}`)}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="crt__steps-tip">{t('wizard.lead')}</p>
+      </nav>
+
+      <div className="crt__main" ref={main}>
         <header className="wiz__head">
-          <h1 className="wiz__title">{t('wizard.title')}</h1>
-          <p className="wiz__lead">{t('wizard.lead')}</p>
-          <div className="wiz__bar" aria-hidden="true">
+          <p className="wiz__step">
+            {t('wizard.stepOf', { n: draft.step + 1, total: STEPS.length })}: {t(`wizard.steps.${step}`)}
+          </p>
+          <h1 className="wiz__title">{t(`wizard.heads.${step}.title`)}</h1>
+          <p className="wiz__lead">{t(`wizard.heads.${step}.lead`)}</p>
+          <div className="wiz__bar" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${STEPS.length}, 1fr)` }}>
             {STEPS.map((s, i) => (
               <span key={s} className={i <= draft.step ? 'is-on' : ''} />
             ))}
           </div>
-          <p className="wiz__step">
-            {t('wizard.stepOf', { n: draft.step + 1, total: STEPS.length })}: {t(`wizard.steps.${STEPS[draft.step]}`)}
-          </p>
         </header>
 
-        {draft.step === 0 && (
+        {step === 'model' && (
           <div className="wiz__body">
             <fieldset className="chips">
               <legend className="fld__label">{t('wizard.model.event')}</legend>
@@ -163,6 +305,12 @@ export function Wizard({ template, category }: { template?: string; category?: s
               </div>
             </div>
 
+            <p className="wiz__tip">{t('wizard.model.tip')}</p>
+          </div>
+        )}
+
+        {step === 'envelope' && (
+          <div className="wiz__body">
             <Choice<EnvelopeStyle>
               label={t('wizard.model.envelope')}
               value={c.envelope.style}
@@ -182,11 +330,110 @@ export function Wizard({ template, category }: { template?: string; category?: s
                 ]}
               />
             )}
-            <p className="wiz__tip">{t('wizard.model.tip')}</p>
+            {c.envelope.style !== 'none' && (
+              <>
+                <Choice<'initials' | 'names' | 'none'>
+                  label={t('editor.theme.mark')}
+                  value={c.envelope.mark}
+                  onChange={(mark) => setC({ envelope: { ...c.envelope, mark } })}
+                  options={(['initials', 'names', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.mark.${v}`) }))}
+                />
+                <Choice<OpeningLight>
+                  label={t('editor.light.label')}
+                  value={c.envelope.light}
+                  onChange={(light) => setC({ envelope: { ...c.envelope, light } })}
+                  columns={3}
+                  options={(['off', 'warm', 'cool'] as const).map((v) => ({ value: v, label: t(`editor.light.${v}`) }))}
+                />
+                <div>
+                  <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
+                    {t('editor.replay')}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 
-        {draft.step === 1 && (
+        {step === 'style' && (
+          <div className="wiz__body">
+            <Choice<FontPair>
+              label={t('editor.typography.base')}
+              value={c.fonts}
+              onChange={(fonts) => setC({ fonts })}
+              options={(['classic', 'modern', 'romantic'] as const).map((v) => ({ value: v, label: t(`fonts.${v}`) }))}
+            />
+            <TypographyEditor value={c.typography} names={c.names} onChange={(typography) => setC({ typography })} />
+            <h2 className="wiz__sub">{t('wizard.style.colors')}</h2>
+            <Choice<ThemeName>
+              label={t('editor.theme.palette')}
+              value={c.palette}
+              onChange={(palette) => setC({ palette, colors: { paper: '', ink: '', accent: '', soft: '' } })}
+              columns={3}
+              options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
+            />
+            <ColorsEditor value={c.colors} onChange={(colors) => setC({ colors })} />
+          </div>
+        )}
+
+        {step === 'music' && (
+          <div className="wiz__body">
+            <div className="wiz-music">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="wiz-music__clef">
+                <path d={STEP_ICONS.music} />
+              </svg>
+              <div className="wiz-music__body">
+                {music ? (
+                  <>
+                    <strong className="wiz-music__name">{music.name}</strong>
+                    <audio src={musicUrl} controls preload="metadata" data-testid="wiz-audio" />
+                  </>
+                ) : (
+                  <p className="wiz-music__empty">{t('wizard.music.empty')}</p>
+                )}
+                <div className="wiz-music__actions">
+                  <button type="button" className="btn btn--primary btn--small" onClick={() => musicInput.current?.click()}>
+                    {music ? t('editor.music.replace') : t('editor.music.upload')}
+                  </button>
+                  {music && (
+                    <button
+                      type="button"
+                      className="btn btn--small"
+                      onClick={() => {
+                        setMusic(null)
+                        void clearDraftMusic()
+                      }}
+                    >
+                      {t('common.remove')}
+                    </button>
+                  )}
+                </div>
+                <input
+                  ref={musicInput}
+                  type="file"
+                  accept={MUSIC_ACCEPT}
+                  hidden
+                  data-testid="wiz-music-upload"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    e.target.value = ''
+                    void pickMusic(f)
+                  }}
+                />
+              </div>
+            </div>
+            {musicErr && (
+              <p className="fld__hint fld__hint--err" role="alert">
+                {musicErr}
+              </p>
+            )}
+            <p className="fld__hint">{t('editor.music.hint', { mb: musicMb })}</p>
+            <Toggle label={t('editor.music.loop')} hint={t('editor.music.loopHint')} checked={c.music.loop} onChange={(loop) => setC({ music: { ...c.music, loop } })} />
+            <p className="wiz__tip">{t('wizard.music.tip')}</p>
+          </div>
+        )}
+
+        {step === 'people' && (
           <div className="wiz__body">
             <div className="wiz__row">
               <Field label={couple ? t('wizard.people.name1') : t('wizard.people.name')} required value={c.names[0] ?? ''} onChange={(v) => setC({ names: [v, c.names[1] ?? ''] })} autoComplete="given-name" />
@@ -212,7 +459,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
           </div>
         )}
 
-        {draft.step === 2 && (
+        {step === 'places' && (
           <div className="wiz__body">
             <Field label={t('wizard.places.city')} required value={c.city} onChange={(city) => setC({ city })} placeholder={t('wizard.places.cityPh')} />
             <h2 className="wiz__sub">{t('invite.venues.ceremony')}</h2>
@@ -235,7 +482,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
           </div>
         )}
 
-        {draft.step === 3 && (
+        {step === 'details' && (
           <div className="wiz__body">
             <h2 className="wiz__sub">{t('invite.dress.title')}</h2>
             <Field label={t('wizard.details.dressTitle')} value={c.dress.title} onChange={(title) => setC({ dress: { ...c.dress, title } })} placeholder={t('wizard.details.dressTitlePh')} />
@@ -263,7 +510,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
         {error && <p className="wiz__error">{error}</p>}
         <div className="wiz__nav">
           {draft.step > 0 ? (
-            <button type="button" className="btn" onClick={() => set({ step: draft.step - 1 })}>
+            <button type="button" className="btn" onClick={() => go(draft.step - 1)}>
               {t('common.back')}
             </button>
           ) : (
@@ -272,7 +519,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
             </a>
           )}
           {draft.step < STEPS.length - 1 ? (
-            <button type="button" className="btn btn--primary" disabled={!canNext} onClick={() => set({ step: draft.step + 1 })}>
+            <button type="button" className="btn btn--primary" disabled={!canNext} onClick={() => go(draft.step + 1)}>
               {t('common.next')}
             </button>
           ) : (
@@ -284,7 +531,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
         {isDemo && <p className="wiz__demo">{t('common.demoMode')}</p>}
       </div>
 
-      <aside className="wiz__preview" aria-label={t('wizard.preview')}>
+      <aside className="crt__preview" aria-label={t('wizard.preview')}>
         <LivePhone
           footer={
             <div className="livephone__actions">
@@ -299,6 +546,6 @@ export function Wizard({ template, category }: { template?: string; category?: s
           <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} />
         </LivePhone>
       </aside>
-    </section>
+    </div>
   )
 }

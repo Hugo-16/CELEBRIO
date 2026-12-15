@@ -25,6 +25,7 @@ export type Route =
   | { name: 'preview'; inviteId: string }
   | { name: 'legal'; doc: 'privacy' | 'terms'; section?: string }
   | { name: 'account' }
+  | { name: 'profile' }
 
 export const PANEL_SECTIONS = ['inicio', 'convite', 'parceiro', 'convidados', 'confirmacoes', 'mesas', 'fotos', 'pagamento'] as const
 export type PanelSection = (typeof PANEL_SECTIONS)[number]
@@ -57,6 +58,8 @@ export function parseHash(hash: string): Route {
       return { name: 'legal', doc: 'terms', section: q.get('secao') ?? undefined }
     case 'minha-conta':
       return { name: 'account' }
+    case 'perfil':
+      return { name: 'profile' }
     case 'previa':
       if (parts[1]) return { name: 'preview', inviteId: parts[1] }
       return { name: 'home' }
@@ -95,6 +98,7 @@ export const paths = {
   privacy: (section?: string) => `#/privacidade${section ? `?secao=${section}` : ''}`,
   terms: () => '#/termos',
   account: () => '#/minha-conta',
+  profile: () => '#/perfil',
 }
 
 /** Link absoluto (para compartilhar) de uma rota do site */
@@ -119,6 +123,7 @@ export function routeKey(route: Route) {
     case 'create':
     case 'signin':
     case 'account':
+    case 'profile':
       return route.name
     case 'legal':
       return `legal/${route.doc}`

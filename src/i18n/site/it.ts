@@ -30,6 +30,8 @@ const dict: DeepPartial<DictSite> = {
       signIn: 'Accedi',
       hello: 'Ciao, {name}',
       myInvites: 'I miei inviti',
+      profile: 'Il mio profilo',
+      seeInvites: 'Vedi i miei inviti',
     },
     styles: {
       classico: 'Classico',

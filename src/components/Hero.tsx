@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
 import { useT } from '../i18n'
 import { paths } from '../lib/router'
+import { useMyInvites } from '../app/myInvites'
 import { findTemplate, templateTitle, templates } from '../content/templates'
 import { gsap, isTouchDevice, motion, prefersReducedMotion, useGSAP } from '../lib/motion'
 import { InviteCard } from './InviteCard'
@@ -18,6 +19,7 @@ export function Hero() {
   const main = findTemplate('laco-cetim') ?? templates[0]
   const reduced = useReducedMotion()
   const t = useT()
+  const { hasInvites } = useMyInvites()
 
   // título da aba na página inicial, no idioma atual
   useEffect(() => {
@@ -64,8 +66,8 @@ export function Hero() {
           </h1>
           <p className="hero__lead">{t('site.hero.lead')}</p>
           <div className="hero__actions">
-            <a href={paths.events()} className="btn btn--primary">
-              {t('site.hero.primaryCta')}
+            <a href={hasInvites ? paths.profile() : paths.events()} className="btn btn--primary">
+              {hasInvites ? t('site.header.seeInvites') : t('site.hero.primaryCta')}
               <ArrowRight />
             </a>
             <a href="#como-funciona" className="btn hero__secondary">

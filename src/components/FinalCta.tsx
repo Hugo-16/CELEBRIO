@@ -1,12 +1,14 @@
 import { siteConfig } from '../config/site'
 import { useT } from '../i18n'
 import { paths } from '../lib/router'
+import { useMyInvites } from '../app/myInvites'
 import { Ornament } from './Ornament'
 import { ArrowRight } from './Icons'
 import './FinalCta.css'
 
 export function FinalCta() {
   const t = useT()
+  const { hasInvites } = useMyInvites()
   return (
     <section className="section final" aria-labelledby="final-title">
       <div className="container">
@@ -17,8 +19,8 @@ export function FinalCta() {
           </h2>
           <p className="final__text">{t('site.finalCta.text')}</p>
           <div className="final__actions">
-            <a href={paths.events()} className="btn btn--primary">
-              {t('site.finalCta.primary')}
+            <a href={hasInvites ? paths.profile() : paths.events()} className="btn btn--primary">
+              {hasInvites ? t('site.header.seeInvites') : t('site.finalCta.primary')}
               <ArrowRight />
             </a>
             {siteConfig.launchSignupUrl && (

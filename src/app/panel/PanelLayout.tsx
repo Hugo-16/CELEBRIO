@@ -198,6 +198,9 @@ function UserMenu({ name, avatar }: { name: string; avatar: string }) {
       {open && (
         <div className="pnl__menu" role="menu">
           <p>{name}</p>
+          <a role="menuitem" href={paths.profile()}>
+            {t('profile.title')}
+          </a>
           <a role="menuitem" href={paths.panel()}>
             {t('panel.myInvites')}
           </a>

@@ -591,16 +591,14 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       )}
       {opened && c.music.custom && (
         <button type="button" className={`iv-music ${playing ? 'is-playing' : ''}`} aria-label={playing ? t('invite.musicPause') : t('invite.musicPlay')} aria-pressed={playing} onClick={toggleMusic}>
-          <svg viewBox="0 0 20 20" aria-hidden="true" className="iv-music__note">
-            <path d="M8 14.5V4.5l8-1.8v10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-            <ellipse cx="6" cy="14.6" rx="2.2" ry="1.7" fill="currentColor" />
-            <ellipse cx="14" cy="12.8" rx="2.2" ry="1.7" fill="currentColor" />
+          {/* clave de sol: parada quando toca, cortada quando está no mudo */}
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="iv-music__clef">
+            <path d="M12.6 21.2 11.4 3.6c-.1-1.6 1.6-1.8 2.2-.6.9 1.7-.1 3.9-2.2 5.7-2.6 2.2-4.1 4-3.8 6.4.3 2.4 2.9 3.6 5.2 2.9 2.2-.7 3.2-3.1 2.1-4.7-1-1.5-3.4-1.6-4.4-.2-.8 1.1-.3 2.6 1 2.9" />
+            <path d="M12.6 21.2c.1 1.3-.9 2.1-2 1.9-.8-.1-1.3-.8-1-1.5" />
+            <circle cx="10.4" cy="21.3" r=".9" className="iv-music__dot" />
+            <path className="iv-music__cut-bg" d="M4.5 4.5l15 15" />
+            <path className="iv-music__cut" d="M4.5 4.5l15 15" />
           </svg>
-          <span className="iv-music__bars" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
         </button>
       )}
       {banner}
