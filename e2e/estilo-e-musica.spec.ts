@@ -248,7 +248,7 @@ test('programa, seções numeradas, capa e locais', async ({ page }) => {
   // programa: estilo, título e linha acima
   await openPanel(page, 'Programa')
   const progPanel = page.locator('section.acc.is-open').filter({ hasText: 'Programa' })
-  await progPanel.locator('input[type=time]').first().fill('16:00')
+  await progPanel.locator('.pk__input').first().fill('16:00')
   await page.getByRole('radio', { name: 'Cartões com ícones' }).click()
   await page.locator('section.acc.is-open').filter({ hasText: 'Programa' }).getByRole('textbox', { name: 'Título da seção' }).fill('Nosso dia')
   await page.getByRole('textbox', { name: 'Linha pequena acima do título' }).fill('Sábado à tarde')

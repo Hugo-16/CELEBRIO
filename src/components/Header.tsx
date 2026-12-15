@@ -5,6 +5,7 @@ import { useLang, useT } from '../i18n'
 import { Logo } from './Logo'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Close, Menu } from './Icons'
+import { AccountMenu } from './AccountMenu'
 import { useSession } from '../app/session'
 import { useMyInvites } from '../app/myInvites'
 import './Header.css'
@@ -22,7 +23,7 @@ function firstName(name: string, email: string) {
 }
 
 /** "Entrar" para visitantes; avatar e primeiro nome (leva ao painel) para quem está logado */
-function AccountLink({ onClick }: { onClick?: () => void }) {
+function AccountLink({ onClick, menu = false }: { onClick?: () => void; menu?: boolean }) {
   const t = useT()
   const { user } = useSession()
   if (!user) {
@@ -33,6 +34,20 @@ function AccountLink({ onClick }: { onClick?: () => void }) {
     )
   }
   const name = firstName(user.name, user.email)
+  // na barra do computador: a foto abre um menu pequeno (perfil, convites, sair)
+  if (menu)
+    return (
+      <AccountMenu name={user.name} email={user.email} className="header__acct">
+        {user.avatar ? (
+          <img className="header__avatar" src={user.avatar} alt="" referrerPolicy="no-referrer" />
+        ) : (
+          <span className="header__avatar" aria-hidden="true">
+            {name.charAt(0)}
+          </span>
+        )}
+        <span className="header__user-short">{name}</span>
+      </AccountMenu>
+    )
   return (
     <a href={paths.profile()} className="header__signin header__user" onClick={onClick} title={`${t('site.header.profile')} · ${user.email}`}>
       {user.avatar ? (
@@ -238,7 +253,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
 
         <div className="header__actions">
           <LanguageSwitcher className="header__lang" />
-          <AccountLink />
+          <AccountLink menu />
           {showChooseCta && (
             <a href={paths.home('modelos')} className="btn btn--primary header__cta">
               {t('site.header.cta')}

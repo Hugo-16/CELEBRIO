@@ -86,3 +86,48 @@ test('editor: o celular rola até a parte que está sendo editada', async ({ pag
   await expect.poll(top).toBeLessThan(20)
   expect(errors).toEqual([])
 })
+
+test('calendário e horário do site, prévia em todas as partes e menu do perfil', async ({ page }) => {
+  const errors = collectErrors(page)
+  const id = await createInviteThroughWizard(page, { email: 'calendario@exemplo.com' })
+  await page.goto(`#/painel/${id}/convite`)
+
+  // calendário próprio: abre no mês da data escolhida e troca o dia com um toque
+  await page.getByRole('button', { name: 'Abrir calendário' }).first().click()
+  const cal = page.getByRole('dialog', { name: 'Abrir calendário' })
+  await expect(cal.locator('.pk-title')).toHaveText(/outubro 2027/i)
+  await cal.locator('[data-day="30"]').click()
+  await expect(cal).toHaveCount(0)
+  await expect(page.getByLabel('Data do evento')).toHaveValue('30/10/2027')
+  // digitar no formato do Brasil também vale
+  await page.getByLabel('Data do evento').fill('01/11/2027')
+  await page.getByLabel('Cidade ou região').click()
+  await expect(page.getByLabel('Data do evento')).toHaveValue('01/11/2027')
+
+  // a contagem regressiva (antes sem para onde rolar) e uma parte vazia também levam o celular até elas
+  const scroll = page.locator('.ed__preview .iv__scroll')
+  const top = () => scroll.evaluate((el) => el.scrollTop)
+  await openEditorPanel(page, 'Contagem regressiva')
+  await expect.poll(top).toBeGreaterThan(100)
+  await expect(page.locator('.ed__preview [data-sec="countdown"]')).toHaveCount(1)
+  await openEditorPanel(page, 'Nossa história')
+  await expect(page.locator('.ed__preview .iv-ghost[data-sec="story"]')).toContainText('ainda está vazia')
+
+  // horário: lista de horas e minutos
+  await openEditorPanel(page, 'Locais')
+  await page.locator('section.acc.is-open').filter({ hasText: 'Locais' }).getByRole('button', { name: 'Escolher horário' }).first().click()
+  const clock = page.getByRole('dialog', { name: 'Escolher horário' })
+  await clock.getByRole('option', { name: '17' }).click()
+  await clock.getByRole('option', { name: '30' }).click()
+  await expect(clock).toHaveCount(0)
+  await expect(page.locator('section.acc.is-open').filter({ hasText: 'Locais' }).locator('.pk__input').first()).toHaveValue('17:30')
+
+  // a foto do perfil abre um menu pequeno
+  await page.getByRole('button', { name: 'Menu da conta' }).click()
+  const menu = page.locator('.acct__menu')
+  await expect(menu).toContainText('calendario@exemplo.com')
+  await expect(menu.getByRole('link', { name: 'Meu perfil' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  expect(errors).toEqual([])
+})

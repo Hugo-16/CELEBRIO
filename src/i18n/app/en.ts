@@ -3,6 +3,7 @@ import type { DeepPartial } from '../types'
 
 const dict: DeepPartial<DictApp> = {
   common: {
+    pick: { openDate: 'Open calendar', openTime: 'Choose time', prev: 'Previous month', next: 'Next month', today: 'Today', clear: 'Clear', hours: 'Hours', minutes: 'Minutes', datePh: 'mm/dd/yyyy' },
     skip: 'Skip to content',
     language: 'Language',
     save: 'Save',
@@ -512,6 +513,7 @@ const dict: DeepPartial<DictApp> = {
     },
   },
   invite: {
+    ghost: { empty: 'This part is still empty. Fill it in on the side and it shows up here.', hidden: 'This part is hidden in the invitation. Show it again in “Section order”.' },
     envelope: { tap: 'Tap to open', skip: 'Skip' },
     scroll: 'Scroll',
     nav: { label: 'Invitation sections', home: 'Home', venue: 'Venue', rsvp: 'RSVP', photos: 'Photos' },

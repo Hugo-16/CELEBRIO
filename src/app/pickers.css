@@ -1,0 +1,197 @@
+/* data e horário com a cara da Celebrio */
+.pk {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.pk__input {
+  padding-right: 2.8rem;
+}
+.pk__btn {
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--pk-accent, var(--wine));
+  cursor: pointer;
+}
+.pk__btn:hover,
+.pk__btn[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--pk-accent, var(--wine)) 10%, transparent);
+}
+.pk__btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pk-pop {
+  --pk-accent: var(--wine);
+  position: fixed;
+  z-index: 1000;
+  width: 300px;
+  padding: 0.8rem;
+  border-radius: 16px;
+  border: 1px solid var(--line, rgba(57, 65, 138, 0.16));
+  background: var(--paper, #fefbf6);
+  color: var(--ink, #292f63);
+  box-shadow: 0 24px 48px -20px rgba(41, 47, 99, 0.45);
+  font-family: var(--font-sans);
+  animation: pk-in 160ms ease-out;
+}
+.pk-pop.is-up {
+  translate: 0 -100%;
+}
+@keyframes pk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-pop {
+    animation: none;
+  }
+}
+.pk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.pk-title {
+  font: 500 1.2rem/1.2 var(--font-serif);
+  text-transform: capitalize;
+}
+.pk-nav {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong, rgba(57, 65, 138, 0.34));
+  border-radius: 50%;
+  background: none;
+  color: var(--pk-accent);
+  font: 400 1.2rem/1 var(--font-serif);
+  cursor: pointer;
+}
+.pk-nav:hover {
+  background: color-mix(in srgb, var(--pk-accent) 10%, transparent);
+}
+.pk-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.pk-wd {
+  padding: 0.3rem 0;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft, #39418a);
+}
+.pk-day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 500 0.9rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.pk-day:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pk-accent) 12%, transparent);
+}
+.pk-day.is-today {
+  box-shadow: inset 0 0 0 1px var(--pk-accent);
+}
+.pk-day.is-sel {
+  background: var(--pk-accent);
+  color: #fff;
+}
+.pk-day:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.pk-day:focus-visible,
+.pk-opt:focus-visible,
+.pk-foot button:focus-visible,
+.pk-nav:focus-visible {
+  outline: 2px solid var(--pk-accent);
+  outline-offset: 1px;
+}
+.pk-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line, rgba(57, 65, 138, 0.16));
+}
+.pk-foot button {
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--pk-accent);
+  font: 600 0.85rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.pk-foot button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pk-accent) 10%, transparent);
+}
+.pk-foot button:disabled {
+  opacity: 0.4;
+}
+.pk-foot .pk-ok {
+  background: var(--pk-accent);
+  color: #fff;
+}
+.pk-foot .pk-ok:hover {
+  background: color-mix(in srgb, var(--pk-accent) 85%, #000);
+}
+
+/* horário: duas colunas que rolam (horas e minutos) */
+.pk-pop--time {
+  width: 200px;
+}
+.pk-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+.pk-col {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  max-height: 210px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pk-opt {
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: 500 0.95rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pk-opt:hover {
+  background: color-mix(in srgb, var(--pk-accent) 12%, transparent);
+}
+.pk-opt.is-sel {
+  background: var(--pk-accent);
+  color: #fff;
+}

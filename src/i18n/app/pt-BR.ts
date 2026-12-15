@@ -1,6 +1,7 @@
 /** Textos da plataforma (criação, painel e convite) em português do Brasil. Define as chaves. */
 const dict = {
   common: {
+    pick: { openDate: 'Abrir calendário', openTime: 'Escolher horário', prev: 'Mês anterior', next: 'Próximo mês', today: 'Hoje', clear: 'Limpar', hours: 'Horas', minutes: 'Minutos', datePh: 'dd/mm/aaaa' },
     skip: 'Pular para o conteúdo',
     language: 'Idioma',
     save: 'Salvar',
@@ -510,6 +511,7 @@ const dict = {
     },
   },
   invite: {
+    ghost: { empty: 'Esta parte ainda está vazia. Preencha ao lado e ela aparece aqui no convite.', hidden: 'Esta parte está escondida no convite. Mostre de novo em “Ordem das seções”.' },
     envelope: { tap: 'Toque para abrir', skip: 'Pular' },
     scroll: 'Role',
     nav: { label: 'Seções do convite', home: 'Início', venue: 'Local', rsvp: 'Confirmar', photos: 'Fotos' },

@@ -1,0 +1,101 @@
+.acct {
+  position: relative;
+}
+.acct__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.3rem 0.15rem 0.15rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--wine);
+  font: 500 0.92rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.acct__btn:hover,
+.acct__btn[aria-expanded='true'] {
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+.acct__btn:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+.acct__chev {
+  width: 0.75rem;
+  height: 0.75rem;
+  transition: transform 200ms;
+}
+.acct__btn[aria-expanded='true'] .acct__chev {
+  transform: rotate(180deg);
+}
+.acct__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 60;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 2rem));
+  display: grid;
+  padding: 0.45rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow-lift, 0 18px 40px -16px rgba(41, 47, 99, 0.35));
+  animation: acct-in 180ms ease-out;
+}
+@keyframes acct-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acct__menu {
+    animation: none;
+  }
+}
+.acct__who {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem 0.65rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--line);
+  font: 400 0.8rem/1.3 var(--font-sans);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.acct__who strong {
+  font: 500 1.05rem/1.2 var(--font-serif);
+  color: var(--ink);
+}
+.acct__menu nav {
+  display: grid;
+}
+.acct__menu a,
+.acct__out {
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+  font: 400 0.9rem/1.3 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.acct__menu a:hover,
+.acct__out:hover,
+.acct__menu a:focus-visible,
+.acct__out:focus-visible {
+  background: color-mix(in srgb, var(--wine) 8%, transparent);
+  outline: none;
+}
+.acct__out {
+  margin-top: 0.3rem;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+  color: var(--wine);
+}
