@@ -64,3 +64,25 @@ test('painel enxuto: 4 itens, abas, Publicar no topo e excluir só rascunho', as
 
   expect(errors).toEqual([])
 })
+
+test('editor: o celular rola até a parte que está sendo editada', async ({ page }) => {
+  const errors = collectErrors(page)
+  const id = await createInviteThroughWizard(page, { email: 'previa@exemplo.com' })
+  await page.goto(`#/painel/${id}/convite`)
+  const scroll = page.locator('.ed__preview .iv__scroll')
+  await expect(scroll).toBeVisible()
+  const top = () => scroll.evaluate((el) => el.scrollTop)
+  expect(await top()).toBe(0)
+
+  // abrir "Locais" leva a prévia até os locais
+  await openEditorPanel(page, 'Locais')
+  await expect.poll(top).toBeGreaterThan(100)
+  // os locais ficam no topo da tela do celular
+  const gap = () => scroll.evaluate((el) => Math.abs(el.querySelector('[data-sec="venues"]')!.getBoundingClientRect().top - el.getBoundingClientRect().top))
+  await expect.poll(gap).toBeLessThan(40)
+
+  // voltar às informações principais leva de volta à capa
+  await page.getByLabel('Cidade ou região').click()
+  await expect.poll(top).toBeLessThan(20)
+  expect(errors).toEqual([])
+})

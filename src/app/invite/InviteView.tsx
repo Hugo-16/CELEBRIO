@@ -34,6 +34,8 @@ type Props = {
   /** mudo controlado de fora (botão de som acima do celular da página inicial) */
   muted?: boolean
   onMutedChange?: (muted: boolean) => void
+  /** no editor: rola a prévia até a parte que está sendo editada (data-sec; n muda a cada pedido) */
+  focus?: { sec: string; n: number }
 }
 
 const NAV: { id: string; key: string }[] = [
@@ -97,7 +99,7 @@ function Rings() {
 const sectionAnchor: Partial<Record<SectionId, string>> = { venues: 'local', rsvp: 'confirmar', photos: 'fotos' }
 
 /** Convite que o convidado abre no celular (também usado na prévia do editor) */
-export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey = 0, onSubmitRsvp, onUploadPhoto, loadPhotos, banner, muted: mutedProp, onMutedChange }: Props) {
+export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey = 0, onSubmitRsvp, onUploadPhoto, loadPhotos, banner, muted: mutedProp, onMutedChange, focus }: Props) {
   const t = useT(lang)
   const c = useMemo(() => safeContent(invite.content), [invite.content])
   const template: InviteTemplate | undefined = findTemplate(invite.templateId)
@@ -183,6 +185,17 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     const el = scroller.current?.querySelector<HTMLElement>(`[data-sec="${id}"]`)
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+  // editor: a prévia acompanha a seção que está sendo editada, sem mexer na rolagem da página
+  useEffect(() => {
+    const root = scroller.current
+    if (!focus || !root) return
+    const el = root.querySelector<HTMLElement>(`[data-sec="${focus.sec}"]`)
+    if (!el) return
+    const box = root.getBoundingClientRect()
+    const scale = root.clientHeight ? box.height / root.clientHeight : 1 // o celular pode estar reduzido
+    const top = root.scrollTop + (el.getBoundingClientRect().top - box.top) / (scale || 1)
+    root.scrollTo({ top: Math.max(0, top - 8), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [focus])
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
@@ -589,7 +602,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         </div>
         {cover}
         {rendered.map(([id, el]) => cloneElement(el, { 'data-sec': id } as Record<string, string>))}
-        <footer className={`iv-foot ${c.footer.media ? 'iv-foot--media' : ''}`}>
+        <footer className={`iv-foot ${c.footer.media ? 'iv-foot--media' : ''}`} data-sec="footer">
           {c.footer.media && <FootMedia src={c.footer.media} />}
           {c.decor.footer === 'hide' ? null : c.decor.footer ? <DecorImg src={c.decor.footer} className="iv-foot__ornament" /> : template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
           {c.logo.mode === 'custom' && <img src={c.logo.image} alt="" className="iv-foot__logo" />}

@@ -207,6 +207,7 @@ const dict = {
     userMenu: 'Menu da conta',
     signOut: 'Sair',
     dash: {
+      when: { days: 'Faltam {n} dias', day: 'Falta 1 dia', today: 'É hoje!', past: 'Celebração realizada' },
       title: 'Seu convite',
       next: 'Próximo passo',
       view: 'Ver o convite',
@@ -331,6 +332,7 @@ const dict = {
     share: 'Envie este link para a pessoa entrar com o e-mail que você cadastrou:',
   },
   guests: {
+    intro: { title: 'Em três passos', steps: ['Adicione um convite por família, casal ou pessoa, ou importe uma planilha.', 'Depois de publicar, envie a cada um o link pessoal pelo WhatsApp.', 'Acompanhe quem confirmou em Respostas.'] },
     lead: 'Crie convites e envie a cada convidado o seu link pessoal.',
     add: 'Adicionar convite',
     editTitle: 'Editar convite',
@@ -456,6 +458,8 @@ const dict = {
     capacity: 'Lugares',
   },
   photos: {
+    how: { title: 'Como funciona o álbum', steps: ['No dia, os convidados abrem o álbum pelo convite ou pelo QR code nas mesas.', 'Cada um envia as fotos pelo celular, sem instalar nada.', 'Vocês veem e baixam todas as fotos aqui.'] },
+    sample: 'Exemplo',
     locked: 'O álbum de fotos dos convidados abre quando o convite for publicado.',
     lead: 'No dia do evento, cada convidado envia as fotos pelo convite ou pelo QR code nas mesas, sem instalar nada.',
     qr: 'Imprima este QR code nos cartões das mesas: ele abre o convite direto no álbum.',

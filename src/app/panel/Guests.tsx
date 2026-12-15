@@ -8,6 +8,8 @@ import { Toggle } from '../ui'
 import { ImportDialog, SendDialog } from './GuestsWhatsapp'
 import { whatsappHref } from './whatsappLink'
 import type { PanelCtx } from './PanelLayout'
+import { HowSteps } from './HowSteps'
+import aliancas from '../../assets/convites/laco-cetim/pecas/aliancas.webp'
 
 /** Convidados: convites pessoais (um link por família) ou link aberto */
 export function Guests({ ctx }: { ctx: PanelCtx }) {
@@ -47,7 +49,7 @@ export function Guests({ ctx }: { ctx: PanelCtx }) {
   const list = guests.filter((g) => !filter || (g.label + g.people.map((p) => p.name).join(' ')).toLowerCase().includes(filter.toLowerCase()))
 
   return (
-    <div className="pg">
+    <div className="pg pg--center">
       <div className="pg__head">
         <div>
           <h1 className="pnl__h1">{t('panel.nav.convidados')}</h1>
@@ -102,7 +104,11 @@ export function Guests({ ctx }: { ctx: PanelCtx }) {
       {guests.length > 4 && <input className="fld__input" type="search" placeholder={t('guests.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />}
 
       {!guests.length ? (
-        <p className="pg__empty">{t('guests.empty')}</p>
+        <div className="pg__empty g-empty">
+          <img src={aliancas} alt="" aria-hidden="true" className="g-empty__art" />
+          <p>{t('guests.empty')}</p>
+          <HowSteps base="guests.intro" />
+        </div>
       ) : (
         <div className="pg__scroll">
           <table className="pg__table">
