@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import { eventCategories } from '../../content/events'
 import { templatesByCategory, themes, templateTitle } from '../../content/templates'
 import { InviteCard } from '../../components/InviteCard'
@@ -9,7 +10,7 @@ import { backend, isDemo, type EnvelopeColor, type EnvelopeStyle, type EventForm
 import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../draft'
 import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
-import { Choice, Chips, ColorList, Field, LivePhone, Toggle, Area } from '../ui'
+import { Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle, Area } from '../ui'
 import { Flag } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { Logo } from '../../components/Logo'
@@ -22,22 +23,25 @@ import { clearDraftMusic, loadDraftMusic, saveDraftMusic, type DraftMusic } from
 import type { ThemeName } from '../../content/templates'
 
 const COUPLE_EVENTS = ['casamento', 'noivado', 'cha-de-panela', 'cha-revelacao']
-/** etapas do menu lateral, na ordem em que a pessoa monta o convite */
-const STEPS = ['model', 'envelope', 'style', 'music', 'people', 'places', 'details'] as const
-type Step = (typeof STEPS)[number]
+/**
+ * Etapas do menu lateral. Só o essencial é obrigatório (nomes, data e local);
+ * o resto (envelope, fontes e cores, música, detalhes) fica em "Toques finais",
+ * opcional. A escolha do modelo só aparece para quem chegou sem modelo.
+ */
+type Step = 'model' | 'people' | 'places' | 'extras'
 const STEP_ICONS: Record<Step, string> = {
   model: 'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',
-  envelope: 'M3 6h18v12H3zM3 6l9 7 9-7',
-  style: 'M4 20l6-16h1l6 16M7 14h7M19 4v6M16 7h6',
-  music: 'M12.6 21.2 11.4 3.6c-.1-1.6 1.6-1.8 2.2-.6.9 1.7-.1 3.9-2.2 5.7-2.6 2.2-4.1 4-3.8 6.4.3 2.4 2.9 3.6 5.2 2.9 2.2-.7 3.2-3.1 2.1-4.7-1-1.5-3.4-1.6-4.4-.2-.8 1.1-.3 2.6 1 2.9M12.6 21.2c.1 1.3-.9 2.1-2 1.9-.8-.1-1.3-.8-1-1.5',
   people: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
   places: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
-  details: 'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
+  extras: 'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
 }
+const MUSIC_ICON =
+  'M12.6 21.2 11.4 3.6c-.1-1.6 1.6-1.8 2.2-.6.9 1.7-.1 3.9-2.2 5.7-2.6 2.2-4.1 4-3.8 6.4.3 2.4 2.9 3.6 5.2 2.9 2.2-.7 3.2-3.1 2.1-4.7-1-1.5-3.4-1.6-4.4-.2-.8 1.1-.3 2.6 1 2.9M12.6 21.2c.1 1.3-.9 2.1-2 1.9-.8-.1-1.3-.8-1-1.5'
 
 /**
- * Assistente de criação em 4 passos, sem login. O rascunho fica salvo neste
- * navegador e vira o convite quando a pessoa cria a conta no fim.
+ * Assistente de criação curto, sem login: quem celebra, onde e quando, e
+ * toques finais opcionais. O rascunho fica salvo neste navegador e vira o
+ * convite quando a pessoa cria a conta no fim.
  */
 export function Wizard({ template, category }: { template?: string; category?: string }) {
   const t = useT()
@@ -47,8 +51,18 @@ export function Wizard({ template, category }: { template?: string; category?: s
   const [draft, setDraft] = useState<Draft>(() => {
     const saved = loadDraft()
     const d = saved && (!template || saved.templateId === template) ? saved : newDraft(lang, template, category)
-    return { ...d, step: Math.min(Math.max(d.step, 0), STEPS.length - 1) }
+    const total = d.pickModel ? 4 : 3
+    return { ...d, step: Math.min(Math.max(d.step, 0), total - 1) }
   })
+  const STEPS: Step[] = draft.pickModel ? ['model', 'people', 'places', 'extras'] : ['people', 'places', 'extras']
+  // celular e tablet: a prévia abre por cima do formulário
+  const [peek, setPeek] = useState(false)
+  useEffect(() => {
+    if (!peek) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPeek(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [peek])
   const [visited, setVisited] = useState<Set<number>>(() => new Set(Array.from({ length: draft.step + 1 }, (_, i) => i)))
   const main = useRef<HTMLDivElement>(null)
   // música: fica neste navegador até o convite ser criado, e aí vai para o servidor
@@ -113,12 +127,12 @@ export function Wizard({ template, category }: { template?: string; category?: s
   // o que cada etapa exige antes de salvar (as outras são opcionais)
   const valid: Record<Step, boolean> = {
     model: Boolean(draft.templateId),
-    envelope: true,
-    style: true,
-    music: true,
     people: Boolean(c.names[0]?.trim() && (!couple || c.names[1]?.trim()) && c.date),
     places: Boolean(c.city.trim() && c.venues.ceremony.name.trim()),
-    details: true,
+    extras: true,
+  }
+  const extra = (secao: string) => (open: boolean) => {
+    if (open) track(FUNNEL.createExtra, { secao })
   }
   const step = STEPS[draft.step]
   const canNext = valid[step]
@@ -159,7 +173,8 @@ export function Wizard({ template, category }: { template?: string; category?: s
       track(FUNNEL.created, { evento: draft.category, modelo: draft.templateId })
       clearDraft()
       refreshMyInvites()
-      navigate(paths.panel(inv.id))
+      // próximo passo natural: publicar (o painel completo continua a um toque)
+      navigate(paths.panel(inv.id, 'pagamento'))
     } catch (e) {
       setError(t('common.error') + (import.meta.env.DEV ? ` (${(e as Error).message})` : ''))
       setBusy(false)
@@ -200,6 +215,23 @@ export function Wizard({ template, category }: { template?: string; category?: s
   const [replay, setReplay] = useState(0)
 
   const name = user ? (user.name || user.email.split('@')[0]).split(/\s+/)[0] : ''
+
+  // prévia ao vivo: na coluna da direita (computador) e por cima do formulário no celular
+  const phone = (
+    <LivePhone
+      footer={
+        <div className="livephone__actions">
+          {c.envelope.style !== 'none' && (
+            <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
+              {t('editor.replay')}
+            </button>
+          )}
+        </div>
+      }
+    >
+      <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} />
+    </LivePhone>
+  )
 
   return (
     <div className="crt">
@@ -292,7 +324,6 @@ export function Wizard({ template, category }: { template?: string; category?: s
                 ))}
               </div>
             </fieldset>
-
             <div className="fld">
               <span className="fld__label">{t('wizard.model.model')}</span>
               <p className="fld__hint">{t('wizard.model.modelHint')}</p>
@@ -313,158 +344,23 @@ export function Wizard({ template, category }: { template?: string; category?: s
                 ))}
               </div>
             </div>
-
             <p className="wiz__tip">{t('wizard.model.tip')}</p>
-          </div>
-        )}
-
-        {step === 'envelope' && (
-          <div className="wiz__body">
-            <Choice<EnvelopeStyle>
-              label={t('wizard.model.envelope')}
-              value={c.envelope.style}
-              onChange={(style) => setC({ envelope: { ...c.envelope, style } })}
-              columns={4}
-              options={(['ribbon', 'seal', 'plain', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.style.${v}`) }))}
-            />
-            {c.envelope.style !== 'none' && (
-              <Choice<EnvelopeColor>
-                label={t('wizard.model.envelopeColor')}
-                value={c.envelope.color}
-                onChange={(color) => setC({ envelope: { ...c.envelope, color } })}
-                options={[
-                  { value: 'cream', label: t('envelope.color.cream'), swatch: 'var(--cream)' },
-                  { value: 'indigo', label: t('envelope.color.indigo'), swatch: 'var(--indigo)' },
-                  { value: 'wine', label: t('envelope.color.wine'), swatch: 'var(--wine)' },
-                ]}
-              />
-            )}
-            {c.envelope.style !== 'none' && (
-              <>
-                <Choice<'initials' | 'names' | 'none'>
-                  label={t('editor.theme.mark')}
-                  value={c.envelope.mark}
-                  onChange={(mark) => setC({ envelope: { ...c.envelope, mark } })}
-                  options={(['initials', 'names', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.mark.${v}`) }))}
-                />
-                <Choice<OpeningLight>
-                  label={t('editor.light.label')}
-                  value={c.envelope.light}
-                  onChange={(light) => setC({ envelope: { ...c.envelope, light } })}
-                  columns={3}
-                  options={(['off', 'warm', 'cool'] as const).map((v) => ({ value: v, label: t(`editor.light.${v}`) }))}
-                />
-                <div>
-                  <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
-                    {t('editor.replay')}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {step === 'style' && (
-          <div className="wiz__body">
-            <Choice<FontPair>
-              label={t('editor.typography.base')}
-              value={c.fonts}
-              onChange={(fonts) => setC({ fonts })}
-              options={(['classic', 'modern', 'romantic'] as const).map((v) => ({ value: v, label: t(`fonts.${v}`) }))}
-            />
-            <TypographyEditor value={c.typography} names={c.names} onChange={(typography) => setC({ typography })} />
-            <h2 className="wiz__sub">{t('wizard.style.colors')}</h2>
-            <Choice<ThemeName>
-              label={t('editor.theme.palette')}
-              value={c.palette}
-              onChange={(palette) => setC({ palette, colors: { paper: '', ink: '', accent: '', soft: '' } })}
-              columns={3}
-              options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
-            />
-            <ColorsEditor value={c.colors} onChange={(colors) => setC({ colors })} />
-          </div>
-        )}
-
-        {step === 'music' && (
-          <div className="wiz__body">
-            <div className="wiz-music">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="wiz-music__clef">
-                <path d={STEP_ICONS.music} />
-              </svg>
-              <div className="wiz-music__body">
-                {music ? (
-                  <>
-                    <strong className="wiz-music__name">{music.name}</strong>
-                    <audio src={musicUrl} controls preload="metadata" data-testid="wiz-audio" />
-                  </>
-                ) : (
-                  <p className="wiz-music__empty">{t('wizard.music.empty')}</p>
-                )}
-                <div className="wiz-music__actions">
-                  <button type="button" className="btn btn--primary btn--small" onClick={() => musicInput.current?.click()}>
-                    {music ? t('editor.music.replace') : t('editor.music.upload')}
-                  </button>
-                  {music && (
-                    <button
-                      type="button"
-                      className="btn btn--small"
-                      onClick={() => {
-                        setMusic(null)
-                        void clearDraftMusic()
-                      }}
-                    >
-                      {t('common.remove')}
-                    </button>
-                  )}
-                </div>
-                <input
-                  ref={musicInput}
-                  type="file"
-                  accept={MUSIC_ACCEPT}
-                  hidden
-                  data-testid="wiz-music-upload"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    e.target.value = ''
-                    void pickMusic(f)
-                  }}
-                />
-              </div>
-            </div>
-            {musicErr && (
-              <p className="fld__hint fld__hint--err" role="alert">
-                {musicErr}
-              </p>
-            )}
-            <p className="fld__hint">{t('editor.music.hint', { mb: musicMb })}</p>
-            <Toggle label={t('editor.music.loop')} hint={t('editor.music.loopHint')} checked={c.music.loop} onChange={(loop) => setC({ music: { ...c.music, loop } })} />
-            <p className="wiz__tip">{t('wizard.music.tip')}</p>
           </div>
         )}
 
         {step === 'people' && (
           <div className="wiz__body">
             <div className="wiz__row">
-              <Field label={couple ? t('wizard.people.name1') : t('wizard.people.name')} required value={c.names[0] ?? ''} onChange={(v) => setC({ names: [v, c.names[1] ?? ''] })} autoComplete="given-name" />
+              <Field
+                label={couple ? t('wizard.people.name1') : t('wizard.people.name')}
+                required
+                value={c.names[0] ?? ''}
+                onChange={(v) => setC({ names: [v, c.names[1] ?? ''] })}
+                autoComplete="given-name"
+              />
               <Field label={couple ? t('wizard.people.name2') : t('wizard.people.name2Optional')} required={couple} value={c.names[1] ?? ''} onChange={(v) => setC({ names: [c.names[0] ?? '', v] })} />
             </div>
             <Field label={t('wizard.people.date')} type="date" required value={c.date} onChange={(date) => setC({ date })} />
-            <Toggle label={t('wizard.people.kids')} hint={t('wizard.people.kidsHint')} checked={c.kidsAllowed} onChange={(kidsAllowed) => setC({ kidsAllowed })} />
-            <Choice<EventFormat>
-              label={t('wizard.people.format')}
-              value={c.format}
-              onChange={(format) => setC({ format })}
-              options={(['single', 'moments', 'multi'] as const).map((v) => ({ value: v, label: t(`format.${v}.label`), hint: t(`format.${v}.hint`) }))}
-            />
-            {INVITE_TRANSLATION && (
-            <Chips<Lang>
-              label={t('wizard.people.languages')}
-              values={draft.languages}
-              onChange={(languages) => set({ languages: languages.length ? languages : [draft.baseLang] })}
-              options={LANGS.map((l) => ({ value: l.code, label: l.label, icon: <Flag lang={l.code} />, locked: l.code === draft.baseLang }))}
-              hint={t('wizard.people.languagesHint', { lang: LANGS.find((l) => l.code === draft.baseLang)!.label })}
-            />
-            )}
           </div>
         )}
 
@@ -477,42 +373,211 @@ export function Wizard({ template, category }: { template?: string; category?: s
               <Field label={t('wizard.places.time')} type="time" value={c.venues.ceremony.time} onChange={(time) => setC({ venues: { ...c.venues, ceremony: { ...c.venues.ceremony, time } } })} />
               <Field label={t('wizard.places.address')} value={c.venues.ceremony.address} onChange={(address) => setC({ venues: { ...c.venues, ceremony: { ...c.venues.ceremony, address } } })} />
             </div>
-            <Toggle label={t('wizard.places.reception')} checked={c.venues.reception.enabled} onChange={(enabled) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, enabled } } })} />
+            <Toggle
+              label={t('wizard.places.reception')}
+              checked={c.venues.reception.enabled}
+              onChange={(enabled) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, enabled } } })}
+            />
             {c.venues.reception.enabled && (
               <>
                 <Field label={t('wizard.places.venue')} value={c.venues.reception.name} onChange={(name) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, name } } })} />
                 <div className="wiz__row">
-                  <Field label={t('wizard.places.time')} type="time" value={c.venues.reception.time} onChange={(time) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, time } } })} />
-                  <Field label={t('wizard.places.address')} value={c.venues.reception.address} onChange={(address) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, address } } })} />
+                  <Field
+                    label={t('wizard.places.time')}
+                    type="time"
+                    value={c.venues.reception.time}
+                    onChange={(time) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, time } } })}
+                  />
+                  <Field
+                    label={t('wizard.places.address')}
+                    value={c.venues.reception.address}
+                    onChange={(address) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, address } } })}
+                  />
                 </div>
               </>
             )}
-            <Area label={t('wizard.places.notes')} hint={t('wizard.places.notesHint')} value={c.venues.notes} onChange={(notes) => setC({ venues: { ...c.venues, notes } })} />
           </div>
         )}
 
-        {step === 'details' && (
+        {step === 'extras' && (
           <div className="wiz__body">
-            <h2 className="wiz__sub">{t('invite.dress.title')}</h2>
-            <Field label={t('wizard.details.dressTitle')} value={c.dress.title} onChange={(title) => setC({ dress: { ...c.dress, title } })} placeholder={t('wizard.details.dressTitlePh')} />
-            <Field label={t('wizard.details.dressNote')} value={c.dress.note} onChange={(note) => setC({ dress: { ...c.dress, note } })} />
-            <ColorList label={t('wizard.details.colors')} colors={c.dress.colors} onChange={(colors) => setC({ dress: { ...c.dress, colors } })} hint={t('wizard.details.colorsHint')} />
-            <h2 className="wiz__sub">{t('invite.gifts.title')}</h2>
-            <div className="wiz__row">
-              <Field label={t('wizard.details.pix')} value={c.gifts.pixKey} onChange={(pixKey) => setC({ gifts: { ...c.gifts, pixKey } })} />
-              <Field label={t('wizard.details.holder')} value={c.gifts.holder} onChange={(holder) => setC({ gifts: { ...c.gifts, holder } })} />
-            </div>
-            <Field label={t('wizard.details.giftLink')} type="url" value={c.gifts.link} onChange={(link) => setC({ gifts: { ...c.gifts, link } })} />
-            <h2 className="wiz__sub">{t('wizard.details.contact')}</h2>
-            <div className="wiz__row">
-              <Field label={t('wizard.details.contactField')} value={c.footer.contact} onChange={(contact) => setC({ footer: { ...c.footer, contact } })} />
-              <Field label={t('wizard.details.closing')} value={c.footer.message} onChange={(message) => setC({ footer: { ...c.footer, message } })} placeholder={t('invite.footer.message')} />
+            <p className="fld__hint">{t('wizard.extras.optional')}</p>
+            <div className="wiz__extras">
+              {!draft.pickModel && (
+                <Panel title={t('wizard.extras.model')} onToggle={extra('modelo')}>
+                  <div className="fld">
+                    <span className="fld__label">{t('wizard.model.model')}</span>
+                    <p className="fld__hint">{t('wizard.model.modelHint')}</p>
+                    <div className="wiz__models" role="radiogroup" aria-label={t('wizard.model.model')}>
+                      {models.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={draft.templateId === m.id}
+                          className={`wiz__model ${draft.templateId === m.id ? 'is-on' : ''}`}
+                          style={{ '--backdrop': themes[m.theme].backdrop } as CSSProperties}
+                          onClick={() => set({ templateId: m.id, content: { ...c, palette: m.theme } })}
+                        >
+                          <InviteCard template={m} decorative />
+                          <span>{templateTitle(m)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </Panel>
+              )}
+              <Panel title={t('wizard.steps.envelope')} onToggle={extra('envelope')}>
+                <Choice<EnvelopeStyle>
+                  label={t('wizard.model.envelope')}
+                  value={c.envelope.style}
+                  onChange={(style) => setC({ envelope: { ...c.envelope, style } })}
+                  columns={4}
+                  options={(['ribbon', 'seal', 'plain', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.style.${v}`) }))}
+                />
+                {c.envelope.style !== 'none' && (
+                  <Choice<EnvelopeColor>
+                    label={t('wizard.model.envelopeColor')}
+                    value={c.envelope.color}
+                    onChange={(color) => setC({ envelope: { ...c.envelope, color } })}
+                    options={[
+                      { value: 'cream', label: t('envelope.color.cream'), swatch: 'var(--cream)' },
+                      { value: 'indigo', label: t('envelope.color.indigo'), swatch: 'var(--indigo)' },
+                      { value: 'wine', label: t('envelope.color.wine'), swatch: 'var(--wine)' },
+                    ]}
+                  />
+                )}
+                {c.envelope.style !== 'none' && (
+                  <>
+                    <Choice<'initials' | 'names' | 'none'>
+                      label={t('editor.theme.mark')}
+                      value={c.envelope.mark}
+                      onChange={(mark) => setC({ envelope: { ...c.envelope, mark } })}
+                      options={(['initials', 'names', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.mark.${v}`) }))}
+                    />
+                    <Choice<OpeningLight>
+                      label={t('editor.light.label')}
+                      value={c.envelope.light}
+                      onChange={(light) => setC({ envelope: { ...c.envelope, light } })}
+                      columns={3}
+                      options={(['off', 'warm', 'cool'] as const).map((v) => ({ value: v, label: t(`editor.light.${v}`) }))}
+                    />
+                    <div>
+                      <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
+                        {t('editor.replay')}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </Panel>
+              <Panel title={t('wizard.steps.style')} onToggle={extra('fontes-e-cores')}>
+                <Choice<FontPair>
+                  label={t('editor.typography.base')}
+                  value={c.fonts}
+                  onChange={(fonts) => setC({ fonts })}
+                  options={(['classic', 'modern', 'romantic'] as const).map((v) => ({ value: v, label: t(`fonts.${v}`) }))}
+                />
+                <TypographyEditor value={c.typography} names={c.names} onChange={(typography) => setC({ typography })} />
+                <h2 className="wiz__sub">{t('wizard.style.colors')}</h2>
+                <Choice<ThemeName>
+                  label={t('editor.theme.palette')}
+                  value={c.palette}
+                  onChange={(palette) => setC({ palette, colors: { paper: '', ink: '', accent: '', soft: '' } })}
+                  columns={3}
+                  options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
+                />
+                <ColorsEditor value={c.colors} onChange={(colors) => setC({ colors })} />
+              </Panel>
+              <Panel title={t('wizard.steps.music')} onToggle={extra('musica')}>
+                <div className="wiz-music">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="wiz-music__clef">
+                    <path d={MUSIC_ICON} />
+                  </svg>
+                  <div className="wiz-music__body">
+                    {music ? (
+                      <>
+                        <strong className="wiz-music__name">{music.name}</strong>
+                        <audio src={musicUrl} controls preload="metadata" data-testid="wiz-audio" />
+                      </>
+                    ) : (
+                      <p className="wiz-music__empty">{t('wizard.music.empty')}</p>
+                    )}
+                    <div className="wiz-music__actions">
+                      <button type="button" className="btn btn--primary btn--small" onClick={() => musicInput.current?.click()}>
+                        {music ? t('editor.music.replace') : t('editor.music.upload')}
+                      </button>
+                      {music && (
+                        <button
+                          type="button"
+                          className="btn btn--small"
+                          onClick={() => {
+                            setMusic(null)
+                            void clearDraftMusic()
+                          }}
+                        >
+                          {t('common.remove')}
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      ref={musicInput}
+                      type="file"
+                      accept={MUSIC_ACCEPT}
+                      hidden
+                      data-testid="wiz-music-upload"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0]
+                        e.target.value = ''
+                        void pickMusic(f)
+                      }}
+                    />
+                  </div>
+                </div>
+                {musicErr && (
+                  <p className="fld__hint fld__hint--err" role="alert">
+                    {musicErr}
+                  </p>
+                )}
+                <p className="fld__hint">{t('editor.music.hint', { mb: musicMb })}</p>
+                <Toggle label={t('editor.music.loop')} hint={t('editor.music.loopHint')} checked={c.music.loop} onChange={(loop) => setC({ music: { ...c.music, loop } })} />
+                <p className="wiz__tip">{t('wizard.music.tip')}</p>
+              </Panel>
+              <Panel title={t('wizard.extras.more')} onToggle={extra('detalhes')}>
+                <Toggle label={t('wizard.people.kids')} hint={t('wizard.people.kidsHint')} checked={c.kidsAllowed} onChange={(kidsAllowed) => setC({ kidsAllowed })} />
+                <Choice<EventFormat>
+                  label={t('wizard.people.format')}
+                  value={c.format}
+                  onChange={(format) => setC({ format })}
+                  options={(['single', 'moments', 'multi'] as const).map((v) => ({ value: v, label: t(`format.${v}.label`), hint: t(`format.${v}.hint`) }))}
+                />
+                {INVITE_TRANSLATION && (
+                  <Chips<Lang>
+                    label={t('wizard.people.languages')}
+                    values={draft.languages}
+                    onChange={(languages) => set({ languages: languages.length ? languages : [draft.baseLang] })}
+                    options={LANGS.map((l) => ({ value: l.code, label: l.label, icon: <Flag lang={l.code} />, locked: l.code === draft.baseLang }))}
+                    hint={t('wizard.people.languagesHint', { lang: LANGS.find((l) => l.code === draft.baseLang)!.label })}
+                  />
+                )}
+                <Area label={t('wizard.places.notes')} hint={t('wizard.places.notesHint')} value={c.venues.notes} onChange={(notes) => setC({ venues: { ...c.venues, notes } })} />
+                <h2 className="wiz__sub">{t('invite.dress.title')}</h2>
+                <Field label={t('wizard.details.dressTitle')} value={c.dress.title} onChange={(title) => setC({ dress: { ...c.dress, title } })} placeholder={t('wizard.details.dressTitlePh')} />
+                <Field label={t('wizard.details.dressNote')} value={c.dress.note} onChange={(note) => setC({ dress: { ...c.dress, note } })} />
+                <ColorList label={t('wizard.details.colors')} colors={c.dress.colors} onChange={(colors) => setC({ dress: { ...c.dress, colors } })} hint={t('wizard.details.colorsHint')} />
+                <h2 className="wiz__sub">{t('invite.gifts.title')}</h2>
+                <div className="wiz__row">
+                  <Field label={t('wizard.details.pix')} value={c.gifts.pixKey} onChange={(pixKey) => setC({ gifts: { ...c.gifts, pixKey } })} />
+                  <Field label={t('wizard.details.holder')} value={c.gifts.holder} onChange={(holder) => setC({ gifts: { ...c.gifts, holder } })} />
+                </div>
+                <Field label={t('wizard.details.giftLink')} type="url" value={c.gifts.link} onChange={(link) => setC({ gifts: { ...c.gifts, link } })} />
+                <h2 className="wiz__sub">{t('wizard.details.contact')}</h2>
+                <div className="wiz__row">
+                  <Field label={t('wizard.details.contactField')} value={c.footer.contact} onChange={(contact) => setC({ footer: { ...c.footer, contact } })} />
+                  <Field label={t('wizard.details.closing')} value={c.footer.message} onChange={(message) => setC({ footer: { ...c.footer, message } })} placeholder={t('invite.footer.message')} />
+                </div>
+              </Panel>
             </div>
             <p className="wiz__tip">{t('wizard.details.after')}</p>
-            <label className="iv-check wiz__consent">
-              <input type="checkbox" checked={draft.marketing} onChange={(e) => set({ marketing: e.target.checked })} />
-              {t('wizard.details.marketing')}
-            </label>
           </div>
         )}
 
@@ -523,7 +588,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
               {t('common.back')}
             </button>
           ) : (
-            <a href={paths.events()} className="btn">
+            <a href={draft.pickModel || !draft.templateId ? paths.events() : paths.detail(draft.category, draft.templateId)} className="btn">
               {t('common.back')}
             </a>
           )}
@@ -540,21 +605,25 @@ export function Wizard({ template, category }: { template?: string; category?: s
         {isDemo && <p className="wiz__demo">{t('common.demoMode')}</p>}
       </div>
 
+      <button type="button" className="btn btn--primary crt__peek" onClick={() => setPeek(true)} hidden={peek}>
+        {t('wizard.peek')}
+      </button>
+
       <aside className="crt__preview" data-privado aria-label={t('wizard.preview')}>
-        <LivePhone
-          footer={
-            <div className="livephone__actions">
-              {c.envelope.style !== 'none' && (
-                <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
-                  {t('editor.replay')}
-                </button>
-              )}
-            </div>
-          }
-        >
-          <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} />
-        </LivePhone>
+        {phone}
       </aside>
+
+      {/* fora do <main>, que tem animação de entrada e prenderia o position: fixed */}
+      {peek &&
+        createPortal(
+          <div className="crt-peek" role="dialog" aria-modal="true" aria-label={t('wizard.preview')} data-privado>
+            <button type="button" className="btn crt-peek__close" onClick={() => setPeek(false)} autoFocus>
+              {t('wizard.peekClose')}
+            </button>
+            {phone}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

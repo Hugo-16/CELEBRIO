@@ -26,12 +26,14 @@ export const FUNNEL = {
   detail: 'Abriu um modelo',
   createStart: 'Começou a criar',
   createStep: 'Avançou na criação',
+  createExtra: 'Abriu um ajuste opcional',
   createFinish: 'Clicou em finalizar',
   signin: 'Viu o login',
   created: 'Convite criado',
   paymentView: 'Abriu o pagamento',
   paymentStart: 'Clicou em pagar',
   published: 'Convite publicado',
+  shared: 'Compartilhou o convite',
 } as const
 
 export type Consent = 'granted' | 'denied' | null

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { siteConfig } from '../../config/site'
+import { INVITE_TRANSLATION, siteConfig } from '../../config/site'
+import { absoluteUrl, paths } from '../../lib/router'
 import { formatMoney, useLang, useT } from '../../i18n'
 import { backend, isDemo } from '../backend'
 import type { PanelCtx } from './PanelLayout'
@@ -119,20 +120,20 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   }
 
   const price = formatMoney(siteConfig.pricing.invitePrice, siteConfig.pricing.currency)
-  const features = ['languages', 'rsvp', 'gifts', 'photos', 'support'] as const
+  // a tradução automática do convite está desligada: não prometer o que não entregamos
+  const features = [INVITE_TRANSLATION ? 'languages' : 'online', 'rsvp', 'gifts', 'photos', 'support'] as const
 
-  if (invite.paid)
-    return (
-      <div className="pg">
-        <h1 className="pnl__h1">{t('payment.doneTitle')}</h1>
-        <p className="pg__lead">{t('payment.doneText')}</p>
-      </div>
-    )
+  if (invite.paid) return <Share ctx={ctx} />
 
   return (
     <div className="pg pay">
       <h1 className="pnl__h1">{t('payment.title')}</h1>
       <p className="pg__lead">{t('payment.lead')}</p>
+      <p>
+        <a href={paths.preview(invite.id)} target="_blank" rel="noopener" className="pay__preview">
+          {t('payment.preview')}
+        </a>
+      </p>
       <div className="pay__card">
         <div className="pay__top">
           <div>
@@ -183,6 +184,73 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
         <li>{t('payment.promise2')}</li>
         <li>{t('payment.promise3')}</li>
       </ul>
+    </div>
+  )
+}
+
+/**
+ * Depois de publicar: o próximo passo é enviar. O jeito mais rápido é o link
+ * único (liga o link aberto na hora); os convites com nome ficam em Convidados.
+ */
+function Share({ ctx }: { ctx: PanelCtx }) {
+  const t = useT()
+  const { invite } = ctx
+  const [copied, setCopied] = useState(false)
+  const link = absoluteUrl(paths.guest(invite.slug))
+  const names = invite.content.names.filter(Boolean).join(' & ')
+  const wa = `https://wa.me/?text=${encodeURIComponent(t('guests.whatsapp', { names, link }))}`
+  // o link único só abre para convidados com o "link aberto" ligado
+  const ensureOpen = () => {
+    if (!invite.openLink) void ctx.update({ openLink: true }).catch(() => {})
+  }
+
+  return (
+    <div className="pg share">
+      <h1 className="pnl__h1">{t('payment.doneTitle')}</h1>
+      <p className="pg__lead">{t('payment.doneText')}</p>
+      <div className="pg__grid2">
+        <div className="pg__card share__card">
+          <h2 className="pg__h2">{t('payment.share.open')}</h2>
+          <p>{t('payment.share.openText')}</p>
+          <div className="share__actions">
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener"
+              className="btn btn--primary"
+              onClick={() => {
+                ensureOpen()
+                track(FUNNEL.shared, { como: 'whatsapp' })
+              }}
+            >
+              {t('payment.share.whatsapp')}
+            </a>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                ensureOpen()
+                track(FUNNEL.shared, { como: 'copiar' })
+                void navigator.clipboard?.writeText(link).then(() => {
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1600)
+                })
+              }}
+            >
+              {copied ? t('common.copied') : t('payment.share.copy')}
+            </button>
+          </div>
+        </div>
+        <div className="pg__card share__card">
+          <h2 className="pg__h2">{t('payment.share.personal')}</h2>
+          <p>{t('payment.share.personalText')}</p>
+          <div className="share__actions">
+            <a href={paths.panel(invite.id, 'convidados')} className="btn">
+              {t('payment.share.personalCta')}
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

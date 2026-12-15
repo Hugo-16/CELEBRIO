@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { inviteStyles, styleLabel, type EventCategory, type InviteStyle } from '../content/events'
 import { templatesByCategory } from '../content/templates'
 import { paths, replaceHash } from '../lib/router'
+import { saveSelection } from '../lib/platform'
 import { tx, useLang, useT } from '../i18n'
 import { InvitePreviewDialog } from '../components/InvitePreviewDialog'
 import { ArrowRight } from '../components/Icons'
@@ -10,6 +11,9 @@ import { TemplateCard } from './TemplateCard'
 import { Slotted } from './Slotted'
 
 type Props = { category: EventCategory; initialStyle?: InviteStyle }
+
+/** quantidade de modelos a partir da qual os filtros de estilo aparecem */
+const FILTERS_FROM = 10
 
 /** Etapa 2: modelos de uma categoria, com filtros de estilo */
 export function ModelsPage({ category, initialStyle }: Props) {
@@ -45,26 +49,22 @@ export function ModelsPage({ category, initialStyle }: Props) {
       lead={t('site.flow.models.lead')}
       docTitle={eyebrow.charAt(0).toLocaleUpperCase(lang) + eyebrow.slice(1)}
     >
-      <div className="filters" role="group" aria-label={t('site.flow.models.filter')}>
-        <button type="button" className="chip" aria-pressed={!style} onClick={() => choose(undefined)}>
-          {t('site.flow.models.all')} <span className="chip__count">{all.length}</span>
-        </button>
-        {inviteStyles.map((s) => {
-          const n = countFor(s.id)
-          return (
-            <button
-              key={s.id}
-              type="button"
-              className="chip"
-              aria-pressed={style === s.id}
-              onClick={() => choose(style === s.id ? undefined : s.id)}
-              disabled={n === 0}
-            >
-              {styleLabel(s.id)} <span className="chip__count">{n}</span>
-            </button>
-          )
-        })}
-      </div>
+      {/* com poucos modelos, filtros só atrapalham: aparecem quando o catálogo crescer */}
+      {all.length >= FILTERS_FROM && (
+        <div className="filters" role="group" aria-label={t('site.flow.models.filter')}>
+          <button type="button" className="chip" aria-pressed={!style} onClick={() => choose(undefined)}>
+            {t('site.flow.models.all')} <span className="chip__count">{all.length}</span>
+          </button>
+          {inviteStyles.map((s) => {
+            const n = countFor(s.id)
+            return (
+              <button key={s.id} type="button" className="chip" aria-pressed={style === s.id} onClick={() => choose(style === s.id ? undefined : s.id)} disabled={n === 0}>
+                {styleLabel(s.id)} <span className="chip__count">{n}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       <p className="flow__count" aria-live="polite">
         {list.length === 1 ? t('site.flow.models.foundOne') : t('site.flow.models.foundOther', { n: list.length })}
@@ -96,7 +96,7 @@ export function ModelsPage({ category, initialStyle }: Props) {
         index={preview}
         onIndexChange={setPreview}
         actions={(tpl) => (
-          <a href={paths.detail(tpl.category, tpl.id)} className="btn btn--primary">
+          <a href={paths.create(tpl.id, tpl.category)} className="btn btn--primary" onClick={() => saveSelection(tpl)}>
             {t('site.flow.models.choose')}
             <ArrowRight />
           </a>

@@ -472,7 +472,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     <Decor.Provider value={c.decor}>
       <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass} iv--paper-${c.finish.paper} iv--bands-${c.finish.bands} iv--glow-${c.envelope.light}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
       {c.music.custom && (
-        <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
+        <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload={mode === 'preview' ? 'none' : 'auto'} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
       )}
       {art && videoOpening && (
         <VideoOpening

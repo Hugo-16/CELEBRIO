@@ -691,6 +691,8 @@
 @media (max-width: 860px) {
   .pnl {
     grid-template-columns: 1fr;
+    /* sem isto, numa página curta a faixa do menu estica e abre um vão branco */
+    grid-template-rows: auto 1fr;
   }
   .pnl__side {
     position: sticky;
@@ -920,6 +922,9 @@
 }
 .acc.is-open .acc__icon::before {
   transform: rotate(45deg);
+}
+.acc__body[hidden] {
+  display: none;
 }
 .acc__body {
   display: grid;
@@ -1812,7 +1817,42 @@
   padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2vw, 1.6rem) 2rem 0;
 }
 
+/* prévia por cima do formulário (celular e tablet): botão flutuante "Ver prévia" */
+.crt__peek {
+  display: none;
+}
+.crt-peek {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--cream-100);
+}
+.crt-peek__close {
+  justify-self: start;
+}
+.wiz__extras {
+  display: grid;
+  gap: 0.6rem;
+}
+
 @media (max-width: 1180px) {
+  .crt__peek {
+    display: inline-flex;
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    box-shadow: var(--shadow-paper);
+  }
+  .crt__peek[hidden] {
+    display: none;
+  }
   .crt {
     grid-template-columns: 220px minmax(0, 1fr);
     grid-template-areas:
@@ -2344,4 +2384,19 @@
 .ed-hex .fld__input:placeholder-shown {
   font-family: var(--font-sans);
   text-transform: none;
+}
+
+/* ---------- depois de publicar: enviar aos convidados ---------- */
+.share__card p {
+  margin: 0;
+}
+.share__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-self: end;
+}
+.pay__preview {
+  font: 500 0.92rem/1.4 var(--font-sans);
+  color: var(--wine);
 }

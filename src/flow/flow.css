@@ -450,3 +450,18 @@
 .detail__price {
   margin-top: 1.25rem;
 }
+
+/* celular: preço e botão de seguir logo abaixo do convite, sem precisar rolar */
+@media (max-width: 899px) {
+  .detail__info {
+    display: flex;
+    flex-direction: column;
+  }
+  .detail__info > .detail__price {
+    order: -2;
+  }
+  .detail__info > .detail__actions {
+    order: -1;
+    margin: 0.75rem 0 1.25rem;
+  }
+}

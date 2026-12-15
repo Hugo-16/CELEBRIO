@@ -131,13 +131,21 @@ export function Chips<T extends string>({
 }
 
 /** Seção sanfonada do editor */
-export function Panel({ title, children, defaultOpen = false, id }: { title: string; children: ReactNode; defaultOpen?: boolean; id?: string }) {
+export function Panel({ title, children, defaultOpen = false, id, onToggle }: { title: string; children: ReactNode; defaultOpen?: boolean; id?: string; onToggle?: (open: boolean) => void }) {
   const [open, setOpen] = useState(defaultOpen)
   const cid = useId()
   return (
     <section className={`acc ${open ? 'is-open' : ''}`} id={id}>
       <h3 className="acc__head">
-        <button type="button" aria-expanded={open} aria-controls={cid} onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={cid}
+          onClick={() => {
+            setOpen(!open)
+            onToggle?.(!open)
+          }}
+        >
           {title}
           <span aria-hidden="true" className="acc__icon" />
         </button>

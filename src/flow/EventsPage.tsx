@@ -15,9 +15,6 @@ export function EventsPage() {
       lead={t('site.events.lead')}
       docTitle={t('site.flow.events.docTitle')}
     >
-      <p className="flow__welcome">
-        <span className="script">{t('site.events.invite')}</span>
-      </p>
       <EventGrid headingLevel={2} />
     </FlowLayout>
   )

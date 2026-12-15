@@ -26,24 +26,14 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   const [a, b] = opts.names ?? ['Ana', 'Bruno']
   await page.goto('#/criar?modelo=laco-cetim&evento=casamento')
 
-  const stepIs = (n: number) => expect(page.locator('.wiz__step')).toContainText(`Passo ${n} de 7`)
+  const stepIs = (n: number) => expect(page.locator('.wiz__step')).toContainText(`Passo ${n} de 3`)
   // a criação tem tela própria: sem o menu do site
   await expect(page.locator('.header')).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'Etapas do convite' })).toBeVisible()
 
-  // 1. Modelo
+  // chegou com o modelo escolhido: começa direto pelo essencial
+  // 1. Quem celebra: o botão só libera com os dois nomes e a data
   await stepIs(1)
-  await expect(page.getByRole('radio', { checked: true }).filter({ hasText: 'Laço de Cetim' })).toBeVisible()
-  await page.getByRole('button', { name: 'Continuar' }).click()
-
-  // 2. Envelope e abertura, 3. Fontes e cores, 4. Música (opcionais)
-  for (const n of [2, 3, 4]) {
-    await stepIs(n)
-    await page.getByRole('button', { name: 'Continuar' }).click()
-  }
-
-  // 5. Pessoas: o botão só libera com os dois nomes e a data
-  await stepIs(5)
   const next = page.getByRole('button', { name: 'Continuar' })
   await expect(next).toBeDisabled()
   await page.getByLabel('Primeiro nome').fill(a)
@@ -52,14 +42,14 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   await expect(next).toBeEnabled()
   await next.click()
 
-  // 6. Locais
-  await stepIs(6)
+  // 2. Locais
+  await stepIs(2)
   await page.getByLabel('Cidade ou região').fill('Curitiba')
   await page.getByLabel('Nome do local').first().fill('Capela Santa Maria')
   await page.getByRole('button', { name: 'Continuar' }).click()
 
-  // 7. Detalhes, depois cria a conta
-  await stepIs(7)
+  // 3. Toques finais (opcionais), depois cria a conta
+  await stepIs(3)
   await page.getByRole('button', { name: 'Criar conta grátis e salvar o convite' }).click()
 
   // Login por e-mail (no modo demonstração entra na hora)
@@ -67,7 +57,8 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   await page.getByRole('textbox', { name: 'Seu e-mail' }).fill(opts.email ?? 'ana@exemplo.com')
   await page.getByRole('button', { name: 'Receber link de acesso' }).click()
 
-  await expect(page).toHaveURL(/#\/painel\/[\w-]+/)
+  // depois de criar, vai direto para publicar
+  await expect(page).toHaveURL(/#\/painel\/[\w-]+\/pagamento/)
   const id = /#\/painel\/([\w-]+)/.exec(page.url())![1]
   await expect(page.getByText(`${a} & ${b}`).first()).toBeVisible()
   return id
@@ -78,6 +69,7 @@ export async function payInvite(page: Page, id: string) {
   await page.goto(`#/painel/${id}/pagamento`)
   await page.getByRole('button', { name: /Publicar o convite/ }).click()
   await expect(page.getByRole('heading', { name: 'Convite publicado!' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Enviar no WhatsApp' })).toBeVisible()
 }
 
 /** Toca no convite fechado e espera a abertura (vídeo + zoom) terminar */

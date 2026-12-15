@@ -51,7 +51,10 @@ const dict = {
     title: 'Vamos montar o seu convite',
     lead: 'São poucos passos, e você pode mudar tudo depois.',
     stepOf: 'Passo {n} de {total}',
-    steps: { model: 'Modelo', envelope: 'Envelope e abertura', style: 'Fontes e cores', music: 'Música', people: 'Quem celebra', places: 'Locais', details: 'Detalhes' },
+    steps: { model: 'Modelo', envelope: 'Envelope e abertura', style: 'Fontes e cores', music: 'Música', people: 'Quem celebra', places: 'Locais', details: 'Detalhes', extras: 'Toques finais' },
+    peek: 'Ver prévia',
+    peekClose: 'Voltar a editar',
+    extras: { optional: 'Tudo aqui é opcional. Toque num item para caprichar, ou siga direto: dá para mudar tudo depois no painel.', model: 'Trocar o modelo', more: 'Mais detalhes (traje, presentes, contato)' },
     backHome: 'Voltar ao início do site',
     exit: 'Sair da criação',
     stepsNav: 'Etapas do convite',
@@ -64,6 +67,7 @@ const dict = {
       colors: 'Cores do convite',
     },
     heads: {
+      extras: { title: 'Seu convite está pronto', lead: 'Confira a prévia e, se quiser, dê os toques finais.' },
       music: {
         title: 'Música do convite',
         lead: 'Escolha a música que toca assim que o convidado abre o convite.',
@@ -95,7 +99,7 @@ const dict = {
     },
     preview: 'Prévia do convite',
     createAccount: 'Criar conta grátis e salvar o convite',
-    saveGo: 'Salvar e ir para o painel',
+    saveGo: 'Salvar e continuar',
     model: {
       event: 'Tipo de celebração',
       model: 'Modelo',
@@ -398,6 +402,7 @@ const dict = {
     once: 'pagamento único',
     features: {
       languages: 'Convite on-line nos 6 idiomas, com tradução automática',
+      online: 'Convite on-line com abertura animada e música',
       rsvp: 'Confirmações, restrições e crianças numa só lista',
       gifts: 'Lista de presentes com Pix, música e álbum de fotos',
       photos: 'Organização de mesas e exportações em PDF e CSV',
@@ -411,7 +416,17 @@ const dict = {
     promise2: 'O que você publica é exatamente o convite que criou.',
     promise3: 'Você pode alterar tudo quando quiser, mesmo depois.',
     doneTitle: 'Convite publicado!',
-    doneText: 'Pagamento confirmado. Agora é só enviar os links em Convidados.',
+    doneText: 'Pagamento confirmado. Agora é só enviar para os convidados.',
+    preview: 'Ver como ficou o convite',
+    share: {
+      open: 'Um link para todos',
+      openText: 'O jeito mais rápido: cada convidado escreve o próprio nome e confirma.',
+      whatsapp: 'Enviar no WhatsApp',
+      copy: 'Copiar link',
+      personal: 'Um convite com o nome de cada família',
+      personalText: 'Cadastre os convidados e envie o link pessoal de cada um.',
+      personalCta: 'Ir para Convidados',
+    },
     whatsapp: {
       label: 'WhatsApp (opcional)',
       placeholder: '(11) 91234-5678',

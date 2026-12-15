@@ -240,7 +240,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
           <LanguageSwitcher className="header__lang" />
           <AccountLink />
           {showChooseCta && (
-            <a href={paths.events()} className="btn btn--primary header__cta">
+            <a href={paths.home('modelos')} className="btn btn--primary header__cta">
               {t('site.header.cta')}
             </a>
           )}
@@ -285,7 +285,7 @@ export function Header({ isHome = true }: { isHome?: boolean }) {
             <AccountLink onClick={close} />
           </div>
           {showChooseCta && (
-            <a href={paths.events()} className="btn btn--primary" onClick={close}>
+            <a href={paths.home('modelos')} className="btn btn--primary" onClick={close}>
               {t('site.header.cta')}
             </a>
           )}
