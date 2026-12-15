@@ -1,5 +1,6 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { PhoneFrame } from '../components/PhoneFrame'
+import { DateInput, TimeInput } from './pickers'
 import './app.css'
 
 /** Peças de formulário compartilhadas pelo assistente e pelo painel */
@@ -19,7 +20,16 @@ export function Field({ label, hint, value, onChange, className = '', ...rest }:
         {label}
         {rest.required && <span aria-hidden="true"> *</span>}
       </label>
-      <input id={id} className="fld__input" value={value} onChange={(e) => onChange(e.target.value)} {...rest} />
+      {rest.type === 'date' || rest.type === 'time' ? (
+        // calendário e horário com o visual do site (os nativos do navegador não aceitam estilo)
+        (() => {
+          const { type, min, max, ...other } = rest
+          const Picker = type === 'date' ? DateInput : TimeInput
+          return <Picker id={id} value={value} onChange={onChange} min={min as string | undefined} max={max as string | undefined} {...other} />
+        })()
+      ) : (
+        <input id={id} className="fld__input" value={value} onChange={(e) => onChange(e.target.value)} {...rest} />
+      )}
       {hint && <p className="fld__hint">{hint}</p>}
     </div>
   )

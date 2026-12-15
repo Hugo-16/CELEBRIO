@@ -601,7 +601,18 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           </div>
         </div>
         {cover}
-        {rendered.map(([id, el]) => cloneElement(el, { 'data-sec': id } as Record<string, string>))}
+        {c.sections.order.map((id) => {
+          const hit = rendered.find((r) => r[0] === id)
+          if (hit) return cloneElement(hit[1], { 'data-sec': id } as Record<string, string>)
+          // editor: a parte em edição ainda vazia ou escondida aparece como aviso, para a prévia ter para onde rolar
+          if (mode !== 'editor' || focus?.sec !== id) return null
+          return (
+            <section key={id} className="iv-sec iv-ghost" data-sec={id}>
+              <p className="iv-eyebrow">{menuLabel[id]()}</p>
+              <p className="iv-note">{t(c.sections.hidden.includes(id) ? 'invite.ghost.hidden' : 'invite.ghost.empty')}</p>
+            </section>
+          )
+        })}
         <footer className={`iv-foot ${c.footer.media ? 'iv-foot--media' : ''}`} data-sec="footer">
           {c.footer.media && <FootMedia src={c.footer.media} />}
           {c.decor.footer === 'hide' ? null : c.decor.footer ? <DecorImg src={c.decor.footer} className="iv-foot__ornament" /> : template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
@@ -720,10 +731,11 @@ function Venue({ label, v, mapLabel }: { label: string; v: { name: string; time:
   )
 }
 
-function CountdownSection({ date, time, title, phrase, t, lang }: { date: string; time: string; title: string; phrase: string; t: (k: string) => string; lang: Lang }) {
+function CountdownSection({ date, time, title, phrase, t, lang, ...rest }: { date: string; time: string; title: string; phrase: string; t: (k: string) => string; lang: Lang; 'data-sec'?: string }) {
   const target = useMemo(() => eventInstant(date, time), [date, time])
   return (
-    <section className="iv-sec iv-count iv-sec--tinted">
+    // data-sec chega aqui pelo cloneElement: precisa ir para o <section> (menu lateral e prévia do editor)
+    <section className="iv-sec iv-count iv-sec--tinted" {...rest}>
       <Corners />
       <p className="iv-eyebrow" data-iv-reveal>
         {t('invite.countdown.eyebrow')}

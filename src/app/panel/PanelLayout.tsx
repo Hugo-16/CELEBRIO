@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { formatMoney, useT } from '../../i18n'
 import { siteConfig } from '../../config/site'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
+import { AccountMenu } from '../../components/AccountMenu'
 import { navigate, paths, type PanelSection } from '../../lib/router'
 import { backend, isDemo, type Guest, type Invite } from '../backend'
 import { useSession } from '../session'
@@ -192,7 +193,7 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
             </a>
           )}
           <LanguageSwitcher className="pnl__lang" />
-          <UserMenu name={user.name} avatar={user.avatar} />
+          <UserMenu name={user.name} email={user.email} avatar={user.avatar} />
         </header>
         {group && group.tabs.length > 0 && (
           <nav className="pnl__tabs" aria-label={t(`panel.nav.${group.id}`)}>
@@ -210,41 +211,10 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
   )
 }
 
-function UserMenu({ name, avatar }: { name: string; avatar: string }) {
-  const t = useT()
-  const [open, setOpen] = useState(false)
+function UserMenu({ name, email, avatar }: { name: string; email: string; avatar: string }) {
   return (
-    <div className="pnl__user">
-      <button type="button" className="pnl__avatar" aria-expanded={open} aria-label={t('panel.userMenu')} onClick={() => setOpen(!open)}>
-        {avatar ? <img src={avatar} alt="" /> : <span>{name.slice(0, 1).toUpperCase()}</span>}
-      </button>
-      {open && (
-        <div className="pnl__menu" role="menu">
-          <p>{name}</p>
-          <a role="menuitem" href={paths.profile()}>
-            {t('profile.title')}
-          </a>
-          <a role="menuitem" href={paths.panel()}>
-            {t('panel.myInvites')}
-          </a>
-          <a role="menuitem" href={paths.create()}>
-            {t('panel.newInvite')}
-          </a>
-          <a role="menuitem" href={paths.account()}>
-            {t('legal.myData')}
-          </a>
-          <button
-            role="menuitem"
-            type="button"
-            onClick={async () => {
-              await backend.auth.signOut()
-              navigate('#inicio')
-            }}
-          >
-            {t('panel.signOut')}
-          </button>
-        </div>
-      )}
-    </div>
+    <AccountMenu name={name} email={email}>
+      <span className="pnl__avatar">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : <span>{(name || email).slice(0, 1).toUpperCase()}</span>}</span>
+    </AccountMenu>
   )
 }

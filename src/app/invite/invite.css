@@ -1831,3 +1831,11 @@
   --iv-accent: var(--iv-band-dark);
   color: var(--iv-band-dark);
 }
+
+/* editor: aviso no lugar de uma parte vazia ou escondida que está sendo editada */
+.iv-ghost {
+  margin: 1rem;
+  border: 1.5px dashed color-mix(in srgb, var(--iv-accent) 55%, transparent);
+  border-radius: 12px;
+  text-align: center;
+}

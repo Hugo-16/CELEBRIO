@@ -611,6 +611,8 @@
   position: relative;
 }
 .pnl__avatar {
+  display: inline-grid;
+  place-items: center;
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
