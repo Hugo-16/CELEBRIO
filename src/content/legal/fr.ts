@@ -50,6 +50,7 @@ const texts: LegalTexts = {
           '- **Google** (connexion avec un compte Google, si vous choisissez cette option) ;',
           '- **Mercado Pago** (paiement ; les données de paiement suivent la politique de confidentialité de Mercado Pago) ;',
           '- **GitHub** (hébergement des pages du site) ;',
+          '- **PostHog** (mesure d’audience du site, uniquement si vous l’acceptez dans l’avis sur les cookies) ;',
           '- **DeepL** (traduction automatique du texte de l’invitation, uniquement lorsque cette fonction est activée).',
           'Certains de ces prestataires conservent des données hors du Brésil. Dans ce cas, le transfert international repose sur l’art. 33 de la LGPD, avec des garanties contractuelles de protection.',
           'Nous pouvons aussi partager des données lorsque la loi ou une décision d’une autorité compétente l’exige.',
@@ -106,12 +107,13 @@ const texts: LegalTexts = {
         id: 'cookies',
         title: '10. Cookies et stockage dans le navigateur',
         body: [
-          'Celebrio n’utilise ni cookies publicitaires ni outils d’analyse ou de suivi. Nous ne conservons dans votre navigateur (stockage local) que ce qui est essentiel au fonctionnement du site :',
+          'Celebrio n’utilise pas de cookies publicitaires. Nous conservons dans votre navigateur (stockage local) ce qui est essentiel au fonctionnement du site :',
           '- la session de connexion, pour que vous restiez connecté ;',
           '- la langue choisie ;',
           '- le brouillon de l’invitation pas encore enregistré ;',
-          '- l’indication que vous avez déjà vu l’avis sur les cookies.',
+          '- l’indication que vous avez vu l’avis sur les cookies et votre choix concernant l’outil de mesure d’audience.',
           'Ces éléments étant essentiels, ils ne nécessitent pas de consentement. Vous pouvez les effacer dans les paramètres du navigateur, mais vous serez déconnecté et perdrez le brouillon. Lorsque vous vous connectez avec Google ou payez sur Mercado Pago, vous passez par leurs pages, qui ont leurs propres politiques de cookies.',
+          '**Outil de mesure d’audience (uniquement avec votre accord) :** si vous cliquez sur « Accepter » dans l’avis sur les cookies, nous utilisons PostHog (serveurs dans l’Union européenne) pour compter les visites et voir à quelle étape les personnes abandonnent la création de l’invitation, avec des cartes de clics et des enregistrements de la navigation sur le site. Personne n’est identifié par son nom ou son e-mail, ce que vous saisissez est masqué, les adresses sont envoyées sans codes d’invitation et rien n’est collecté dans le tableau de bord ni sur les invitations ouvertes par les invités. Si vous cliquez sur « Refuser », rien de tout cela n’est chargé. Vous pouvez changer d’avis à tout moment via « Préférences de cookies », en bas du site.',
         ],
       },
       {

@@ -39,6 +39,7 @@
   gap: 0.15rem;
 }
 .footer__nav a,
+.footer__link-btn,
 .footer__bottom a {
   display: inline-block;
   padding: 0.35rem 0;
@@ -46,6 +47,7 @@
   text-decoration: none;
 }
 .footer__nav a:hover,
+.footer__link-btn:hover,
 .footer__bottom a:hover {
   color: var(--wine);
   text-decoration: underline;
@@ -67,4 +69,12 @@
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
   }
+}
+
+.footer__link-btn {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
 }

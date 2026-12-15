@@ -12,9 +12,11 @@ import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ensureLatestVersion } from './lib/freshness'
 import { handleAuthReturn } from './app/session'
+import { initAnalytics } from './lib/analytics'
 
 ensureLatestVersion()
 handleAuthReturn()
+initAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

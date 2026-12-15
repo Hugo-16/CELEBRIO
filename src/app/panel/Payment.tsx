@@ -3,6 +3,19 @@ import { siteConfig } from '../../config/site'
 import { formatMoney, useT } from '../../i18n'
 import { backend, isDemo } from '../backend'
 import type { PanelCtx } from './PanelLayout'
+import { FUNNEL, track } from '../../lib/analytics'
+
+/** Conta "Convite publicado" uma vez por convite neste navegador */
+function markPublished(id: string) {
+  const k = `celebrio:publicado-contado:${id}`
+  try {
+    if (sessionStorage.getItem(k)) return
+    sessionStorage.setItem(k, '1')
+  } catch {
+    /* segue */
+  }
+  track(FUNNEL.published)
+}
 
 /** Publicar: pagamento único que libera o convite para os convidados */
 export function Payment({ ctx }: { ctx: PanelCtx }) {
@@ -10,6 +23,12 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   const { invite } = ctx
   const [state, setState] = useState<'idle' | 'busy' | 'error' | 'waiting'>('idle')
   const returned = window.location.hash.includes('status=')
+
+  useEffect(() => {
+    if (!invite.paid) track(FUNNEL.paymentView)
+    else if (returned) markPublished(invite.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invite.id])
 
   // de volta do Mercado Pago: espera a confirmação chegar pelo webhook
   useEffect(() => {
@@ -20,6 +39,7 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
       tries++
       const fresh = await backend.invites.get(invite.id)
       if (fresh?.paid) {
+        markPublished(invite.id)
         ctx.setInvite(fresh)
         window.clearInterval(id)
         setState('idle')
@@ -34,11 +54,13 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
 
   const pay = async () => {
     setState('busy')
+    track(FUNNEL.paymentStart)
     try {
       const r = await backend.payments.startCheckout(invite.id)
       if (r.url) window.location.href = r.url
       else if (r.approved) {
         const fresh = await backend.invites.get(invite.id)
+        if (fresh?.paid) markPublished(invite.id)
         if (fresh) ctx.setInvite(fresh)
         setState('idle')
       }

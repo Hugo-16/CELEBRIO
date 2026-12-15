@@ -89,7 +89,7 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
     if (loadError) return <div className="pnl-msg">{t('common.error')}</div>
     if (!list) return <div className="pnl-msg">{t('common.loading')}</div>
     return (
-      <section className="pnl-list container">
+      <section className="pnl-list container ph-no-capture">
         <h1>{t('panel.myInvites')}</h1>
         {!list.length && <p>{t('panel.none')}</p>}
         <ul>
@@ -143,7 +143,7 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
   }
 
   return (
-    <div className="pnl">
+    <div className="pnl ph-no-capture">
       <aside className="pnl__side">
         <a href="#inicio" className="pnl__brand">
           CELEBRIO

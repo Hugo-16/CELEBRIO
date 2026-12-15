@@ -167,6 +167,14 @@
   color: var(--wine);
   white-space: nowrap;
 }
+.cookie-note__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.cookie-note__actions .btn {
+  flex: 1;
+}
 @media (max-width: 520px) {
   .cookie-note {
     flex-direction: column;

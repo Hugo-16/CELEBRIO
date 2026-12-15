@@ -50,6 +50,7 @@ const texts: LegalTexts = {
           '- **Google** (sign-in with a Google account, when you choose it);',
           '- **Mercado Pago** (payment; payment data follows Mercado Pago’s privacy policy);',
           '- **GitHub** (hosting of the website pages);',
+          '- **PostHog** (site usage analytics, only if you accept on the cookie notice);',
           '- **DeepL** (automatic translation of the invitation text, only when this feature is enabled).',
           'Some of these providers store data outside Brazil. In those cases, the international transfer is based on LGPD art. 33, with contractual safeguards.',
           'We may also share data when required by law or by order of a competent authority.',
@@ -106,12 +107,13 @@ const texts: LegalTexts = {
         id: 'cookies',
         title: '10. Cookies and browser storage',
         body: [
-          'Celebrio does not use advertising cookies or analytics or tracking tools. We only keep in your browser (local storage) what is essential for the site to work:',
+          'Celebrio does not use advertising cookies. We keep in your browser (local storage) what is essential for the site to work:',
           '- your sign-in session, so you stay signed in;',
           '- the language you chose;',
           '- the draft of an invitation you haven’t saved yet;',
-          '- a note that you have already seen the cookie notice.',
+          '- a note that you have seen the cookie notice and your choice about the analytics tool.',
           'Because they are essential, these items do not require consent. You can clear them in your browser settings, but you will be signed out and lose the draft. When you sign in with Google or pay on Mercado Pago, you visit their pages, which have their own cookie policies.',
+          '**Analytics tool (only with your permission):** if you click “Accept” on the cookie notice, we use PostHog (servers in the European Union) to count visits and see at which step people give up creating an invitation, with click maps and recordings of browsing on the site. Nobody is identified by name or email, what you type is masked, addresses are sent without invitation codes, and nothing is collected in the dashboard or on invitations opened by guests. If you click “Decline”, none of this is loaded. You can change your mind at any time under “Cookie preferences” in the site footer.',
         ],
       },
       {

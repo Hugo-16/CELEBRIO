@@ -50,7 +50,7 @@ export const siteConfig = {
     /** foro escolhido nos Termos de Uso, ex.: 'São Paulo/SP' */
     forum: '',
     /** data da última atualização dos documentos (AAAA-MM-DD) */
-    updatedAt: '2026-12-14',
+    updatedAt: '2026-12-15',
   },
 
   contact: {

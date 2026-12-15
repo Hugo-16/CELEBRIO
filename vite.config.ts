@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react'
  * mandar cabeçalhos HTTP, então ela vai numa <meta> no index.html, só no
  * build (o servidor de desenvolvimento do Vite precisa de scripts inline).
  */
-function securityMeta(supabaseUrl: string): Plugin {
+function securityMeta(supabaseUrl: string, analytics: boolean): Plugin {
   let api = 'https://*.supabase.co wss://*.supabase.co'
   try {
     if (supabaseUrl) {
@@ -17,14 +17,18 @@ function securityMeta(supabaseUrl: string): Plugin {
   } catch {
     /* URL inválida: fica o padrão */
   }
+  // PostHog (análise, só com consentimento): o próprio PostHog pede *.posthog.com,
+  // porque os subdomínios mudam; o gravador de sessão usa um worker em blob:
+  const ph = analytics ? ' https://*.posthog.com' : ''
   const csp = [
     "default-src 'self'",
-    "script-src 'self'",
+    `script-src 'self'${ph}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' ${api}`,
+    `connect-src 'self' ${api}${ph}`,
+    ...(analytics ? ["worker-src 'self' blob: data:"] : []),
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -46,7 +50,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
     base: './',
-    plugins: [react(), securityMeta(env.VITE_SUPABASE_URL ?? '')],
+    plugins: [react(), securityMeta(env.VITE_SUPABASE_URL ?? '', Boolean(env.VITE_POSTHOG_KEY))],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },

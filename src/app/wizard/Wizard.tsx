@@ -4,6 +4,7 @@ import { templatesByCategory, themes, templateTitle } from '../../content/templa
 import { InviteCard } from '../../components/InviteCard'
 import { LANGS, useLang, useT, type Lang } from '../../i18n'
 import { paths, navigate } from '../../lib/router'
+import { FUNNEL, once, track } from '../../lib/analytics'
 import { backend, isDemo, type EnvelopeColor, type EnvelopeStyle, type EventFormat, type FontPair, type InviteContent, type OpeningLight } from '../backend'
 import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../draft'
 import { useSession } from '../session'
@@ -87,6 +88,12 @@ export function Wizard({ template, category }: { template?: string; category?: s
   const [previewLang, setPreviewLang] = useState<Lang>(draft.baseLang)
 
   useEffect(() => saveDraft(draft), [draft])
+  // funil: em que etapa da criação as pessoas param
+  useEffect(() => {
+    once(FUNNEL.createStart, { evento: draft.category })
+    track(FUNNEL.createStep, { etapa: STEPS[draft.step], numero: draft.step + 1 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.step])
   useEffect(() => {
     document.title = `${t('wizard.docTitle')} · Celebrio`
   }, [t])
@@ -149,6 +156,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
         }
         await clearDraftMusic()
       }
+      track(FUNNEL.created, { evento: draft.category, modelo: draft.templateId })
       clearDraft()
       refreshMyInvites()
       navigate(paths.panel(inv.id))
@@ -167,6 +175,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
       setError(t('wizard.missing', { step: t(`wizard.steps.${STEPS[missing]}`) }))
       return
     }
+    track(FUNNEL.createFinish, { logado: Boolean(user) })
     if (user) void create()
     else navigate(paths.signin(paths.create() + '?finalizar=1'))
   }
@@ -531,7 +540,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
         {isDemo && <p className="wiz__demo">{t('common.demoMode')}</p>}
       </div>
 
-      <aside className="crt__preview" aria-label={t('wizard.preview')}>
+      <aside className="crt__preview" data-privado aria-label={t('wizard.preview')}>
         <LivePhone
           footer={
             <div className="livephone__actions">

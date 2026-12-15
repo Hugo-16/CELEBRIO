@@ -1,3 +1,4 @@
+import { analyticsAvailable, reopenConsent } from '../lib/analytics'
 import { siteConfig } from '../config/site'
 import { useT } from '../i18n'
 import { paths } from '../lib/router'
@@ -46,6 +47,13 @@ export function Footer() {
               <li>
                 <a href={paths.privacy('cookies')}>Cookies</a>
               </li>
+              {analyticsAvailable && (
+                <li>
+                  <button type="button" className="footer__link-btn" onClick={reopenConsent}>
+                    {t('legal.cookie.prefs')}
+                  </button>
+                </li>
+              )}
               <li>
                 <a href={paths.account()}>{t('legal.myData')}</a>
               </li>
