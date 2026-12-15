@@ -1241,6 +1241,8 @@
   z-index: 60;
   display: grid;
   place-items: center;
+  /* a caixa nunca passa da largura da tela, mesmo com botões largos */
+  grid-template-columns: minmax(0, 1fr);
   padding: 1rem;
   background: rgba(20, 22, 50, 0.45);
   animation: wiz-in 200ms;
@@ -2384,6 +2386,114 @@
 .ed-hex .fld__input:placeholder-shown {
   font-family: var(--font-sans);
   text-transform: none;
+}
+
+/* convidados: importar planilha e envio guiado no WhatsApp */
+.dlg__box--wide {
+  width: min(640px, 100%);
+}
+.imp__steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 1rem;
+}
+.imp__steps li {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+}
+.imp__steps p {
+  margin: 0;
+}
+.imp__file {
+  position: relative;
+  cursor: pointer;
+}
+.imp__file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.imp__file:focus-within {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+}
+.imp__paste {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.imp__paste summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.imp__paste[open] summary {
+  margin-bottom: 0.6rem;
+}
+.imp__preview {
+  max-height: 45dvh;
+  overflow: auto;
+  border-radius: 14px;
+}
+.imp__dup {
+  opacity: 0.5;
+}
+.snd__cta {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.snd__cta p {
+  margin: 0.3rem 0 0;
+}
+@media (max-width: 560px) {
+  .snd__cta {
+    grid-template-columns: 1fr;
+  }
+}
+.snd__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cream-200);
+  overflow: hidden;
+}
+.snd__bar span {
+  display: block;
+  height: 100%;
+  background: var(--indigo);
+  transition: width 200ms;
+}
+.snd__count {
+  margin: 0;
+  font: 600 0.8rem var(--font-sans);
+  color: var(--ink-soft);
+}
+.snd__card {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--cream-100);
+}
+.snd__card strong {
+  font: 500 1.3rem/1.2 var(--font-serif);
+}
+.snd__card small {
+  color: var(--ink-soft);
+}
+.snd__go {
+  justify-self: stretch;
+  text-align: center;
+  white-space: normal;
+}
+/* tabela larga rola sozinha no celular, sem alargar a página */
+.pg__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
 }
 
 /* ---------- depois de publicar: enviar aos convidados ---------- */
