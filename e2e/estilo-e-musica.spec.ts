@@ -307,3 +307,50 @@ test('acabamento do papel, faixas, luz ao abrir e casal da ilustração', async 
   expect(saved.envelope.light).toBe('warm')
   expect(errors).toEqual([])
 })
+
+test('fotos do casal: capa em quadro ou tela cheia, tom e molduras', async ({ page }) => {
+  const errors = collectErrors(page)
+  const id = await createInviteThroughWizard(page, { email: 'fotos-casal@exemplo.com' })
+  await page.goto(`#/painel/${id}/convite`)
+  const preview = page.locator('.ed__preview .iv')
+  // PNG 8×10 de verdade, para o navegador conseguir reduzir a imagem
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAIAAAAGpYjXAAAAFElEQVR4nGM8Ma2CARtgwio6jCQA0m0B6vdxbfIAAAAASUVORK5CYII=', 'base64')
+  const file = (name: string) => ({ name, mimeType: 'image/png', buffer: png })
+  const open = (title: string) => page.locator('section.acc.is-open').filter({ hasText: title })
+
+  // capa: no Laço de Cetim a foto entra num quadro e a arte do modelo continua
+  await openPanel(page, 'Capa')
+  await page.getByTestId('cover-photo').setInputFiles(file('capa.png'))
+  await expect(preview.locator('.iv-cover__portrait')).toBeVisible()
+  await expect(preview.locator('.iv-cover__art')).toHaveCount(1)
+  // tela cheia: a arte sai e os nomes ficam brancos sobre a foto
+  await open('Capa').getByRole('radio', { name: /^Tela cheia/ }).click()
+  await expect(preview.locator('.iv-cover__media')).toHaveCount(1)
+  await expect(preview.locator('.iv-cover__portrait')).toHaveCount(0)
+  await expect(preview.locator('.iv-cover__names')).toHaveCSS('color', 'rgb(255, 255, 255)')
+  // tom das fotos
+  await open('Capa').getByRole('radio', { name: 'Sépia' }).click()
+  await expect(preview).toHaveClass(/iv--tone-sepia/)
+
+  // história com borda de papel rasgado
+  await openPanel(page, 'Nossa história')
+  await page.getByTestId('story-photo').setInputFiles(file('historia.png'))
+  await open('Nossa história').getByRole('radio', { name: 'Papel rasgado' }).click()
+  await expect(preview.locator('.iv-story .iv-pic--torn')).toHaveCount(1)
+
+  // traje: só a foto já mostra a seção
+  await openPanel(page, 'Traje')
+  await page.getByTestId('dress-photo').setInputFiles(file('traje.png'))
+  await expect(preview.locator('[data-sec="dress"], .iv-sec').filter({ has: page.locator('.iv-dress__photo') })).toHaveCount(1)
+  await open('Traje').getByRole('radio', { name: 'Polaroide' }).click()
+  await expect(preview.locator('.iv-pic--polaroid')).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
+  const saved = (await readInvite(page)).content as unknown as { photoTone: string; cover: { frame: string }; story: { frame: string }; dress: { frame: string } }
+  expect(saved.photoTone).toBe('sepia')
+  expect(saved.cover.frame).toBe('full')
+  expect(saved.story.frame).toBe('torn')
+  expect(saved.dress.frame).toBe('polaroid')
+  expect(errors).toEqual([])
+})

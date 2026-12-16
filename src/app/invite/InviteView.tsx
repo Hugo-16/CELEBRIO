@@ -9,7 +9,7 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
-import { TEXT_ROLES, type DecorSlot, type Guest, type PublicInvite, type RsvpResponse, type SectionId } from '../backend/types'
+import { TEXT_ROLES, type DecorSlot, type PhotoFrame, type Guest, type PublicInvite, type RsvpResponse, type SectionId } from '../backend/types'
 import { Envelope } from './Envelope'
 import { ArtCover, VideoOpening } from './VideoOpening'
 import { RsvpForm } from './RsvpForm'
@@ -326,7 +326,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     story: () =>
       c.story.photo || c.story.text ? (
         <section key="story" className={`iv-sec iv-story iv-story--${c.story.align === 'left' ? 'left' : 'center'}`}>
-          {c.story.photo && <img src={c.story.photo} alt="" className="iv-story__photo" data-iv-reveal />}
+          {c.story.photo && <CouplePhoto src={c.story.photo} frame={c.story.frame} className="iv-story__photo" />}
           {c.story.text && (
             <p className="iv-story__text" data-iv-reveal>
               {L('story.text', c.story.text)}
@@ -390,7 +390,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       )
     },
     dress: () =>
-      c.dress.title || c.dress.note || c.dress.colors.length ? (
+      c.dress.title || c.dress.note || c.dress.colors.length || c.dress.photo ? (
         <section key="dress" className="iv-sec iv-sec--tinted">
           {coupleArt && <img src={coupleArt} alt="" aria-hidden="true" className="iv-couple" data-iv-reveal />}
           <Heading num={num()} title={t('invite.dress.title')} />
@@ -411,7 +411,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
               ))}
             </ul>
           )}
-          {c.dress.photo && <img src={c.dress.photo} alt="" className="iv-dress__photo" data-iv-reveal />}
+          {c.dress.photo && <CouplePhoto src={c.dress.photo} frame={c.dress.frame} className="iv-dress__photo" />}
         </section>
       ) : null,
     gifts: () =>
@@ -490,11 +490,14 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   }
   const menuItems = [{ id: 'inicio', label: t('invite.nav.home') }, ...rendered.map(([id]) => ({ id, label: menuLabel[id]() }))]
 
+  // foto da capa num quadro sobre o papel (padrão nos modelos com arte) ou em tela cheia
+  const coverFramed = !!c.cover.photo && (c.cover.frame || (art ? 'framed' : 'full')) === 'framed'
+
   const cover = (
     <header className="iv-cover" data-nav="inicio" data-sec="inicio">
-      {!c.cover.photo && art ? (
+      {(!c.cover.photo || coverFramed) && art ? (
         <ArtCover art={art} className="iv-cover__art" />
-      ) : c.cover.photo ? (
+      ) : c.cover.photo && !coverFramed ? (
         isVideo(c.cover.photo) ? (
           <ShortVideo className="iv-cover__media" src={c.cover.photo} />
         ) : (
@@ -506,7 +509,10 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           {c.decor.cover === 'hide' ? null : c.decor.cover ? <DecorImg src={c.decor.cover} className="iv-cover__ornament" /> : template && <Ornament type={template.ornament} className="iv-cover__ornament" />}
         </div>
       )}
-      <div className={`iv-cover__content ${c.cover.photo ? 'iv-cover__content--photo' : ''}`}>
+      <div className={`iv-cover__content ${c.cover.photo && !coverFramed ? 'iv-cover__content--photo' : ''} ${coverFramed ? 'iv-cover__content--framed' : ''}`}>
+        {coverFramed && (
+          <figure className="iv-cover__portrait">{isVideo(c.cover.photo) ? <ShortVideo className="iv-cover__portrait-media" src={c.cover.photo} /> : <img className="iv-cover__portrait-media" src={c.cover.photo} alt="" />}</figure>
+        )}
         {c.cover.parents && <p className="iv-cover__parents">{L('cover.parents', c.cover.parents)}</p>}
         <p className="iv-cover__phrase">{L('cover.phrase', c.cover.phrase) || t(`invite.cover.phrase.${invite.category}`)}</p>
         <h1 className="iv-cover__names">
@@ -542,7 +548,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   return (
     <Pieces.Provider value={art?.pieces}>
     <Decor.Provider value={c.decor}>
-      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass} iv--paper-${c.finish.paper} iv--bands-${c.finish.bands} iv--glow-${c.envelope.light}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
+      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass} iv--paper-${c.finish.paper} iv--bands-${c.finish.bands} iv--glow-${c.envelope.light} iv--tone-${c.photoTone}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
       {c.music.custom && (
         <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload={mode === 'preview' ? 'none' : 'auto'} onPlay={() => {
             setPlaying(true)
@@ -803,6 +809,24 @@ function Notes({ text }: { text: string }) {
 }
 
 /** vídeo curto, mudo, em loop nos primeiros 10 segundos */
+/** Foto do casal (história, traje) com a moldura escolhida */
+function CouplePhoto({ src, frame, className }: { src: string; frame: PhotoFrame; className: string }) {
+  if (frame === 'torn')
+    return (
+      <figure className="iv-pic iv-pic--torn" data-iv-reveal>
+        <span className="iv-pic__paper" aria-hidden="true" />
+        <img src={src} alt="" className="iv-pic__img" />
+      </figure>
+    )
+  if (frame === 'polaroid')
+    return (
+      <figure className="iv-pic iv-pic--polaroid" data-iv-reveal>
+        <img src={src} alt="" className="iv-pic__img" />
+      </figure>
+    )
+  return <img src={src} alt="" className={className} data-iv-reveal />
+}
+
 function ShortVideo({ src, className }: { src: string; className: string }) {
   return (
     <video

@@ -41,7 +41,7 @@ function sampleInvite(): PublicInvite['invite'] {
     { time: '18h', kind: 'dinner', title: '', description: '' },
     { time: '20h', kind: 'party', title: '', description: '' },
   ]
-  c.dress = { title: TEXTS['dress.title']['pt-BR'], note: TEXTS['dress.note']['pt-BR'], colors: ['#742428', '#E6DFD3', '#39418A'], photo: '' }
+  c.dress = { title: TEXTS['dress.title']['pt-BR'], note: TEXTS['dress.note']['pt-BR'], colors: ['#742428', '#E6DFD3', '#39418A'], photo: '', frame: 'classic' }
   c.gifts = { title: '', text: TEXTS['gifts.text']['pt-BR'], pixKey: 'beatriz.henrique@exemplo.com', holder: 'Beatriz S.', link: '' }
   const translations = Object.fromEntries(LANGS.map(({ code }) => [code, Object.fromEntries(Object.entries(TEXTS).map(([path, v]) => [path, v[code]]))])) as PublicInvite['invite']['translations']
   return {
