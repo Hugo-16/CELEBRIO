@@ -52,6 +52,15 @@ export const BAND_SURFACES = ['light', 'dark', 'card'] as const
 export type BandSurface = (typeof BAND_SURFACES)[number]
 export type OpeningLight = 'off' | 'warm' | 'cool'
 
+/** Efeitos simples (só CSS) nas fotos que o casal envia */
+export const PHOTO_TONES = ['natural', 'soft', 'sepia', 'bw'] as const
+export type PhotoTone = (typeof PHOTO_TONES)[number]
+/** '' = conforme o modelo (quadro nos modelos com arte, tela cheia nos outros) */
+export const COVER_PHOTO_MODES = ['', 'framed', 'full'] as const
+export type CoverPhotoMode = (typeof COVER_PHOTO_MODES)[number]
+export const PHOTO_FRAMES = ['classic', 'torn', 'polaroid'] as const
+export type PhotoFrame = (typeof PHOTO_FRAMES)[number]
+
 export type EnvelopeStyle = 'ribbon' | 'seal' | 'plain' | 'none'
 export type EnvelopeColor = 'cream' | 'indigo' | 'wine'
 export type FontPair = 'classic' | 'modern' | 'romantic'
@@ -85,10 +94,10 @@ export type InviteContent = {
   logo: { mode: 'initials' | 'custom' | 'none'; image: string }
   /** custom = endereço do áudio enviado; loop = recomeça ao terminar */
   music: { track: string; custom: string; loop: boolean }
-  cover: { photo: string; phrase: string; parents: string; celebrating: string; quote: string; show: 'names' | 'initials' }
+  cover: { photo: string; frame: CoverPhotoMode; phrase: string; parents: string; celebrating: string; quote: string; show: 'names' | 'initials' }
   sections: { order: SectionId[]; hidden: SectionId[] }
   countdown: { title: string; phrase: string }
-  story: { photo: string; text: string; align: 'left' | 'center' }
+  story: { photo: string; frame: PhotoFrame; text: string; align: 'left' | 'center' }
   venues: { ceremony: Venue; reception: Venue & { enabled: boolean }; notes: string }
   /** deadline = até quando vale a tarifa especial (AAAA-MM-DD) */
   stays: { name: string; description: string; link: string; deadline?: string }[]
@@ -104,7 +113,9 @@ export type InviteContent = {
   layout: { numbered: boolean; coverScale: number }
   /** título da seção dos locais (vazio = padrão) */
   venuesTitle: string
-  dress: { title: string; note: string; colors: string[]; photo: string }
+  dress: { title: string; note: string; colors: string[]; photo: string; frame: PhotoFrame }
+  /** tom aplicado a todas as fotos do casal */
+  photoTone: PhotoTone
   gifts: { title: string; text: string; pixKey: string; holder: string; link: string }
   rsvp: {
     deadline: string

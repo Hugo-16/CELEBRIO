@@ -19,6 +19,10 @@ import {
   PROGRAM_STYLES,
   PAPER_FINISHES,
   BAND_SURFACES,
+  PHOTO_TONES,
+  PHOTO_FRAMES,
+  type PhotoTone,
+  type PhotoFrame,
   type PaperFinish,
   type BandSurface,
   type CoupleKind,
@@ -392,10 +396,30 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
                 </button>
               </div>
             ) : (
-              <UploadButton label={t('editor.cover.upload')} accept="image/*,video/mp4" onFile={(f) => upload(f, (photo) => setC({ cover: { ...c.cover, photo } }))} />
+              <UploadButton label={t('editor.cover.upload')} accept="image/*,video/mp4" onFile={(f) => upload(f, (photo) => setC({ cover: { ...c.cover, photo } }))} testId="cover-photo" />
             )}
             <p className="fld__hint">{t('editor.cover.photoHint')}</p>
           </div>
+          {c.cover.photo && (
+            <Choice<'framed' | 'full'>
+              label={t('editor.photoFx.cover')}
+              value={c.cover.frame || (findTemplate(draft.templateId)?.art ? 'framed' : 'full')}
+              onChange={(frame) => setC({ cover: { ...c.cover, frame } })}
+              columns={2}
+              options={[
+                { value: 'framed', label: t('editor.photoFx.coverFramed'), hint: t('editor.photoFx.coverFramedHint') },
+                { value: 'full', label: t('editor.photoFx.coverFull'), hint: t('editor.photoFx.coverFullHint') },
+              ]}
+            />
+          )}
+          <Choice<PhotoTone>
+            label={t('editor.photoFx.tone')}
+            value={c.photoTone}
+            onChange={(photoTone) => setC({ photoTone })}
+            columns={4}
+            options={PHOTO_TONES.map((v) => ({ value: v, label: t(`editor.photoFx.tones.${v}`) }))}
+          />
+          <p className="fld__hint">{t('editor.photoFx.toneHint')}</p>
           <Field
             label={t('editor.cover.phrase')}
             value={c.cover.phrase}
@@ -501,7 +525,16 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
               </button>
             </div>
           ) : (
-            <UploadButton label={t('editor.story.upload')} accept="image/*" onFile={(f) => upload(f, (photo) => setC({ story: { ...c.story, photo } }))} />
+            <UploadButton label={t('editor.story.upload')} accept="image/*" onFile={(f) => upload(f, (photo) => setC({ story: { ...c.story, photo } }))} testId="story-photo" />
+          )}
+          {c.story.photo && (
+            <Choice<PhotoFrame>
+              label={t('editor.photoFx.frame')}
+              value={c.story.frame}
+              onChange={(frame) => setC({ story: { ...c.story, frame } })}
+              columns={3}
+              options={PHOTO_FRAMES.map((v) => ({ value: v, label: t(`editor.photoFx.frames.${v}`) }))}
+            />
           )}
           <Area label={t('editor.story.text')} value={c.story.text} onChange={(text) => setC({ story: { ...c.story, text } })} rows={5} hint={t('editor.story.hint')} />
           <Choice<'center' | 'left'>
@@ -611,6 +644,15 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
               <UploadButton label={t('editor.dress.upload')} accept="image/*" onFile={(f) => upload(f, (photo) => setC({ dress: { ...c.dress, photo } }))} testId="dress-photo" />
             )}
           </div>
+          {c.dress.photo && (
+            <Choice<PhotoFrame>
+              label={t('editor.photoFx.frame')}
+              value={c.dress.frame}
+              onChange={(frame) => setC({ dress: { ...c.dress, frame } })}
+              columns={3}
+              options={PHOTO_FRAMES.map((v) => ({ value: v, label: t(`editor.photoFx.frames.${v}`) }))}
+            />
+          )}
         </>
       ),
     },

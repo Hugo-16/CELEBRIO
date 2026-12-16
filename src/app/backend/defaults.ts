@@ -24,10 +24,10 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     layout: { numbered: true, coverScale: 1 },
     venuesTitle: '',
     music: { track: '', custom: '', loop: true },
-    cover: { photo: '', phrase: '', parents: '', celebrating: '', quote: '', show: 'names' },
+    cover: { photo: '', frame: '', phrase: '', parents: '', celebrating: '', quote: '', show: 'names' },
     sections: { order: [...SECTION_IDS], hidden: [] },
     countdown: { title: '', phrase: '' },
-    story: { photo: '', text: '', align: 'center' },
+    story: { photo: '', frame: 'classic', text: '', align: 'center' },
     venues: { ceremony: venue(), reception: { ...venue(), enabled: false }, notes: '' },
     stays: [],
     program: {
@@ -40,7 +40,8 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
       title: '',
       eyebrow: '',
     },
-    dress: { title: '', note: '', colors: [], photo: '' },
+    dress: { title: '', note: '', colors: [], photo: '', frame: 'classic' },
+    photoTone: 'natural',
     gifts: { title: '', text: '', pixKey: '', holder: '', link: '' },
     rsvp: {
       deadline: '',

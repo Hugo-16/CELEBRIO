@@ -1839,3 +1839,94 @@
   border-radius: 12px;
   text-align: center;
 }
+
+/* ---------- Fotos do casal: tom, molduras e capa em quadro ---------- */
+.iv--tone-soft {
+  --iv-photo-filter: saturate(0.82) contrast(0.92) brightness(1.05);
+}
+.iv--tone-sepia {
+  --iv-photo-filter: sepia(0.6) saturate(0.85) contrast(0.95) brightness(1.03);
+}
+.iv--tone-bw {
+  --iv-photo-filter: grayscale(1) contrast(1.06);
+}
+:is(.iv-cover__media, .iv-cover__portrait-media, .iv-story__photo, .iv-dress__photo, .iv-pic__img) {
+  filter: var(--iv-photo-filter, none);
+}
+.iv-foot__media {
+  filter: var(--iv-photo-filter, ) saturate(0.8) blur(1px);
+}
+
+/* foto em tela cheia: texto sempre claro, mesmo com cor própria nos nomes */
+.iv .iv-cover__content--photo :is(.iv-cover__names, .iv-cover__amp, .iv-cover__name, .iv-cover__city) {
+  color: #fff;
+}
+.iv .iv-cover__content--photo::before {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.42), transparent);
+}
+
+/* foto num quadro oval sobre o papel/arte do modelo */
+.iv-cover__portrait {
+  margin: 0 0 0.4rem;
+  width: clamp(7.5rem, 36cqw, 10rem);
+  aspect-ratio: 4 / 5;
+  padding: 5px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--iv-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--iv-paper) 70%, #fff);
+  box-shadow: 0 10px 24px -12px rgba(40, 20, 20, 0.45);
+}
+.iv-cover__portrait-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.iv-cover__content--framed .iv-cover__names {
+  font-size: clamp(2.6rem, 14cqw, 4.2rem);
+}
+
+/* molduras das fotos da história e do traje */
+.iv-pic {
+  position: relative;
+  margin: 0;
+  width: min(100%, 340px);
+  aspect-ratio: 4 / 5;
+}
+.iv-pic--torn {
+  filter: drop-shadow(0 6px 10px rgba(40, 20, 20, 0.22));
+}
+.iv-pic__paper {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #fffdf8, #f1ebe0);
+  -webkit-mask: url('../../assets/photo/papel-rasgado-borda.svg') center / 100% 100% no-repeat;
+  mask: url('../../assets/photo/papel-rasgado-borda.svg') center / 100% 100% no-repeat;
+}
+.iv-pic--torn .iv-pic__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask: url('../../assets/photo/papel-rasgado-foto.svg') center / 100% 100% no-repeat;
+  mask: url('../../assets/photo/papel-rasgado-foto.svg') center / 100% 100% no-repeat;
+}
+.iv-pic--polaroid {
+  width: min(88%, 300px);
+  aspect-ratio: auto;
+  padding: 12px 12px 46px;
+  background: #fffdf8;
+  box-shadow: 0 12px 26px -14px rgba(40, 20, 20, 0.5);
+  transform: rotate(-2deg);
+}
+.iv-pic--polaroid.is-in {
+  transform: rotate(-2deg);
+}
+.iv-pic--polaroid .iv-pic__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
