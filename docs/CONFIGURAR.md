@@ -84,6 +84,21 @@ push na `main`). A partir daí o login com Google e o banco de verdade já funci
 4. Na mesma tela, revele a **assinatura secreta** (secret) e guarde: ela vai no
    `MP_WEBHOOK_SECRET` do passo 6. Com ela, avisos falsos são recusados.
 
+### E-mail de "convite publicado" (opcional)
+
+Quando o pagamento é aprovado, o dono do convite recebe um e-mail com o link do
+convite e um botão para compartilhar no WhatsApp (uma única vez por convite, no
+idioma do convite).
+
+1. Rode a migration `supabase/migrations/0009_email_publicado.sql` no SQL Editor.
+2. Crie uma conta grátis em https://resend.com e uma **API Key** (permissão *Sending access*).
+3. Nos segredos das funções, crie `RESEND_API_KEY` com essa chave.
+4. Sem domínio próprio, o remetente é `onboarding@resend.dev` e o Resend só entrega
+   para o e-mail da sua própria conta (bom para testar). Para enviar a qualquer
+   cliente, verifique um domínio no Resend (**Domains**) e crie o segredo
+   `EMAIL_FROM`, por exemplo `Celebrio <convites@seudominio.com.br>`.
+5. Publique de novo a função `mp-webhook`. Sem `RESEND_API_KEY`, nada muda.
+
 ## 6. Enviar as funções do servidor
 
 Precisa do Supabase CLI no computador (https://supabase.com/docs/guides/cli).

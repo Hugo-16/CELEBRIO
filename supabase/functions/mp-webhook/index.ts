@@ -3,9 +3,11 @@
 // Segredos: MP_ACCESS_TOKEN, INVITE_PRICE (opcional) e MP_WEBHOOK_SECRET (recomendado: a
 // "assinatura secreta" de Suas integrações › Webhooks no Mercado Pago). Com ele, avisos sem
 // assinatura válida são recusados antes de qualquer consulta.
+// E-mail de convite publicado (opcional): RESEND_API_KEY e EMAIL_FROM; ver _shared/publishedEmail.ts.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { allow, clientIp } from '../_shared/rateLimit.ts'
 import { invitePrice } from '../_shared/price.ts'
+import { sendPublishedEmailOnce } from '../_shared/publishedEmail.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const enc = new TextEncoder()
@@ -93,6 +95,8 @@ Deno.serve(async (req) => {
 
   if (pay.status === 'approved' && pay.currency_id === 'BRL' && pay.transaction_amount >= price - 0.001) {
     await admin.from('invites').update({ paid: true, paid_at: new Date().toISOString() }).eq('id', inviteId)
+    // e-mail de "convite publicado" para o dono (só uma vez por convite; sem RESEND_API_KEY, não envia)
+    await sendPublishedEmailOnce(admin, inviteId)
   } else if (pay.status === 'refunded' || pay.status === 'charged_back') {
     // estorno ou contestação: o convite volta a ficar fechado, a não ser que outro pagamento aprovado exista
     const { data: other } = await admin
