@@ -178,7 +178,9 @@ test.describe('computador', () => {
     // clicar e arrastar agarra uma pérola e leva o fio junto
     await page.mouse.move(10, 10)
     await page.waitForTimeout(500)
-    const grabX = await page.evaluate((st) => (window as any).__pearlCurtain.sim.restX[st], far)
+    // o motor pode ter baixado a qualidade (e refeito os fios) numa máquina lenta: busca o fio de novo
+    const farNow = await strandNear(page, 1100)
+    const grabX = await page.evaluate((st) => (window as any).__pearlCurtain.sim.restX[st], farNow)
     await page.mouse.move(grabX, 400)
     await page.mouse.down()
     expect(await page.evaluate(() => (window as any).__pearlCurtain.sim.grabbed)).toBeGreaterThanOrEqual(0)

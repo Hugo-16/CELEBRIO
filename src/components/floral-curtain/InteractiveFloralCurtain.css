@@ -1,0 +1,172 @@
+/* Cortina de glicínias: camada fixa sobre o convite até a abertura */
+
+html.ifc-locked,
+html.ifc-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.ifc-root {
+  position: relative;
+  min-height: 100%;
+}
+.ifc-content {
+  outline: none;
+}
+.ifc-root[data-phase='closed'] .ifc-content {
+  opacity: 0;
+}
+
+.ifc {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  /* o dedo mexe nas flores em vez de rolar a página */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+.ifc[data-grabbing='true'] {
+  cursor: grabbing;
+}
+
+/* jardim fora de foco atrás das flores */
+.ifc__backdrop {
+  position: absolute;
+  inset: -2%;
+  background-color: #1d3324;
+  background-size: cover;
+  background-position: center;
+  transform-origin: 50% 50%;
+}
+.ifc__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* copa das árvores no alto (sombra) e uma luz clara entrando pelo meio */
+  background:
+    linear-gradient(180deg, rgba(10, 22, 13, 0.55) 0%, rgba(10, 22, 13, 0) 30%),
+    radial-gradient(70% 45% at 50% 62%, rgba(246, 240, 214, 0.22) 0%, rgba(246, 240, 214, 0) 70%);
+}
+
+.ifc__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.ifc[data-loaded] .ifc__canvas {
+  opacity: 1;
+}
+
+/* luz difusa de fim de tarde e cantos na penumbra (como numa foto de casamento) */
+.ifc__light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 34% at 50% 46%, rgba(255, 250, 238, 0.32) 0%, rgba(255, 250, 238, 0) 72%),
+    radial-gradient(130% 95% at 50% 42%, rgba(8, 18, 10, 0) 58%, rgba(8, 18, 10, 0.42) 100%);
+}
+
+.ifc__ui {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 3vh, 1.5rem);
+  pointer-events: none;
+}
+
+.ifc__monogram {
+  width: clamp(132px, 21vmax, 220px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 12px 26px rgba(8, 20, 10, 0.45)) drop-shadow(0 2px 4px rgba(8, 20, 10, 0.3));
+}
+
+.ifc-monogram {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ifc-monogram__letter {
+  font-family: var(--font-script, 'Allura', cursive);
+  font-size: 64px;
+  fill: #742428;
+}
+.ifc-monogram__amp {
+  font-family: var(--font-serif, 'Cormorant Garamond', serif);
+  font-style: italic;
+  font-size: 18px;
+  fill: #a8875a;
+}
+
+/* instrução discreta: texto em caixa alta sobre um véu marfim translúcido */
+.ifc__open {
+  pointer-events: auto;
+  appearance: none;
+  border: 0;
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  background: rgba(252, 248, 238, 0.78);
+  color: #2f3a2c;
+  font-family: var(--font-serif, 'Cormorant Garamond', serif);
+  font-size: clamp(0.82rem, 0.78rem + 0.3vw, 0.98rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgba(176, 144, 96, 0.6),
+    0 10px 24px -10px rgba(8, 20, 10, 0.6);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease;
+  animation: ifc-breathe 3.4s ease-in-out infinite;
+}
+.ifc__open span {
+  display: inline-block;
+  translate: 0.12em 0;
+}
+.ifc__open:hover {
+  background: rgba(255, 252, 245, 0.92);
+}
+.ifc__open:active {
+  transform: scale(0.97);
+}
+.ifc__open:focus-visible {
+  outline: 2px solid #fffaf0;
+  outline-offset: 5px;
+}
+.ifc__open:disabled {
+  cursor: default;
+  animation: none;
+}
+
+@keyframes ifc-breathe {
+  0%,
+  100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ifc__open {
+    animation: none;
+  }
+  .ifc__canvas {
+    transition: none;
+  }
+}

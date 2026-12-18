@@ -56,6 +56,8 @@ export default defineConfig(({ mode }) => {
         input: {
           main: fileURLToPath(new URL('./index.html', import.meta.url)),
           cortina: fileURLToPath(new URL('./cortina.html', import.meta.url)),
+          // glicinias.html: página isolada de demonstração da cortina de glicínias
+          glicinias: fileURLToPath(new URL('./glicinias.html', import.meta.url)),
         },
       },
     },
