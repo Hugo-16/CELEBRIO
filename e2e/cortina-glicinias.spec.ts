@@ -251,4 +251,22 @@ test.describe('computador', () => {
     await page.getByRole('button', { name: 'Fechar de novo' }).click()
     await expect(page.getByTestId('floral-curtain')).toHaveCount(1)
   })
+  test('cor das flores: o seletor tinge só as pétalas e o branco tira o filtro', async ({ page }) => {
+    await page.goto('glicinias.html')
+    await expect.poll(() => eng(page), { timeout: 20_000 }).toBe(true)
+    const tint = () =>
+      page.evaluate(() => {
+        const e = (window as any).__floralCurtain
+        return { color: e.params.flowerColor, filters: e.stage.filters?.length ?? 0 }
+      })
+    expect(await tint()).toEqual({ color: '#ffffff', filters: 0 })
+    await page.getByRole('button', { name: 'Lilás' }).click()
+    await expect.poll(tint).toEqual({ color: '#b49bd8', filters: 1 })
+    await expect(page.getByRole('button', { name: 'Lilás' })).toHaveAttribute('aria-pressed', 'true')
+    // seletor livre (RGB)
+    await page.getByLabel('Cor das flores').fill('#e05a7a')
+    await expect.poll(tint).toEqual({ color: '#e05a7a', filters: 1 })
+    await page.getByRole('button', { name: 'Branco natural' }).click()
+    await expect.poll(tint).toEqual({ color: '#ffffff', filters: 0 })
+  })
 })

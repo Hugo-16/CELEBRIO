@@ -2,6 +2,7 @@ import 'pixi.js/unsafe-eval' // a CSP do site não libera eval(); este módulo t
 import { Application, Assets, Container, Mesh, MeshGeometry, type Texture } from 'pixi.js'
 import { FloralSimulation, hash, type BranchLayout, type Obstacle } from './rope'
 import { ATLAS, BRANCHES, atlasUrls, type BranchArt } from './atlas'
+import { createPetalTint, isNeutral } from './petalTint'
 import { DEFAULT_PARAMS, STRUCTURAL_KEYS, type FloralCurtainParams, type FloralCurtainStats } from './types'
 
 /**
@@ -66,6 +67,7 @@ export class FloralCurtainEngine {
   private onReady?: () => void
   private textures: { sharp: Texture; soft: Texture; size: number } | null = null
   private stage = new Container()
+  private tint: ReturnType<typeof createPetalTint> | null = null
   private layers: Container[] = []
   private shadowLayer = new Container()
   private views: BranchView[] = []
@@ -150,6 +152,7 @@ export class FloralCurtainEngine {
     this.stage.addChild(this.layers[0], this.shadowLayer, this.layers[1], this.layers[2])
     app.stage.addChild(this.stage)
     this.build()
+    this.applyColor()
     this.bind()
     this.ready = true
     this.draw()
@@ -282,11 +285,24 @@ export class FloralCurtainEngine {
     this.params = { ...prev, ...next }
     if (!this.ready) return
     const structural = STRUCTURAL_KEYS.some((k) => JSON.stringify(prev[k]) !== JSON.stringify(this.params[k]))
+    if (prev.flowerColor !== this.params.flowerColor || prev.colorStrength !== this.params.colorStrength) this.applyColor()
     if (structural && !this.locked) this.build()
     else if (prev.lighting !== this.params.lighting) {
       const L = clamp(this.params.lighting, 0.3, 1.8)
       this.views.forEach((v, s) => (v.mesh.tint = layerTint(this.sim.layer[s], L, this.params.depth, hash(s * 1.37))))
     }
+  }
+
+  /** Cor das pétalas: um filtro na cortina inteira, só quando não é o branco natural. */
+  private applyColor() {
+    const { flowerColor, colorStrength } = this.params
+    if (isNeutral(flowerColor, colorStrength)) {
+      this.stage.filters = null
+      return
+    }
+    this.tint ??= createPetalTint()
+    this.tint.set(flowerColor, clamp(colorStrength, 0, 1))
+    if (!this.stage.filters?.length) this.stage.filters = [this.tint.filter]
   }
 
   // --------------------------------------------------------------- abertura

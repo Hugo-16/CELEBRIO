@@ -27,6 +27,10 @@ export interface FloralCurtainParams {
   lighting: number
   /** Duração total da abertura, em segundos. */
   openDuration: number
+  /** Cor das flores (#rrggbb). Branco = a cor natural da foto. Só as pétalas mudam; folhas e talos ficam verdes. */
+  flowerColor: string
+  /** Intensidade da cor nas pétalas (0 = foto original, 1 = cor cheia). */
+  colorStrength: number
 }
 
 export const DEFAULT_PARAMS: FloralCurtainParams = {
@@ -42,6 +46,8 @@ export const DEFAULT_PARAMS: FloralCurtainParams = {
   depth: 0.7,
   lighting: 1,
   openDuration: 3.4,
+  flowerColor: '#ffffff',
+  colorStrength: 0.85,
 }
 
 /** Parâmetros que exigem remontar os ramos (os demais valem na hora). */

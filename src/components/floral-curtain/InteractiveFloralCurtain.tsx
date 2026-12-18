@@ -57,6 +57,7 @@ export function InteractiveFloralCurtain({
   const content = useRef<HTMLDivElement>(null)
   const engine = useRef<FloralCurtainEngine | null>(null)
   const timeline = useRef<gsap.core.Timeline | null>(null)
+  const clock = useRef(0)
   const [phase, setPhase] = useState<Phase>('closed')
   const [loaded, setLoaded] = useState(false)
   const phaseRef = useRef<Phase>('closed')
@@ -97,7 +98,9 @@ export function InteractiveFloralCurtain({
     })()
     return () => {
       cancelled = true
+      cancelAnimationFrame(clock.current)
       timeline.current?.kill()
+      timeline.current = null
       eng?.destroy()
       engine.current = null
       unlock()
@@ -131,8 +134,18 @@ export function InteractiveFloralCurtain({
     callbacks.current.onOpenStart?.()
     const dur = Math.max(0.8, params?.openDuration ?? DEFAULT_PARAMS.openDuration)
     const reveal = content.current?.querySelectorAll('[data-curtain-reveal]') ?? []
-    const tl = gsap.timeline({ onComplete: finish })
+    // A linha do tempo anda pelo relógio real, não pelos quadros: o GSAP
+    // desacelera tudo quando um quadro passa de 0,5 s ("lag smoothing"), o que num
+    // aparelho lento deixaria a abertura arrastada (ou parada) em vez de só menos fluida.
+    const tl = gsap.timeline({ paused: true, onComplete: finish })
     timeline.current = tl
+    const t0 = performance.now()
+    const tick = (now: number) => {
+      if (timeline.current !== tl) return
+      tl.time(Math.min(tl.duration(), (now - t0) / 1000))
+      if (tl.progress() < 1) clock.current = requestAnimationFrame(tick)
+    }
+    clock.current = requestAnimationFrame(tick)
 
     if (reduced.current || !engine.current) {
       // movimento reduzido (ou sem WebGL): só um esmaecer suave
