@@ -17,6 +17,8 @@ const MOON = { x: scene.moon[0], y: scene.moon[1] }
 const LANTERN = { x: scene.lantern[0] - GROUP.x, y: scene.lantern[1] - GROUP.y } // relativo ao grupo
 const GROUP_C = { x: GROUP.x + GROUP.w / 2, y: 1420 } // centro visual do conjunto
 const SHEET = scene.sheet
+// altura (na ilustração) do centro da instrução: faixa livre entre as estrelas grandes, acima da lua e do ursinho
+const HINT_Y = 768
 
 // Deslocamento mínimo (px de tela) para um arraste ser considerado válido — evita abrir com um simples toque
 const VALID_DRAG = 40
@@ -566,15 +568,21 @@ export default function Cover({ phase, onOpen }) {
         <canvas ref={canvasRef} className="layer particles" aria-hidden="true" />
       </div>
 
+      {/* topo: frase poética (script); perto do ursinho: a instrução (chamada para ação) */}
       <header className={`cover-head ${dragging ? 'is-dim' : ''} ${opening ? 'is-hidden' : ''}`}>
-      <p className="hint">
-        <span className="hint-spark is-left" aria-hidden="true">✦</span>
-        <span className="hint-line">Arraste e solte o ursinho</span>
-        <span className="hint-line">para descobrir uma surpresa!</span>
-        <span className="hint-spark is-right" aria-hidden="true">✦</span>
-      </p>
-      <p className="cover-title">Um segredinho no céu...</p>
+        <h1 className="cover-title">Um segredinho no céu...</h1>
       </header>
+      <p
+        className={`hint ${dragging ? 'is-dim' : ''} ${opening ? 'is-hidden' : ''}`}
+        style={{ top: st.top + HINT_Y * s }}
+      >
+        <span className="hint-text">
+          <span className="hint-spark is-left" aria-hidden="true">✦</span>
+          <span className="hint-line">Arraste e solte o ursinho</span>{' '}
+          <span className="hint-line">para descobrir!</span>
+          <span className="hint-spark is-right" aria-hidden="true">✦</span>
+        </span>
+      </p>
     </div>
   )
 }
