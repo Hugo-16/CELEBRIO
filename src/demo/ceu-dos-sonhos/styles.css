@@ -360,96 +360,95 @@ button {
   }
 }
 
-/* Instrução */
-.hint {
-  position: absolute;
-  left: 50%;
-  top: max(22px, calc(env(safe-area-inset-top) + 14px));
-  translate: -50% 0;
-  z-index: 8;
-  margin: 0;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 0.6em 2.2em 0.65em;
-  text-align: center;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(1.16rem, 5vw, 1.5rem);
-  line-height: 1.25;
-  letter-spacing: 0.01em;
-  color: #fff7e3;
-  text-shadow: 0 1px 2px rgba(22, 36, 60, 0.45), 0 0 18px rgba(22, 36, 60, 0.6), 0 0 10px rgba(255, 220, 150, 0.22);
-  background: radial-gradient(ellipse at center, rgba(40, 60, 95, 0.3), rgba(40, 60, 95, 0.12) 65%, rgba(40, 60, 95, 0) 100%);
-  border-radius: 999px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s ease;
+/* Margens laterais seguras (bordas arredondadas e notch) */
+.cover {
+  --safe-l: max(24px, calc(env(safe-area-inset-left) + 16px));
+  --safe-r: max(24px, calc(env(safe-area-inset-right) + 16px));
 }
+
+/* Topo: frase poética, em script delicado, no tom creme da lua */
 .cover-head {
   position: absolute;
   left: 0;
   right: 0;
-  top: max(20px, calc(env(safe-area-inset-top) + 12px));
+  top: max(26px, calc(env(safe-area-inset-top) + 16px));
   z-index: 8;
+  padding: 0 var(--safe-r) 0 var(--safe-l);
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
   pointer-events: none;
   transition: opacity 0.6s ease;
 }
-.cover-head .hint {
-  position: relative;
-  left: auto;
-  top: auto;
-  translate: none;
-}
-.cover.is-ready .hint {
-  opacity: 1;
-  animation: hintIn 1.2s ease both 0.5s;
-}
 .cover-head.is-dim {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 .cover-head.is-hidden {
   opacity: 0;
 }
 .cover-title {
-  position: relative;
-  margin: clamp(14px, 4.2vh, 40px) 0 0;
-  font-family: var(--serif);
-  font-style: italic;
+  margin: 0;
+  max-width: 21ch;
+  text-align: center;
+  text-wrap: balance;
+  font-family: 'Allura', var(--serif);
+  font-style: normal;
   font-weight: 400;
-  font-size: clamp(0.98rem, 3.9vw, 1.15rem);
-  letter-spacing: 0.06em;
-  color: rgba(255, 241, 214, 0.74);
-  text-shadow: 0 0 12px rgba(20, 35, 60, 0.5);
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
+  font-size: clamp(1.95rem, 8.6vw, 2.7rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: #f6e5b8;
   opacity: 0;
-}
-.cover-title::before,
-.cover-title::after {
-  content: '';
-  width: 22px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(236, 213, 159, 0), rgba(236, 213, 159, 0.55));
-}
-.cover-title::after {
-  transform: scaleX(-1);
+  text-shadow: 0 1px 2px rgba(22, 36, 60, 0.35), 0 0 16px rgba(22, 36, 60, 0.45), 0 0 26px rgba(246, 229, 184, 0.16);
 }
 .cover.is-ready .cover-title {
-  animation: titleIn 1.6s ease both 1.1s;
+  animation: titleIn 1.4s ease both 0.4s;
 }
 @keyframes titleIn {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-6px);
   }
   to {
-    opacity: 1;
+    opacity: 0.96;
   }
+}
+
+/* Perto do ursinho: instrução clara, sem itálico (chamada para ação) */
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  margin: 0;
+  translate: 0 -50%;
+  padding: 0 var(--safe-r) 0 var(--safe-l);
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.cover.is-ready .hint {
+  animation: hintIn 1.2s ease both 1.1s;
+}
+.hint.is-dim {
+  opacity: 0.45 !important;
+}
+.hint.is-hidden {
+  opacity: 0 !important;
+}
+.hint-text {
+  position: relative;
+  padding: 0 1.6em;
+  font-family: var(--sans);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(0.98rem, 4.2vw, 1.1rem);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: #fff8e8;
+  text-shadow: 0 1px 2px rgba(22, 36, 60, 0.5), 0 0 12px rgba(22, 36, 60, 0.55);
 }
 .hint-line {
   display: block;
@@ -459,22 +458,25 @@ button {
   position: absolute;
   top: 50%;
   translate: 0 -50%;
-  font-style: normal;
-  font-size: 0.7em;
+  font-size: 0.75em;
   line-height: 1;
   color: var(--ouro-claro);
+  text-shadow: 0 0 8px rgba(255, 220, 150, 0.45);
   animation: breathe 2.4s ease-in-out infinite;
 }
 .hint-spark.is-left {
-  left: 1.1em;
+  left: 0.2em;
 }
 .hint-spark.is-right {
-  right: 1.1em;
+  right: 0.2em;
 }
 @keyframes hintIn {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -903,9 +905,4 @@ h2 {
   }
 }
 
-@media (max-width: 350px) {
-  .hint {
-    font-size: 1.06rem;
-    padding: 0.55em 1.8em 0.6em;
-  }
-}
+

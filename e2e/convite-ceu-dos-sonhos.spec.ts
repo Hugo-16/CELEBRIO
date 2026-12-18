@@ -88,3 +88,32 @@ test('um toque sem arraste não abre o convite', async ({ page }) => {
   await page.waitForTimeout(1800)
   await expect(page.locator('.cover')).toHaveCount(1)
 })
+
+test('primeira tela: frase poética no topo, instrução perto do ursinho, com margens seguras', async ({ page }) => {
+  for (const viewport of [
+    { width: 360, height: 800 },
+    { width: 390, height: 844 },
+    { width: 375, height: 667 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto(URL)
+    await expect(page.locator('.cover.is-ready')).toBeVisible()
+    const title = (await page.locator('.cover-title').boundingBox())!
+    const hint = (await page.locator('.hint-text').boundingBox())!
+    const bear = (await page.locator('.group-bear').boundingBox())!
+    await expect(page.locator('.cover-title')).toHaveText('Um segredinho no céu...')
+    await expect(page.locator('.hint-line')).toHaveText(['Arraste e solte o ursinho', 'para descobrir!'])
+    // ordem: título → instrução → ursinho
+    expect(title.y + title.height).toBeLessThan(hint.y)
+    expect(hint.y + hint.height).toBeLessThan(bear.y)
+    // margens laterais seguras e centralização real
+    for (const b of [title, hint]) {
+      expect(b.x).toBeGreaterThanOrEqual(24)
+      expect(viewport.width - (b.x + b.width)).toBeGreaterThanOrEqual(24)
+      expect(Math.abs(b.x + b.width / 2 - viewport.width / 2)).toBeLessThan(2)
+    }
+    // instrução sem itálico; título em fonte script
+    expect(await page.locator('.hint-text').evaluate((e) => getComputedStyle(e).fontStyle)).toBe('normal')
+    expect(await page.locator('.cover-title').evaluate((e) => getComputedStyle(e).fontFamily)).toContain('Allura')
+  }
+})
