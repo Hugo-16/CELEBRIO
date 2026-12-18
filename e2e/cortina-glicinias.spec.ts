@@ -244,8 +244,12 @@ test.describe('computador', () => {
     // os outros controles pedidos existem
     for (const label of ['Densidade das flores', 'Comprimento dos ramos', 'Brisa', 'Gravidade', 'Elasticidade', 'Amortecimento', 'Raio de interação', 'Profundidade', 'Iluminação', 'Duração da abertura'])
       await expect(page.locator('label', { hasText: label }).getByRole('slider')).toBeVisible()
-    // abertura curta pelo próprio painel (sem GPU os quadros são lentos e o GSAP desacelera)
+    // abertura curta pelo próprio painel. Sem GPU (CI) cada quadro da cortina
+    // leva segundos e atrasa o relógio da página; aqui só importa o fluxo
+    // abrir/fechar do painel (a animação da abertura tem teste próprio), então o
+    // desenho é pausado antes de abrir.
     await page.locator('label', { hasText: 'Duração da abertura' }).getByRole('slider').fill('0.8')
+    await page.evaluate(() => (window as any).__floralCurtain.stop())
     await page.getByRole('button', { name: 'Abrir', exact: true }).click()
     await expect(page.getByTestId('floral-curtain')).toHaveCount(0, { timeout: 30_000 })
     await page.getByRole('button', { name: 'Fechar de novo' }).click()
