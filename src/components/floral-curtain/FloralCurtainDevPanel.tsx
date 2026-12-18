@@ -31,6 +31,16 @@ const SLIDERS: Slider[] = [
   { key: 'depth', label: 'Profundidade', min: 0, max: 1, step: 0.01 },
   { key: 'lighting', label: 'Iluminação', min: 0.5, max: 1.5, step: 0.01 },
   { key: 'openDuration', label: 'Duração da abertura (s)', min: 0.8, max: 8, step: 0.1 },
+  { key: 'colorStrength', label: 'Intensidade da cor', min: 0, max: 1, step: 0.01 },
+]
+
+/** atalhos de cor (o seletor aceita qualquer outra) */
+const FLOWER_COLORS = [
+  { label: 'Branco natural', value: '#ffffff' },
+  { label: 'Lilás', value: '#b49bd8' },
+  { label: 'Rosa', value: '#f0b3c4' },
+  { label: 'Champanhe', value: '#f1dcb8' },
+  { label: 'Azul', value: '#a7bbe8' },
 ]
 
 export interface FloralCurtainDevPanelProps {
@@ -91,6 +101,27 @@ export function FloralCurtainDevPanel({ params, onChange, stats, onOpen, onReset
               </label>
             )
           })}
+          <div className="fcdev__row">
+            <span className="fcdev__label">
+              Cor das flores
+              <output>{params.flowerColor}</output>
+            </span>
+            <span className="fcdev__ctrl fcdev__colors">
+              <input type="color" value={params.flowerColor} aria-label="Cor das flores" onChange={(e) => onChange({ flowerColor: e.target.value })} />
+              {FLOWER_COLORS.map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  className="fcdev__swatch"
+                  title={c.label}
+                  aria-label={c.label}
+                  aria-pressed={params.flowerColor.toLowerCase() === c.value}
+                  style={{ background: c.value }}
+                  onClick={() => onChange({ flowerColor: c.value })}
+                />
+              ))}
+            </span>
+          </div>
           <div className="fcdev__actions">
             {onOpen && (
               <button type="button" onClick={onOpen}>
