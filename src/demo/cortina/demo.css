@@ -98,3 +98,38 @@ body {
   opacity: 0.6;
   padding-top: 2rem;
 }
+
+/* troca de efeito na página de demonstração das aberturas (glicinias.html) */
+.demo-effects {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.45);
+  font: 12px/1.2 var(--font-sans, system-ui, sans-serif);
+  color: #2b2420;
+}
+.demo-effects span {
+  padding: 0 6px 0 8px;
+  font-weight: 600;
+}
+.demo-effects button {
+  font: inherit;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.demo-effects button[aria-pressed='true'] {
+  background: #2b2420;
+  color: #fff;
+}

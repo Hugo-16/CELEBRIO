@@ -1,0 +1,21 @@
+/* complementos do painel (os estilos base vêm do painel das glicínias) */
+.fcdev__choices {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fcdev__choices button {
+  font: inherit;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: #fff;
+  cursor: pointer;
+}
+.fcdev__choices button[aria-pressed='true'] {
+  background: #2b2420;
+  border-color: #2b2420;
+  color: #fff;
+}
+.fcdev__colors {
+  flex-wrap: wrap;
+}
