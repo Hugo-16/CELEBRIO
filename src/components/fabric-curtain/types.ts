@@ -1,7 +1,5 @@
 /** Tecidos disponíveis (por enquanto só o veludo tem fotos). */
 export type FabricKind = 'veludo'
-/** Acessório que prende a cortina aberta na lateral. */
-export type TiebackKind = 'borla' | 'laco' | 'nenhum'
 export type RodKind = 'dourado' | 'nenhum'
 
 /**
@@ -9,7 +7,6 @@ export type RodKind = 'dourado' | 'nenhum'
  */
 export interface FabricCurtainParams {
   fabric: FabricKind
-  tieback: TiebackKind
   rod: RodKind
   /** Cor do tecido (#rrggbb) ou 'original' (a cor da foto). Luz, sombra e textura continuam. */
   color: string
@@ -31,15 +28,12 @@ export interface FabricCurtainParams {
   interactionRadius: number
   /** Força do toque (0 a 2). */
   interactionStrength: number
-  /** Altura da abraçadeira (0 = no varão, 1 = no chão). */
-  tieHeight: number
   /** Duração total da abertura, em segundos. */
   openDuration: number
 }
 
 export const DEFAULT_FABRIC_PARAMS: FabricCurtainParams = {
   fabric: 'veludo',
-  tieback: 'borla',
   rod: 'dourado',
   color: 'original',
   folds: 9,
@@ -51,12 +45,11 @@ export const DEFAULT_FABRIC_PARAMS: FabricCurtainParams = {
   damping: 0.04,
   interactionRadius: 70,
   interactionStrength: 1,
-  tieHeight: 0.58,
-  openDuration: 4.2,
+  openDuration: 3.8,
 }
 
 /** Parâmetros que exigem remontar a cortina (os demais valem na hora). */
-export const FABRIC_STRUCTURAL_KEYS: (keyof FabricCurtainParams)[] = ['fabric', 'tieback', 'rod']
+export const FABRIC_STRUCTURAL_KEYS: (keyof FabricCurtainParams)[] = ['fabric', 'rod']
 
 export interface FabricCurtainStats {
   fps: number

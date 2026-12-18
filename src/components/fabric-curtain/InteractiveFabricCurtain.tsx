@@ -30,8 +30,8 @@ type Phase = 'closed' | 'opening' | 'opened'
 
 /**
  * Abertura de convite com uma cortina de tecido (veludo) presa num varão.
- * O dedo ondula o pano; ao abrir, as argolas correm para as laterais e a
- * abraçadeira (borla ou laço) prende cada metade. O convite aparece atrás.
+ * O dedo ondula o pano; ao abrir, as argolas correm pelo varão e a cortina
+ * sai inteira de cena, como a de glicínias. O convite aparece atrás.
  */
 export function InteractiveFabricCurtain({
   children,
@@ -152,45 +152,40 @@ export function InteractiveFabricCurtain({
       return
     }
 
-    const st = { slide: 0, tie: 0, cam: 1 }
-    const apply = () => engine.current?.setOpening(st.slide, st.tie, st.cam)
+    const st = { slide: 0, cam: 1 }
+    let cleared = false
+    const apply = () => {
+      const eng = engine.current
+      if (!eng) return
+      eng.setOpening(st.slide, st.cam)
+      // a física para assim que nenhum pedaço de pano está mais na tela
+      if (!cleared && st.slide > 0.7 && eng.isClear()) {
+        cleared = true
+        gsap.to(canvas.current, { opacity: 0, duration: 0.25, onComplete: stopPhysics })
+      }
+    }
     tl.to(ui.current, { opacity: 0, y: -12, scale: 0.97, duration: 0.5, ease: 'power2.out' }, 0)
-    // 1. as argolas correm pelo varão; o pano vai junto
-    tl.to(st, { slide: 1, duration: dur * 0.5, ease: 'power1.inOut', onUpdate: apply }, 0.1)
-    // 2. a abraçadeira prende cada metade na lateral
-    tl.to(st, { tie: 1, duration: dur * 0.32, ease: 'sine.inOut', onUpdate: apply }, dur * 0.34)
-    // o convite aparece atrás do pano enquanto ele abre
-    tl.to(wall.current, { opacity: 0, duration: dur * 0.4, ease: 'power1.inOut' }, dur * 0.08)
+    // 1. as argolas correm pelo varão até a cortina sair inteira de cena
+    tl.to(st, { slide: 1, duration: dur * 0.82, ease: 'sine.inOut', onUpdate: apply }, 0.1)
+    // 2. a câmera aproxima de leve, como quem entra
+    tl.to(st, { cam: 1.12, duration: dur * 0.85, ease: 'power1.inOut', onUpdate: apply }, dur * 0.12)
+    // 3. o convite aparece atrás do pano enquanto ele abre
+    tl.to(wall.current, { opacity: 0, duration: dur * 0.45, ease: 'power1.inOut' }, dur * 0.15)
     tl.fromTo(
       content.current,
-      { opacity: 0, scale: 1.02 },
-      {
-        opacity: 1,
-        scale: 1,
-        duration: dur * 0.45,
-        ease: 'power2.out',
-        clearProps: 'transform',
-      },
-      dur * 0.1,
+      { opacity: 0, scale: 1.03, y: 8 },
+      { opacity: 1, scale: 1, y: 0, duration: dur * 0.55, ease: 'power2.out', clearProps: 'transform' },
+      dur * 0.25,
     )
     if (reveal.length) {
       tl.fromTo(
         reveal,
         { opacity: 0, y: 14 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: dur * 0.22,
-          ease: 'power2.out',
-          stagger: Math.min(0.12, (dur * 0.25) / reveal.length),
-          clearProps: 'transform',
-        },
-        dur * 0.3,
+        { opacity: 1, y: 0, duration: dur * 0.3, ease: 'power2.out', stagger: Math.min(0.12, (dur * 0.3) / reveal.length), clearProps: 'transform' },
+        dur * 0.45,
       )
     }
-    // 3. pausa com a cortina presa, depois a câmera entra e o pano sai de cena
-    tl.to(st, { cam: 1.22, duration: dur * 0.3, ease: 'power2.in', onUpdate: apply }, dur * 0.72)
-    tl.to(canvas.current, { opacity: 0, duration: dur * 0.22, ease: 'power1.in' }, dur * 0.8)
+    tl.to(canvas.current, { opacity: 0, duration: dur * 0.14, ease: 'power1.in' }, dur * 0.86)
   }
 
   useImperativeHandle(ref, () => ({ open, engine: () => engine.current }))

@@ -3,7 +3,8 @@ import { collectErrors } from './helpers'
 
 /**
  * Cortina de tecido (glicinias.html?efeito=cortina): pano Verlet em WebGL
- * (PixiJS) com a foto do veludo, dobras no shader, abraçadeira e abertura.
+ * (PixiJS) com a foto do veludo, dobras no shader e abertura que tira a
+ * cortina inteira de cena.
  */
 
 test.use({
@@ -55,7 +56,7 @@ test('o pano reage ao dedo, não estica e volta ao repouso', async ({ page }) =>
   expect(errors).toEqual([])
 })
 
-test('abre com a abraçadeira e revela o convite', async ({ page }) => {
+test('abre, a cortina sai de cena e revela o convite', async ({ page }) => {
   const errors = collectErrors(page)
   await ready(page)
   // o centro da tela começa coberto pelo pano
@@ -74,48 +75,30 @@ test('abre com a abraçadeira e revela o convite', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('presa na lateral: argolas recolhidas e pano junto da abraçadeira', async ({ page }) => {
+test('aberta, as argolas e todo o pano saem da tela', async ({ page }) => {
   await ready(page)
-  await page.evaluate(() => (window as any).__fabricCurtain.setOpening(1, 1, 1))
+  await page.evaluate(() => (window as any).__fabricCurtain.setOpening(1, 1))
   await advance(page, 4)
   const res = await page.evaluate(() => {
     const e = (window as any).__fabricCurtain
     const W = window.innerWidth
-    return e.panels.map((v: any) => {
-      const c = v.cloth
-      const row = c.tie.row
-      let min = Infinity
-      let max = -Infinity
-      for (let k = 0; k < c.cols; k++) {
-        const x = c.x[row * c.cols + k]
-        min = Math.min(min, x)
-        max = Math.max(max, x)
-      }
-      const pins = Array.from(c.pinX as Float32Array)
-      return {
-        side: v.side,
-        width: max - min,
-        center: (min + max) / 2,
-        pinMax: Math.max(...pins),
-        pinMin: Math.min(...pins),
-        W,
-      }
-    })
-  })
-  for (const r of res) {
-    // a faixa presa fica estreita e na lateral certa
-    expect(r.width).toBeLessThan(r.W * 0.12)
-    if (r.side < 0) {
-      expect(r.center).toBeLessThan(r.W * 0.25)
-      expect(r.pinMax).toBeLessThan(r.W * 0.3)
-    } else {
-      expect(r.center).toBeGreaterThan(r.W * 0.75)
-      expect(r.pinMin).toBeGreaterThan(r.W * 0.7)
+    return {
+      clear: e.isClear(),
+      sides: e.panels.map((v: any) => {
+        const xs = Array.from(v.cloth.x as Float32Array)
+        return { side: v.side, min: Math.min(...xs), max: Math.max(...xs), W }
+      }),
     }
+  })
+  expect(res.clear).toBe(true)
+  for (const r of res.sides) {
+    // cada metade sai pelo seu lado
+    if (r.side < 0) expect(r.max).toBeLessThan(0)
+    else expect(r.min).toBeGreaterThan(r.W)
   }
 })
 
-test('painel troca o efeito, o acessório e a cor sem erros', async ({ page }) => {
+test('painel troca o efeito, o varão e a cor sem erros', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('glicinias.html')
   await page.getByRole('button', { name: 'Cortina de tecido' }).click()
@@ -127,11 +110,11 @@ test('painel troca o efeito, o acessório e a cor sem erros', async ({ page }) =
   await expect(page).toHaveURL(/efeito=cortina/)
   const panel = page.getByTestId('fabric-panel')
   if (!(await panel.isVisible())) await page.getByRole('button', { name: 'Ajustes' }).click()
-  await page.getByRole('button', { name: 'Laço de cetim' }).click()
   await page.getByRole('button', { name: 'Azul-marinho' }).click()
   await page.getByRole('button', { name: 'Sem varão' }).click()
   const p = await page.evaluate(() => (window as any).__fabricCurtain.params)
-  expect(p).toMatchObject({ tieback: 'laco', color: '#1b2a55', rod: 'nenhum' })
+  expect(p).toMatchObject({ color: '#1b2a55', rod: 'nenhum' })
+  expect(p).not.toHaveProperty('tieback')
   await page.getByRole('button', { name: 'Glicínias' }).click()
   await expect
     .poll(() => page.evaluate(() => !!(window as any).__floralCurtain), {

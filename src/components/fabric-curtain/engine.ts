@@ -1,13 +1,10 @@
 import 'pixi.js/unsafe-eval' // a CSP do site não libera eval(); este módulo troca o gerador de shaders do Pixi
-import { Application, Assets, Container, Geometry, Graphics, Mesh, MeshRope, Point, Rectangle, Sprite, Texture, type Shader } from 'pixi.js'
+import { Application, Assets, Container, Geometry, Graphics, Mesh, Rectangle, Sprite, Texture, type Shader } from 'pixi.js'
 import { ClothPanel, type ClothPointer } from './cloth'
 import { createFabricShader, hexToRgb, luminance } from './fabricShader'
 import { DEFAULT_FABRIC_PARAMS, FABRIC_STRUCTURAL_KEYS, type FabricCurtainParams, type FabricCurtainStats } from './types'
 import veludoUrl from './assets/veludo.webp?url'
 import varaoUrl from './assets/varao.webp?url'
-import borlaUrl from './assets/borla.webp?url'
-import lacoUrl from './assets/laco.webp?url'
-import cordaoUrl from './assets/cordao.webp?url'
 
 /**
  * Motor da cortina de tecido (PixiJS / WebGL).
@@ -16,8 +13,9 @@ import cordaoUrl from './assets/cordao.webp?url'
  *   argolas do varão. Cada metade é UMA malha com a foto plana do tecido; o
  *   shader (fabricShader.ts) desenha as dobras e a luz.
  * - Na abertura as argolas correm pelo varão para as laterais (a da frente
- *   primeiro, puxando as outras) e a abraçadeira prende o pano na lateral.
- * - Varão, argolas, borla e laço são fotos recortadas (fundo verde removido).
+ *   primeiro, puxando as outras) até o pano sair inteiro da tela, como na
+ *   cortina de glicínias. Nada prende a cortina.
+ * - O varão é uma foto recortada (fundo verde removido); as argolas são desenhadas.
  */
 
 const STEP = 1 / 120
@@ -66,16 +64,6 @@ interface PanelView {
   closedX: Float32Array
   stackX: Float32Array
   rings: Sprite[]
-  tieX: number
-  tie?: {
-    rope?: MeshRope
-    ropeBox?: Container
-    ropePts?: Point[]
-    tassel?: Sprite
-    bow?: Sprite
-    swing: number
-    lastX: number
-  }
 }
 
 export interface FabricEngineOptions {
@@ -93,12 +81,11 @@ export class FabricCurtainEngine {
   private reduced: boolean
   private onStats?: (s: FabricCurtainStats) => void
   private onReady?: () => void
-  private tex: Record<'fabric' | 'rod' | 'tassel' | 'bow' | 'cord' | 'ring', Texture> | null = null
+  private tex: Record<'fabric' | 'rod' | 'ring', Texture> | null = null
   private stage = new Container()
   private clothLayer = new Container()
   private rodLayer = new Container()
   private ringLayer = new Container()
-  private tieLayer = new Container()
   private W = 0
   private H = 0
   private dpr = 1
@@ -117,7 +104,7 @@ export class FabricCurtainEngine {
   private fpsAvg = 60
   private frames = 0
   private statsT = 0
-  private opening = { slide: 0, tie: 0 }
+  private opening = { slide: 0 }
   private locked = false
   private camera = 1
   private layout = { rodY: 0, pipe: 12, ringR: 11, pinY: 0, length: 0 }
@@ -159,24 +146,17 @@ export class FabricCurtainEngine {
     this.app = app
     Assets.setPreferences({ preferWorkers: false })
     const fabric = FABRICS[this.params.fabric] ?? FABRICS.veludo
-    const [fab, rod, tassel, bow, cord] = await Promise.all([fabric.url, varaoUrl, borlaUrl, lacoUrl, cordaoUrl].map((u) => Assets.load<Texture>(u)))
+    const [fab, rod] = await Promise.all([fabric.url, varaoUrl].map((u) => Assets.load<Texture>(u)))
     if (this.destroyed) return
     fab.source.style.addressMode = 'mirror-repeat'
     fab.source.style.update()
-    for (const t of [fab, rod, tassel, bow, cord]) {
+    for (const t of [fab, rod]) {
       t.source.scaleMode = 'linear'
       t.source.autoGenerateMipmaps = true
       t.source.updateMipmaps()
     }
-    this.tex = {
-      fabric: fab,
-      rod,
-      tassel,
-      bow,
-      cord,
-      ring: this.makeRingTexture(app),
-    }
-    this.stage.addChild(this.clothLayer, this.rodLayer, this.ringLayer, this.tieLayer)
+    this.tex = { fabric: fab, rod, ring: this.makeRingTexture(app) }
+    this.stage.addChild(this.clothLayer, this.rodLayer, this.ringLayer)
     app.stage.addChild(this.stage)
     this.build()
     this.bind()
@@ -225,7 +205,6 @@ export class FabricCurtainEngine {
     this.clothLayer.removeChildren()
     this.rodLayer.removeChildren().forEach((c) => c.destroy())
     this.ringLayer.removeChildren().forEach((c) => c.destroy())
-    this.tieLayer.removeChildren().forEach((c) => c.destroy())
 
     const { W, H } = this
     const p = this.params
@@ -239,12 +218,12 @@ export class FabricCurtainEngine {
     const overlap = W * 0.015
     // o pano passa da borda da tela (o dedo pode empurrá-lo sem mostrar a parede)
     const ext = W * 0.08
-    // quanto da cortina presa fica para fora da tela
-    const edge = W * 0.03
+    // aberta, a cortina fica toda além da borda (com folga para o balanço do pano)
+    const out = W * 0.14
     const halfW = W / 2 + overlap + ext
     const cols = Math.round(clamp(halfW / 15, 14, 30))
-    // no celular a cortina presa fica mais larga (senão vira uma tira na borda)
-    const stackW = W < 600 ? Math.max(70, W * 0.2) : Math.max(90, W * 0.12)
+    // largura do pano recolhido no varão
+    const stackW = Math.max(60, W * 0.12)
     const fabric = FABRICS[p.fabric] ?? FABRICS.veludo
 
     const sides: (-1 | 1)[] = [1, -1] // a direita primeiro: a esquerda fica por cima no meio
@@ -256,7 +235,7 @@ export class FabricCurtainEngine {
       const stackX = new Float32Array(cols)
       for (let c = 0; c < cols; c++) {
         const t = c / (cols - 1)
-        stackX[c] = side < 0 ? -edge + t * stackW : W + edge - (1 - t) * stackW
+        stackX[c] = side < 0 ? -out - stackW + t * stackW : W + out + t * stackW
       }
       const geometry = makeGeometry(cols, ROWS)
       const shader = createFabricShader(tex.fabric)
@@ -277,7 +256,6 @@ export class FabricCurtainEngine {
         this.ringLayer.addChild(s)
         rings.push(s)
       }
-      const tieX = side < 0 ? -edge + stackW * 0.62 + W * 0.015 : W + edge - stackW * 0.62 - W * 0.015
       const view: PanelView = {
         cloth,
         side,
@@ -287,16 +265,14 @@ export class FabricCurtainEngine {
         closedX,
         stackX,
         rings,
-        tieX,
       }
-      if (p.tieback !== 'nenhum') view.tie = this.makeTie(p.tieback, side)
       this.panels.push(view)
     }
     if (p.rod === 'dourado') this.makeRod(pipe, rodY)
     this.applyLook()
     // assenta o pano (sem "cair" na primeira vez)
     for (let i = 0; i < 60; i++) this.stepAll(STEP, 0)
-    if (this.opening.slide > 0 || this.opening.tie > 0) this.applyOpening()
+    if (this.opening.slide > 0) this.applyOpening()
   }
 
   private makeRod(pipe: number, rodY: number) {
@@ -324,31 +300,6 @@ export class FabricCurtainEngine {
     mid.x = left.x + lw - 1
     mid.width = right.x - mid.x + 1
     this.rodLayer.addChild(mid, left, right)
-  }
-
-  private makeTie(kind: 'borla' | 'laco', side: -1 | 1): PanelView['tie'] {
-    const tex = this.tex!
-    const { H } = this
-    if (kind === 'laco') {
-      const bow = new Sprite(tex.bow)
-      bow.anchor.set(0.5, 0.21)
-      bow.alpha = 0
-      this.tieLayer.addChild(bow)
-      return { bow, swing: 0, lastX: 0 }
-    }
-    const ropePts = Array.from({ length: 10 }, () => new Point())
-    const rope = new MeshRope({ texture: tex.cord, points: ropePts })
-    const ropeBox = new Container()
-    ropeBox.addChild(rope)
-    ropeBox.alpha = 0
-    const tassel = new Sprite(tex.tassel)
-    tassel.anchor.set(0.5, 0.06)
-    const th = clamp(H * 0.19, 96, 200)
-    tassel.scale.set(th / tex.tassel.height)
-    if (side > 0) tassel.scale.x *= -1
-    tassel.alpha = 0
-    this.tieLayer.addChild(tassel, ropeBox)
-    return { rope, ropeBox, ropePts, tassel, swing: 0, lastX: 0 }
   }
 
   private applyLook() {
@@ -383,38 +334,39 @@ export class FabricCurtainEngine {
 
   /**
    * Estado da abertura (o GSAP do componente anima estes valores):
-   *  - slide (0 a 1): as argolas correm para as laterais, a da frente primeiro;
-   *  - tie (0 a 1): a abraçadeira prende o pano na lateral;
-   *  - camera (1 a ~1,2): aproximação no fim.
+   *  - slide (0 a 1): as argolas correm pelo varão até a cortina sair da tela,
+   *    a da frente (centro) primeiro, puxando as outras;
+   *  - camera (1 a ~1,15): aproximação, como quem entra na cena.
+   * Só as argolas se movem: o balanço do pano é da física.
    */
-  setOpening(slide: number, tie: number, camera = 1) {
+  setOpening(slide: number, camera = 1) {
     this.opening.slide = slide
-    this.opening.tie = this.params.tieback === 'nenhum' ? 0 : tie
     this.camera = camera
-    this.locked = slide > 0 || tie > 0
+    this.locked = slide > 0
     this.applyOpening()
   }
 
   private applyOpening() {
-    const { slide, tie } = this.opening
-    const { pinY, length } = this.layout
-    const p = this.params
+    const { slide } = this.opening
     for (const v of this.panels) {
       const { cloth, closedX, stackX, side } = v
       const n = cloth.cols
       for (let c = 0; c < n; c++) {
-        // e = 0 na borda da frente (centro da tela): ela sai primeiro e puxa as outras
         const e = side < 0 ? (n - 1 - c) / (n - 1) : c / (n - 1)
-        const k = smoothstep01(slide * 1.55 - e * 0.55)
+        const k = smoothstep01(slide * 1.45 - e * 0.45)
         cloth.pinX[c] = closedX[c] + (stackX[c] - closedX[c]) * k
       }
-      const row = Math.round((ROWS - 1) * clamp(p.tieHeight, 0.25, 0.85))
-      cloth.tie.strength = smoothstep01(tie)
-      cloth.tie.row = row
-      cloth.tie.x = v.tieX
-      cloth.tie.y = pinY + (length * row) / (ROWS - 1) - length * 0.02
-      cloth.tie.half = Math.max(6, this.W * 0.02)
     }
+  }
+
+  /** A cortina já saiu inteira da tela? (o componente encerra a física) */
+  isClear() {
+    const W = this.W
+    for (const v of this.panels) {
+      const { x, n } = v.cloth
+      for (let i = 0; i < n; i++) if (x[i] > -2 && x[i] < W + 2) return false
+    }
+    return true
   }
 
   // ------------------------------------------------------------- ponteiro
@@ -628,7 +580,7 @@ export class FabricCurtainEngine {
 
   // ---------------------------------------------------------------- desenho
 
-  private draw(dt = 0) {
+  private draw(_dt = 0) {
     const { W, H } = this
     const cam = this.camera
     this.stage.scale.set(cam)
@@ -659,54 +611,6 @@ export class FabricCurtainEngine {
         s.x = cloth.pinX[Math.min(cols - 1, k * 3)]
         s.y = rodY
       })
-      if (v.tie) this.drawTie(v, dt)
-    }
-  }
-
-  private drawTie(v: PanelView, dt: number) {
-    const tie = v.tie!
-    const { cloth } = v
-    const r = cloth.tie.row
-    const { cols, x, y } = cloth
-    let minX = Infinity
-    let maxX = -Infinity
-    let sy = 0
-    for (let c = 0; c < cols; c++) {
-      const i = r * cols + c
-      if (x[i] < minX) minX = x[i]
-      if (x[i] > maxX) maxX = x[i]
-      sy += y[i]
-    }
-    const ty = sy / cols
-    const a = smoothstep01((cloth.tie.strength - 0.25) / 0.5)
-    const cx = (minX + maxX) / 2
-    // balanço: a borla acompanha o movimento do pano com atraso
-    const vel = dt > 0 ? (cx - tie.lastX) / dt : 0
-    tie.lastX = cx
-    tie.swing += (clamp(-vel * 0.0016, -0.35, 0.35) - tie.swing) * Math.min(1, dt * 4)
-    if (tie.bow) {
-      const w = clamp((maxX - minX) * 2.1, 64, 150)
-      tie.bow.scale.set(w / this.tex!.bow.width)
-      tie.bow.position.set(cx, ty)
-      tie.bow.rotation = tie.swing * 0.25
-      tie.bow.alpha = a
-    }
-    if (tie.rope && tie.ropePts && tie.ropeBox && tie.tassel) {
-      const cordH = clamp(this.layout.pipe * 0.75, 7, 13)
-      const k = cordH / this.tex!.cord.height
-      const pts = tie.ropePts
-      const x0 = minX - 3
-      const x1 = maxX + 3
-      for (let i = 0; i < pts.length; i++) {
-        const t = i / (pts.length - 1)
-        pts[i].set((x0 + (x1 - x0) * t) / k, (ty + Math.sin(t * Math.PI) * 2.5) / k)
-      }
-      tie.ropeBox.scale.set(k)
-      tie.ropeBox.alpha = a
-      // a borla pende do lado de dentro (virado para o centro da tela)
-      tie.tassel.position.set(v.side < 0 ? x1 - 2 : x0 + 2, ty - cordH * 0.2)
-      tie.tassel.rotation = tie.swing
-      tie.tassel.alpha = a
     }
   }
 

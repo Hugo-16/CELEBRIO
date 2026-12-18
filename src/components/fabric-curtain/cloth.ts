@@ -5,8 +5,6 @@
  *   do varão (pinX), que o motor move na abertura.
  * - Na vertical o tecido não estica (distância fixa). Na horizontal ele não
  *   estica mas pode franzir, até um mínimo: é assim que as dobras se juntam.
- * - A abraçadeira (tie) puxa uma faixa de linhas para um ponto na lateral:
- *   o tecido forma a "ampulheta" de cortina presa.
  * - `z` é a profundidade (para dentro da tela): o dedo afunda o tecido e a
  *   onda se espalha. Ela não muda a posição na tela, só a luz das dobras.
  */
@@ -33,17 +31,6 @@ export interface ClothStepConfig {
   time: number
 }
 
-export interface TieState {
-  /** 0 = solta, 1 = presa */
-  strength: number
-  x: number
-  y: number
-  /** meia largura da faixa presa (px) */
-  half: number
-  /** linha da grade presa pela abraçadeira */
-  row: number
-}
-
 export class ClothPanel {
   readonly cols: number
   readonly rows: number
@@ -60,7 +47,6 @@ export class ClothPanel {
   pinY = 0
   restDx: number
   restDy: number
-  tie: TieState = { strength: 0, x: 0, y: 0, half: 10, row: 0 }
   /** semente da brisa (as duas metades não balançam iguais) */
   seed: number
 
@@ -118,14 +104,12 @@ export class ClothPanel {
     for (const p of pointers) this.touch(p, dt)
 
     // 3. restrições
-    const tie = this.tie
     for (let it = 0; it < iterations; it++) {
       // argolas
       for (let c = 0; c < cols; c++) {
         x[c] = this.pinX[c]
         y[c] = this.pinY
       }
-      if (tie.strength > 0) this.applyTie(tie)
       this.constrain()
     }
     for (let c = 0; c < cols; c++) {
@@ -195,26 +179,6 @@ export class ClothPanel {
       }
   }
 
-  private applyTie(tie: TieState) {
-    const { cols, rows, x, y } = this
-    const s = Math.min(1, tie.strength)
-    for (let dr = -2; dr <= 2; dr++) {
-      const r = tie.row + dr
-      if (r <= 0 || r >= rows) continue
-      const wRow = dr === 0 ? 1 : Math.abs(dr) === 1 ? 0.55 : 0.2
-      // a faixa presa: mais estreita no centro da abraçadeira
-      const half = tie.half * (1 + Math.abs(dr) * 0.55)
-      const ty = tie.y + dr * this.restDy * 0.42
-      for (let c = 0; c < cols; c++) {
-        const i = r * cols + c
-        // distribui as colunas dentro da faixa, na ordem (não cruzam)
-        const target = tie.x + ((c / (cols - 1)) * 2 - 1) * half
-        x[i] += (target - x[i]) * s * wRow * 0.5
-        y[i] += (ty - y[i]) * s * wRow * 0.35
-      }
-    }
-  }
-
   private constrain() {
     const { cols, rows, x, y, restDx, restDy } = this
     // vertical: comprimento fixo (o tecido não estica)
@@ -236,22 +200,9 @@ export class ClothPanel {
           y[b] -= dy * diff * 0.5
         }
       }
-    // horizontal: não estica; franze até um mínimo (menor perto da abraçadeira,
-    // maior embaixo dela: o pano abre em leque abaixo do ponto preso)
-    const tie = this.tie
-    const below = Math.max(1, rows - 1 - tie.row)
+    // horizontal: não estica; franze até um mínimo
     for (let r = 1; r < rows; r++) {
-      let minK = 0.22
-      if (tie.strength > 0) {
-        const s = tie.strength
-        if (r <= tie.row) {
-          const near = 1 - Math.min(1, (tie.row - r) / Math.max(1, tie.row * 0.5))
-          minK = 0.22 - 0.16 * s * near
-        } else {
-          const t = (r - tie.row) / below
-          minK = 0.22 + (0.06 - 0.22 + 0.36 * Math.sqrt(t)) * s
-        }
-      }
+      const minK = 0.22
       const minD = restDx * minK
       for (let c = 0; c < cols - 1; c++) {
         const a = r * cols + c

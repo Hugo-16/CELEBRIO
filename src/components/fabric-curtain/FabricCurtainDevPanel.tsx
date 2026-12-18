@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DEFAULT_FABRIC_PARAMS, FABRIC_COLORS, type FabricCurtainParams, type FabricCurtainStats, type TiebackKind } from './types'
+import { DEFAULT_FABRIC_PARAMS, FABRIC_COLORS, type FabricCurtainParams, type FabricCurtainStats } from './types'
 import '../floral-curtain/FloralCurtainDevPanel.css'
 import './FabricCurtainDevPanel.css'
 
@@ -29,13 +29,6 @@ const SLIDERS: {
   },
   { key: 'sheen', label: 'Brilho do tecido', min: 0, max: 1.6, step: 0.01 },
   { key: 'lighting', label: 'Luz', min: 0.5, max: 1.5, step: 0.01 },
-  {
-    key: 'tieHeight',
-    label: 'Altura da abraçadeira',
-    min: 0.3,
-    max: 0.8,
-    step: 0.01,
-  },
   { key: 'breeze', label: 'Brisa', min: 0, max: 1.5, step: 0.05 },
   { key: 'gravity', label: 'Gravidade', min: 400, max: 4000, step: 50 },
   { key: 'damping', label: 'Amortecimento', min: 0, max: 0.15, step: 0.002 },
@@ -60,12 +53,6 @@ const SLIDERS: {
     max: 9,
     step: 0.1,
   },
-]
-
-const TIEBACKS: { value: TiebackKind; label: string }[] = [
-  { value: 'borla', label: 'Borla' },
-  { value: 'laco', label: 'Laço de cetim' },
-  { value: 'nenhum', label: 'Sem abraçadeira' },
 ]
 
 export interface FabricCurtainDevPanelProps {
@@ -107,16 +94,6 @@ export function FabricCurtainDevPanel({ params, onChange, stats, onOpen, onReset
               <option disabled>Seda, linho, voil... (quando gerar as fotos)</option>
             </select>
           </label>
-          <div className="fcdev__row">
-            <span className="fcdev__label">Acessório</span>
-            <span className="fcdev__ctrl fcdev__choices">
-              {TIEBACKS.map((t) => (
-                <button key={t.value} type="button" aria-pressed={params.tieback === t.value} onClick={() => onChange({ tieback: t.value })}>
-                  {t.label}
-                </button>
-              ))}
-            </span>
-          </div>
           <div className="fcdev__row">
             <span className="fcdev__label">Varão</span>
             <span className="fcdev__ctrl fcdev__choices">
