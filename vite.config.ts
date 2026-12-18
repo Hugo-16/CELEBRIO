@@ -50,6 +50,15 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
     base: './',
+    build: {
+      rollupOptions: {
+        // cortina.html: página isolada de demonstração da cortina de pérolas
+        input: {
+          main: fileURLToPath(new URL('./index.html', import.meta.url)),
+          cortina: fileURLToPath(new URL('./cortina.html', import.meta.url)),
+        },
+      },
+    },
     plugins: [react(), securityMeta(env.VITE_SUPABASE_URL ?? '', Boolean(env.VITE_POSTHOG_KEY))],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

@@ -1,0 +1,97 @@
+/* Painel temporário de desenvolvimento (só na página de demonstração) */
+.pcdev {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 100;
+  width: min(330px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font: 12px/1.35 var(--font-sans, system-ui, sans-serif);
+  color: #2b2420;
+  touch-action: auto;
+}
+.pcdev:not(.is-open) {
+  width: auto;
+}
+.pcdev__toggle {
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.pcdev__body {
+  width: 100%;
+  overflow: auto;
+  background: rgba(255, 253, 249, 0.96);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+  overscroll-behavior: contain;
+}
+.pcdev__stats {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  background: #f3ece1;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.pcdev__row {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 7px;
+}
+.pcdev__label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.pcdev__label output {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.pcdev__ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pcdev__ctrl input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.pcdev__auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.pcdev__palette input {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+.pcdev select {
+  font: inherit;
+}
+.pcdev__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pcdev__actions button {
+  font: inherit;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: #fff;
+  cursor: pointer;
+}
