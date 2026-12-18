@@ -7,8 +7,10 @@ import { collectErrors } from './helpers'
  * velocidade, retorno ao repouso, abertura e responsividade.
  */
 
-// WebGL em Chromium sem GPU (CI): SwiftShader
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
+// WebGL em Chromium sem GPU (CI): SwiftShader. Sem GPU cada quadro é lento e a
+// física anda em câmera lenta; por isso os testes de "voltar ao repouso" avançam
+// a simulação direto (passos fixos de 1/120 s), sem depender do relógio.
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }, deviceScaleFactor: 1 })
 
 const URL = 'glicinias.html?painel=0'
 
@@ -22,6 +24,15 @@ async function ready(page: Page) {
   await page.evaluate(() => (window as any).__floralCurtain.setParams({ breeze: 0 }))
   await page.waitForTimeout(400)
 }
+
+/** avança `seconds` de física sem desenhar (pausa o laço enquanto isso) */
+const advance = (page: Page, seconds: number) =>
+  page.evaluate((sec) => {
+    const e = (window as any).__floralCurtain
+    e.stop()
+    e.simulate(Math.round(sec * 120), performance.now() + 60_000)
+    e.start()
+  }, seconds)
 
 /** ramo da camada do meio mais próximo de x */
 const branchNear = (page: Page, x: number) =>
@@ -113,7 +124,8 @@ test.describe('celular', () => {
     // as fotos não esticam: o esqueleto mantém o comprimento
     expect(await stretch(page)).toBeLessThanOrEqual(1.02)
     // e o ramo volta sozinho ao repouso
-    await expect.poll(() => sway(page, near), { timeout: 15_000 }).toBeLessThan(3)
+    await advance(page, 8)
+    expect(await sway(page, near)).toBeLessThan(3)
 
     expect(errors).toEqual([])
   })
@@ -136,7 +148,7 @@ test.describe('celular', () => {
       )
       .toBeGreaterThan(20)
 
-    await expect(page.getByTestId('floral-curtain')).toHaveCount(0, { timeout: 10_000 })
+    await expect(page.getByTestId('floral-curtain')).toHaveCount(0, { timeout: 30_000 })
     expect(await page.evaluate(() => (window as any).__floralCurtain)).toBeNull()
     await expect(page.locator('html')).not.toHaveClass(/ifc-locked/)
     await expect(content.getByRole('heading', { name: /Helena/ })).toBeVisible()
@@ -151,7 +163,7 @@ test.describe('celular', () => {
     await page.waitForTimeout(600)
     expect(await energy(page)).toBeLessThan(0.05)
     await page.getByRole('button', { name: 'Toque para entrar' }).click()
-    await expect(page.getByTestId('floral-curtain')).toHaveCount(0, { timeout: 3_000 })
+    await expect(page.getByTestId('floral-curtain')).toHaveCount(0, { timeout: 15_000 })
     await expect(page.getByTestId('convite').getByRole('heading', { name: /Helena/ })).toBeVisible()
   })
 
@@ -202,13 +214,15 @@ test.describe('computador', () => {
 
     // passar rápido sacode mais do que devagar
     await page.mouse.move(683, 790)
-    await expect.poll(() => energy(page), { timeout: 20_000 }).toBeLessThan(0.5)
+    await advance(page, 10)
+    expect(await energy(page)).toBeLessThan(0.5)
     await page.mouse.move(600, 380)
     await page.mouse.move(760, 380, { steps: 40 })
     await page.waitForTimeout(60)
     const slow = await energy(page)
     await page.mouse.move(683, 790)
-    await expect.poll(() => energy(page), { timeout: 20_000 }).toBeLessThan(0.5)
+    await advance(page, 10)
+    expect(await energy(page)).toBeLessThan(0.5)
     await page.mouse.move(600, 380)
     await page.mouse.move(760, 380, { steps: 3 })
     await page.waitForTimeout(60)
@@ -231,7 +245,7 @@ test.describe('computador', () => {
     for (const label of ['Densidade das flores', 'Comprimento dos ramos', 'Brisa', 'Gravidade', 'Elasticidade', 'Amortecimento', 'Raio de interação', 'Profundidade', 'Iluminação', 'Duração da abertura'])
       await expect(page.locator('label', { hasText: label }).getByRole('slider')).toBeVisible()
     await page.getByRole('button', { name: 'Abrir', exact: true }).click()
-    await expect(page.getByTestId('floral-curtain')).toHaveCount(0, { timeout: 10_000 })
+    await expect(page.getByTestId('floral-curtain')).toHaveCount(0, { timeout: 30_000 })
     await page.getByRole('button', { name: 'Fechar de novo' }).click()
     await expect(page.getByTestId('floral-curtain')).toHaveCount(1)
   })
