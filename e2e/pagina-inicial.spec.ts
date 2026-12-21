@@ -37,17 +37,66 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   await page.locator('.hero a.btn--primary').click()
   await expect(page).toHaveURL(/#modelos$/)
 
-  // abas por evento
+  // só o Laço de Cetim, em casamento; os outros eventos ficam em branco
   const gallery = page.locator('#modelos')
-  await gallery.getByRole('button', { name: 'Batizado', exact: true }).click()
-  await expect(gallery.getByRole('button', { name: 'Batizado', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await gallery.getByRole('button', { name: 'Destaques', exact: true }).click()
+  const tab = (name: string) => gallery.getByRole('button', { name, exact: true })
+  await expect(tab('Destaques')).toHaveCount(0)
+  await expect(tab('Casamento')).toHaveAttribute('aria-pressed', 'true')
+  await expect(gallery.locator('.gcard')).toHaveCount(1)
+  await tab('Batizado').click()
+  await expect(gallery.locator('.gcard')).toHaveCount(0)
+  await expect(gallery.locator('.gallery__soon')).toContainText('Em breve')
+  await tab('Noivado').click()
+  await expect(gallery.locator('.gallery__soon')).toContainText('Em breve')
+  await tab('Casamento').click()
 
   // tocar num convite abre a prévia, e "Escolher este modelo" já começa a criação
   await gallery.locator('.gcard').filter({ hasText: 'Laço de Cetim' }).click()
   await page.getByRole('dialog').getByRole('link', { name: /Escolher este modelo/ }).click()
   await expect(page).toHaveURL(/#\/criar\?modelo=laco-cetim/)
   await expect(page.locator('.wiz__step')).toContainText('Passo 1 de 3: Quem celebra')
+
+  expect(errors).toEqual([])
+})
+
+test('só o Laço de Cetim pode ser escolhido, e só em casamento', async ({ page }) => {
+  const errors = collectErrors(page)
+
+  // escolha do evento: casamento com modelo, o resto "Em breve" e sem link
+  await page.goto('#/convites')
+  await expect(page.locator('a.ecard')).toHaveCount(1)
+  await expect(page.locator('.ecard--soon')).toHaveCount(8)
+  await page.goto('#/convites/formatura')
+  await expect(page.locator('.flow__empty')).toContainText('Em breve')
+  await expect(page.locator('.tcard')).toHaveCount(0)
+  // endereço de um modelo que saiu do site
+  await page.goto('#/convites/casamento/lirio')
+  await expect(page.getByRole('heading', { name: 'Não encontramos esta página' })).toBeVisible()
+
+  // casamento: do modelo à criação
+  await page.goto('#/convites/casamento')
+  await expect(page.locator('.tcard')).toHaveCount(1)
+  await page.locator('.tcard').getByRole('link', { name: /Escolher este modelo/ }).click()
+  await page.getByRole('link', { name: /Continuar com este modelo/ }).click()
+  await expect(page).toHaveURL(/modelo=laco-cetim&evento=casamento/)
+  const draft = () => page.evaluate(() => JSON.parse(localStorage.getItem('celebrio:rascunho') ?? '{}'))
+  await expect.poll(async () => (await draft()).category).toBe('casamento')
+
+  // rascunho antigo com modelo que saiu: passa para o Laço de Cetim sem perder os nomes
+  await page.goto('#inicio')
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('celebrio:rascunho')!)
+    d.category = 'batizado'
+    d.templateId = 'pomba'
+    d.content.names = ['Alice', '']
+    localStorage.setItem('celebrio:rascunho', JSON.stringify(d))
+  })
+  await page.goto('#/criar')
+  await expect(page.locator('.wiz__model')).toHaveCount(1)
+  await expect(page.locator('.wiz__model')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('.crt__main .chip:not(:disabled)')).toHaveText(['Casamento'])
+  const d = await draft()
+  expect([d.category, d.templateId, d.content.names[0]]).toEqual(['casamento', 'laco-cetim', 'Alice'])
 
   expect(errors).toEqual([])
 })

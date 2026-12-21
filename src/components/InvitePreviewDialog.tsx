@@ -98,7 +98,7 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
             <p className="preview__hint">{t('site.preview.hint')}</p>
             {actions && <div className="preview__actions">{actions(current)}</div>}
             <p className="gallery__note">
-              <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
+              {t('site.gallery.note')}
             </p>
             {items.length > 1 && (
               <div className="preview__nav">

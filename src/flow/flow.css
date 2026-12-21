@@ -178,7 +178,7 @@
     color var(--dur-quick) var(--ease),
     border-color var(--dur-quick) var(--ease);
 }
-.chip:hover:not(:disabled) {
+.chip:hover:not(:disabled, [aria-pressed='true']) {
   border-color: var(--indigo);
   background: var(--indigo-100);
 }

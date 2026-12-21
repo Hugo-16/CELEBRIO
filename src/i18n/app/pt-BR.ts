@@ -234,7 +234,7 @@ const dict = {
       languages: 'Idiomas e traduções',
       music: 'Música',
       typography: 'Fontes e cores',
-      theme: 'Modelo, cores e envelope',
+      theme: 'Cores e envelope',
       decor: 'Decorações e logotipo',
       cover: 'Capa',
       order: 'Ordenar e ocultar seções',

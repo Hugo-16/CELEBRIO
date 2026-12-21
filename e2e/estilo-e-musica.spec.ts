@@ -35,7 +35,7 @@ function silentWav(seconds: number) {
 
 const openPanel = openEditorPanel
 
-test('fontes e cores por tipo de texto, e modelos de qualquer evento', async ({ page }) => {
+test('fontes e cores por tipo de texto, sem troca de modelo', async ({ page }) => {
   const errors = collectErrors(page)
   const id = await createInviteThroughWizard(page, { email: 'estilo@exemplo.com' })
   await page.goto(`#/painel/${id}/convite`)
@@ -66,17 +66,15 @@ test('fontes e cores por tipo de texto, e modelos de qualquer evento', async ({ 
   await expect.poll(() => coverNames.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Great Vibes')
   await expect.poll(() => page.evaluate(() => document.fonts.check('16px "Great Vibes"'))).toBe(true)
 
-  // Modelos: começa nos do evento, mas dá para usar um de outro evento (traz as cores dele)
-  await openPanel(page, 'Modelo, cores e envelope')
-  await page.getByRole('button', { name: 'Noivado', exact: true }).click()
-  await page.locator('.wiz__model').filter({ hasText: 'Pedido' }).click()
-  await page.getByRole('button', { name: 'Todos', exact: true }).click()
-  await expect(page.locator('.wiz__model').filter({ hasText: 'Laço de Cetim' })).toBeVisible()
+  // só há um modelo pronto: nada de escolher modelo, mas a paleta continua podendo mudar
+  await openPanel(page, 'Cores e envelope')
+  await expect(page.locator('.wiz__model')).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Champanhe' }).click()
 
   await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
   const inv = await readInvite(page)
-  expect(inv.templateId).toBe('pedido')
+  expect(inv.templateId).toBe('laco-cetim')
   expect(inv.content.palette).toBe('champanhe')
   expect(inv.content.typography.names).toEqual({ font: 'great-vibes', color: '#39418a' })
   expect(inv.content.typography.titles).toEqual({ font: 'cinzel', color: '#5a1e22' })
@@ -153,7 +151,7 @@ test('paleta a partir de uma cor ou de uma foto, ajuste e volta ao original', as
   const errors = collectErrors(page)
   const id = await createInviteThroughWizard(page, { email: 'paleta@exemplo.com' })
   await page.goto(`#/painel/${id}/convite`)
-  await openPanel(page, 'Modelo, cores e envelope')
+  await openPanel(page, 'Cores e envelope')
   const iv = page.locator('.ed__preview .iv')
   const accent = () => iv.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--iv-accent'))
 
@@ -289,7 +287,7 @@ test('acabamento do papel, faixas, luz ao abrir e casal da ilustração', async 
   const errors = collectErrors(page)
   const id = await createInviteThroughWizard(page, { email: 'acabamento@exemplo.com' })
   await page.goto(`#/painel/${id}/convite`)
-  await openPanel(page, 'Modelo, cores e envelope')
+  await openPanel(page, 'Cores e envelope')
   const iv = page.locator('.ed__preview .iv')
   await page.getByRole('radio', { name: 'Relevo' }).click()
   await page.getByRole('radio', { name: 'Escuras' }).click()

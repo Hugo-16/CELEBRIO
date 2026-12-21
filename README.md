@@ -66,7 +66,8 @@ Rotas por hash, que funcionam no GitHub Pages sem configuração extra (`src/lib
 7. `#/c/<endereço>?g=<código>`: convite do convidado (envelope animado e confirmação)
 
 Para incluir um modelo novo, basta acrescentar um item em `src/content/templates.ts`
-com o `category` de uma categoria existente. Ele aparece na listagem, nos filtros e
+com o `category` de uma categoria existente e `ready: true` (sem isso ele fica guardado, fora
+do site; evento sem modelo pronto mostra "Em breve"). Ele aparece na listagem, nos filtros e
 ganha página própria automaticamente.
 
 ## Modo demonstração e servidor
