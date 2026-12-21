@@ -90,10 +90,10 @@ export type InviteContent = {
   kidsAllowed: boolean
   format: EventFormat
   envelope: {
-    /** 'none' = sem abertura, qualquer que seja `opening` */
+    /** 'none' = sem abertura, qualquer que seja `opening`. Os outros valores e `color` vêm do antigo envelope desenhado */
     style: EnvelopeStyle
     color: EnvelopeColor
-    /** abertura: '' = a do modelo */
+    /** abertura: '' = a do modelo (Laço de Cetim nos que não têm uma própria) */
     opening: '' | 'glicinias'
     /** cor do laço do vídeo e das flores (HEX; vazio = original) */
     ribbonColor: string

@@ -128,7 +128,7 @@ const dict = {
     featured: {
       eyebrow: 'Convite em destaque',
       title: 'Um convite que se revela',
-      lead: 'O envelope se abre, o papel aparece e os detalhes da celebração ficam ao alcance de um toque.',
+      lead: 'O laço se desfaz, o papel aparece e os detalhes da celebração ficam ao alcance de um toque.',
       replay: 'Ver a abertura de novo',
       model: 'Modelo',
       palette: 'Paleta',

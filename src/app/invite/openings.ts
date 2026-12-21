@@ -1,13 +1,18 @@
 import type { InviteContent } from '../backend/types'
-import type { InviteTemplate } from '../../content/templates'
+import { findTemplate, templateTitle, type InviteTemplate } from '../../content/templates'
 
-/** como o convite abre: vídeo do modelo, envelope desenhado, cortina de glicínias ou nada */
-export type OpeningKind = 'video' | 'envelope' | 'glicinias' | 'none'
+/** como o convite abre: vídeo (laço de cetim), cortina de glicínias ou nada */
+export type OpeningKind = 'video' | 'glicinias' | 'none'
 
-export function openingKind(e: InviteContent['envelope'], template: InviteTemplate | undefined): OpeningKind {
+export function openingKind(e: InviteContent['envelope']): OpeningKind {
   if (e.style === 'none') return 'none'
-  if (e.opening === 'glicinias') return 'glicinias'
-  return template?.art ? 'video' : 'envelope'
+  return e.opening === 'glicinias' ? 'glicinias' : 'video'
+}
+
+/** abertura em vídeo do convite: a do próprio modelo ou, nos que não têm uma, o Laço de Cetim */
+export function videoOpeningOf(template: InviteTemplate | undefined) {
+  const owner = template?.art ? template : findTemplate('laco-cetim')!
+  return { title: templateTitle(owner), opening: owner.art!.opening }
 }
 
 /** o que vai escrito no cartão da abertura; vazio = nada */

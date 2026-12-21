@@ -61,7 +61,7 @@ const dict = {
     stepsNav: 'Etapas do convite',
     music: {
       empty: 'Nenhuma música escolhida ainda. Sem música, o convite abre em silêncio.',
-      tip: 'A música começa a tocar no toque que abre o envelope. No canto do convite aparece uma clave de sol: tocando nela, o convidado deixa no mudo e a clave aparece cortada.',
+      tip: 'A música começa a tocar no toque que abre o convite. No canto do convite aparece uma clave de sol: tocando nela, o convidado deixa no mudo e a clave aparece cortada.',
     },
     missing: 'Falta preencher a etapa “{step}” antes de salvar.',
     style: {
@@ -105,8 +105,6 @@ const dict = {
       event: 'Tipo de celebração',
       model: 'Modelo',
       modelHint: 'Dá para trocar a qualquer momento no painel.',
-      envelope: 'Envelope de abertura',
-      envelopeColor: 'Cor do envelope',
       tip: 'Isso é só o começo. No painel você coloca fotos, música, textos de cada seção, programa, perguntas e muito mais.',
     },
     people: {
@@ -153,8 +151,6 @@ const dict = {
   },
   opening: {
     choose: 'Escolha a abertura',
-    envelope: 'Envelope',
-    envelopeText: 'O envelope se abre e o cartão sobe.',
     videoText: 'O laço cai e as abas se abrem.',
     wisteria: 'Cortina de glicínias',
     wisteriaText: 'Flores que balançam com o toque e se abrem.',
@@ -167,8 +163,6 @@ const dict = {
     textPh: 'Ex.: Nosso grande dia',
   },
   envelope: {
-    style: { ribbon: 'Com laço', seal: 'Com lacre', plain: 'Liso', none: 'Sem abertura' },
-    color: { cream: 'Creme', indigo: 'Índigo', wine: 'Vinho' },
     mark: { initials: 'Iniciais', names: 'Nomes', custom: 'Outro texto', none: 'Nada' },
   },
   palette: { creme: 'Creme', champanhe: 'Champanhe', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vinho', marfim: 'Marfim' },

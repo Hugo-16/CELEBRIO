@@ -63,7 +63,7 @@ const dict: DeepPartial<DictApp> = {
     stepsNav: 'Passaggi dell’invito',
     music: {
       empty: 'Nessuna musica scelta. Senza musica, l’invito si apre in silenzio.',
-      tip: 'La musica parte con il tocco che apre la busta. Nell’angolo compare una chiave di violino: toccandola, l’invitato toglie l’audio e la chiave appare barrata.',
+      tip: 'La musica parte con il tocco che apre l’invito. Nell’angolo compare una chiave di violino: toccandola, l’invitato toglie l’audio e la chiave appare barrata.',
     },
     missing: 'Completa il passaggio «{step}» prima di salvare.',
     style: {
@@ -107,8 +107,6 @@ const dict: DeepPartial<DictApp> = {
       event: 'Tipo di celebrazione',
       model: 'Modello',
       modelHint: 'Puoi cambiarlo in qualsiasi momento dal pannello.',
-      envelope: 'Busta di apertura',
-      envelopeColor: 'Colore della busta',
       tip: 'Questo è solo l’inizio. Nel pannello puoi aggiungere foto, musica, i testi di ogni sezione, il programma, domande e molto altro.',
     },
     people: {
@@ -155,8 +153,6 @@ const dict: DeepPartial<DictApp> = {
   },
   opening: {
     choose: 'Scegli l’apertura',
-    envelope: 'Busta',
-    envelopeText: 'La busta si apre e il biglietto sale.',
     videoText: 'Il fiocco cade e le ante si aprono.',
     wisteria: 'Tenda di glicini',
     wisteriaText: 'Fiori che ondeggiano al tocco e si aprono.',
@@ -169,8 +165,6 @@ const dict: DeepPartial<DictApp> = {
     textPh: 'Es.: Il nostro grande giorno',
   },
   envelope: {
-    style: { ribbon: 'Con fiocco', seal: 'Con sigillo di ceralacca', plain: 'Liscia', none: 'Senza apertura' },
-    color: { cream: 'Crema', indigo: 'Indaco', wine: 'Bordeaux' },
     mark: { initials: 'Iniziali', names: 'Nomi', custom: 'Altro testo', none: 'Niente' },
   },
   palette: { creme: 'Crema', champanhe: 'Champagne', porcelana: 'Porcellana', indigo: 'Indaco', vinho: 'Bordeaux', marfim: 'Avorio' },

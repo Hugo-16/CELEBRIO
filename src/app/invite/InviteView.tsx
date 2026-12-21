@@ -2,7 +2,7 @@ import { cloneElement, createContext, isValidElement, useCallback, useContext, u
 import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
 import { Countdown, eventInstant } from '../../components/Countdown'
 import { findFont, loadFont } from '../../content/fonts'
-import { openingKind, openingLabel } from './openings'
+import { openingKind, openingLabel, videoOpeningOf } from './openings'
 import { InteractiveFloralCurtain } from '../../components/floral-curtain/InteractiveFloralCurtain'
 import { FloralMonogram } from '../../components/floral-curtain/FloralMonogram'
 import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../../content/templates'
@@ -13,7 +13,6 @@ import { INVITE_TRANSLATION } from '../../config/site'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
 import { TEXT_ROLES, type DecorSlot, type PhotoFrame, type Guest, type PublicInvite, type RsvpResponse, type SectionId } from '../backend/types'
-import { Envelope } from './Envelope'
 import { ArtCover, VideoOpening } from './VideoOpening'
 import { RsvpForm } from './RsvpForm'
 import { GuestPhotos } from './GuestPhotos'
@@ -109,12 +108,10 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const theme = themes[c.palette] ?? themes.creme
   const L = useCallback((path: string, original: string) => localizedText(invite, lang, path, original), [invite, lang])
   const art = template?.art
-  const kind = openingKind(c.envelope, template)
-  // vídeo e glicínias ficam por cima da capa até sumirem
-  const layered = kind === 'video' || kind === 'glicinias'
+  const kind = openingKind(c.envelope)
   const [opened, setOpened] = useState(kind === 'none' || mode === 'editor')
-  // vídeo ou glicínias: a abertura fica montada um pouco depois de `opened`, cobrindo a capa até sumir
-  const [videoOpening, setVideoOpening] = useState(!opened && layered)
+  // a abertura fica montada um pouco depois de `opened`, cobrindo a capa até sumir
+  const [videoOpening, setVideoOpening] = useState(!opened)
   const scroller = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState('inicio')
   const [activeSec, setActiveSec] = useState('inicio')
@@ -127,10 +124,10 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   useEffect(() => {
     if (replay > 0 && kind !== 'none') {
       setOpened(false)
-      setVideoOpening(layered)
+      setVideoOpening(true)
       scroller.current?.scrollTo({ top: 0 })
     }
-  }, [replay, kind, layered])
+  }, [replay, kind])
   // editor: mexer na abertura (tipo, cor, texto) mostra o convite fechado de novo
   const openingKey = JSON.stringify(c.envelope)
   const openingSeen = useRef(openingKey)
@@ -600,10 +597,11 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
             setEverPlayed(true)
           }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
       )}
-      {art && kind === 'video' && videoOpening && (
+      {kind === 'video' && videoOpening && (
         <VideoOpening
           key={replay}
-          art={art}
+          opening={videoOpeningOf(template).opening}
+          seamless={!!art && (!c.cover.photo || coverFramed)}
           label={openingLabel(c.envelope, names)}
           ribbon={c.envelope.ribbonColor}
           tapLabel={t('invite.envelope.tap')}
@@ -621,16 +619,6 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           buttonLabel={t('invite.envelope.tap')}
           onOpenStart={() => setOpened(true)}
           onOpened={() => setVideoOpening(false)}
-        />
-      )}
-      {kind === 'envelope' && !opened && (
-        <Envelope
-          key={replay}
-          envelope={c.envelope}
-          names={names}
-          tapLabel={t('invite.envelope.tap')}
-          skipLabel={t('invite.envelope.skip')}
-          onOpened={() => setOpened(true)}
         />
       )}
       <div ref={scroller} className={`iv__scroll ${opened ? 'is-open' : ''}`}>

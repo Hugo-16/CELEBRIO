@@ -122,6 +122,8 @@ export type TemplateArt = {
     video: string
     /** primeiro quadro do vídeo (aparece antes do toque) */
     poster: string
+    /** tinta do texto sobre o cartão e o papel da abertura (não muda com as cores do convite) */
+    ink: string
     /** último quadro em alta resolução, alinhado pixel a pixel com o vídeo */
     last: string
     /** tamanho do quadro do vídeo e quadros por segundo (as medidas abaixo usam esses pixels) */
@@ -303,6 +305,7 @@ export const templates: InviteTemplate[] = [
       opening: {
         video: lacoVideo,
         poster: lacoPoster,
+        ink: '#742428',
         last: lacoFinal,
         frame: { width: 720, height: 1280, fps: 24 },
         // o cartão fica parado enquanto o laço cai, acompanha a aba direita e some quando ela vira

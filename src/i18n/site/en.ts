@@ -126,7 +126,7 @@ const dict: DeepPartial<DictSite> = {
     featured: {
       eyebrow: 'Featured invitation',
       title: 'An invitation that unfolds',
-      lead: 'The envelope opens, the paper appears and every detail of the celebration is just a tap away.',
+      lead: 'The bow comes undone, the paper appears and every detail of the celebration is just a tap away.',
       replay: 'Watch the opening again',
       model: 'Design',
       palette: 'Palette',
