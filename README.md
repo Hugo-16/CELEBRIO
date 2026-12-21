@@ -99,7 +99,7 @@ src/
     PhoneFrame.tsx        moldura de celular em CSS
     RibbonTrail.tsx       rastro de fita no cursor (usa ribbons/Ribbons.jsx do React Bits)
     FoldTitle.tsx         títulos de seção que se desdobram como papel (FoldText)
-    reactbits/            SplitText, FoldText e GlareHover do React Bits (TS + CSS)
+    reactbits/            SplitText e FoldText do React Bits (TS + CSS)
   hooks/                  useReducedMotion, useReveal
   lib/motion.ts           GSAP + identidade de movimento
   styles/                 tokens.css e global.css
@@ -130,7 +130,6 @@ src/
   - `SplitText`: o título do hero entra palavra por palavra, saindo de um leve desfoque.
   - `FoldText` (via `FoldTitle.tsx`): os títulos das seções se desdobram pela borda de cima,
     como um convite sendo aberto, com sombra de vinco bem leve.
-  - `GlareHover`: brilho acetinado discreto (branco floral, 30%) nos cartões da galeria.
   Com `prefers-reduced-motion`, título e seções renderizam texto puro e o brilho não corre.
   Descartados por destoarem da marca: efeitos de glitch, neon, partículas, 3D, cursores extras.
 - **Three.js / img2threejs:** avaliado e **não usado**. Um objeto 3D não acrescentaria clareza

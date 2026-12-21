@@ -111,9 +111,9 @@ export class FloralCurtainEngine {
 
   /** Cria o WebGL, carrega o atlas e começa. Rejeita se não houver WebGL. */
   async init() {
-    const rect = this.container.getBoundingClientRect()
-    this.W = Math.max(1, Math.round(rect.width))
-    this.H = Math.max(1, Math.round(rect.height))
+    // clientWidth: o tamanho de verdade, mesmo dentro de um celular de prévia reduzido por transform
+    this.W = Math.max(1, this.container.clientWidth)
+    this.H = Math.max(1, this.container.clientHeight)
     this.dpr = this.pickDpr()
     const app = new Application()
     await app.init({
@@ -398,7 +398,7 @@ export class FloralCurtainEngine {
 
   private local(e: PointerEvent) {
     const r = this.container.getBoundingClientRect()
-    return { x: e.clientX - r.left, y: e.clientY - r.top }
+    return { x: ((e.clientX - r.left) * this.W) / (r.width || 1), y: ((e.clientY - r.top) * this.H) / (r.height || 1) }
   }
 
   private onTouchMove = (e: TouchEvent) => {
@@ -530,9 +530,8 @@ export class FloralCurtainEngine {
 
   private onResize() {
     if (this.destroyed || !this.app) return
-    const r = this.container.getBoundingClientRect()
-    const w = Math.round(r.width)
-    const h = Math.round(r.height)
+    const w = this.container.clientWidth
+    const h = this.container.clientHeight
     if (w === this.W && h === this.H) return
     const widthChanged = w !== this.W
     const bigChange = Math.abs(h - this.H) > this.H * 0.15

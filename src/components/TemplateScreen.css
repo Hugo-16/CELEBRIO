@@ -1,0 +1,29 @@
+.tscreen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tscreen__in {
+  width: 320px;
+  height: calc(100% / var(--fit, 1));
+  transform: scale(var(--fit, 1));
+  transform-origin: 0 0;
+}
+/* espaço para o recorte da câmera, como no celular da primeira tela */
+.tscreen .iv__top {
+  padding-top: 2.1rem;
+}
+.tscreen .iv--art .iv__top {
+  height: 5.3rem;
+  margin-bottom: -5.3rem;
+}
+.tscreen .iv-cover {
+  height: 100%;
+}
+.tscreen .iv-menu__panel {
+  padding-top: 3.4rem;
+}
+/* no fim do convite, a rolagem continua na página em vez de prender o dedo */
+.tscreen .iv__scroll {
+  overscroll-behavior: auto;
+}

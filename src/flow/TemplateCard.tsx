@@ -3,7 +3,7 @@ import { styleLabel } from '../content/events'
 import { templateTitle, themes, type InviteTemplate } from '../content/templates'
 import { paths } from '../lib/router'
 import { tx, useLang, useT } from '../i18n'
-import { InviteCard } from '../components/InviteCard'
+import { TemplateScreen } from '../components/TemplateScreen'
 import { ArrowRight } from '../components/Icons'
 
 type Props = {
@@ -18,16 +18,9 @@ export function TemplateCard({ template: tpl, onPreview }: Props) {
   const titleId = `modelo-${tpl.id}`
   return (
     <article className="tcard" aria-labelledby={titleId}>
-      <button
-        type="button"
-        className="tcard__stage"
-        onClick={onPreview}
-        style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}
-        aria-label={t('site.flow.card.view', { name: templateTitle(tpl, lang) })}
-        aria-haspopup="dialog"
-      >
-        <InviteCard template={tpl} decorative className="tcard__invite" />
-      </button>
+      <div className="tcard__stage" style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
+        <TemplateScreen template={tpl} className="tcard__phone" label={t('site.flow.detail.phoneLabel', { name: templateTitle(tpl, lang) })} />
+      </div>
       <div className="tcard__body">
         <ul className="tcard__tags" aria-label={t('site.flow.card.styles')}>
           {tpl.styles.map((s) => (

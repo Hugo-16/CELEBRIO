@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { sampleIn, themes, type InviteTemplate } from '../content/templates'
+import { sampleIn, templateTitle, themes, type InviteTemplate } from '../content/templates'
 import { useLang, useT } from '../i18n'
 import { Ornament } from './Ornament'
 import { LilyDivider, RingsLine } from './Ornaments'
@@ -33,6 +33,11 @@ export function InviteCard({ template, variant = 'card', decorative = false, cla
     '--inv-accent': theme.accent,
     '--inv-soft': theme.soft,
   } as CSSProperties
+
+  // modelos com arte própria: a capa de verdade, fotografada do convite
+  if (template.art) {
+    return <img src={template.art.thumb} alt={decorative ? '' : templateTitle(template, lang)} aria-hidden={decorative || undefined} className={`invite-thumb invite-thumb--${variant} ${className}`} />
+  }
 
   return (
     <div

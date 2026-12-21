@@ -79,6 +79,9 @@ export type ExternalLink = { label: string; url: string }
 export const RSVP_MODES = ['none', 'celebrio', 'link'] as const
 export type RsvpMode = (typeof RSVP_MODES)[number]
 
+/** tamanho do texto livre no cartão da abertura (cabe em uma linha) */
+export const OPENING_TEXT_MAX = 30
+
 /** Tudo o que o cliente escreve e escolhe para o convite */
 export type InviteContent = {
   names: string[]
@@ -86,7 +89,20 @@ export type InviteContent = {
   city: string
   kidsAllowed: boolean
   format: EventFormat
-  envelope: { style: EnvelopeStyle; color: EnvelopeColor; mark: 'initials' | 'names' | 'none'; light: OpeningLight }
+  envelope: {
+    /** 'none' = sem abertura, qualquer que seja `opening` */
+    style: EnvelopeStyle
+    color: EnvelopeColor
+    /** abertura: '' = a do modelo */
+    opening: '' | 'glicinias'
+    /** cor do laço do vídeo e das flores (HEX; vazio = original) */
+    ribbonColor: string
+    flowerColor: string
+    /** o que vai escrito no cartão; 'custom' usa `text` */
+    mark: 'initials' | 'names' | 'custom' | 'none'
+    text: string
+    light: OpeningLight
+  }
   /** casal das ilustrações */
   couple: CoupleKind
   /** acabamento do papel e superfície das faixas coloridas */

@@ -77,6 +77,7 @@ const dict: DeepPartial<DictSite> = {
       tabs: 'Elige el tipo de celebración',
       all: 'Ver todos los eventos y modelos',
       note: 'Los nombres, fechas y lugares son ejemplos.',
+      scroll: 'Toca la invitación para ver la apertura y desliza para verla completa.',
       preview: 'Ver vista previa',
       previewOf: 'del modelo {name}',
     },
@@ -170,7 +171,7 @@ const dict: DeepPartial<DictSite> = {
     preview: {
       close: 'Cerrar vista previa',
       title: 'Modelo {name}',
-      hint: 'Desplázate dentro del móvil para ver la invitación completa.',
+      hint: 'Toca la invitación para ver la apertura y desliza para verla completa.',
       prev: 'Modelo anterior',
       next: 'Modelo siguiente',
       count: '{n} de {total}',

@@ -15,13 +15,15 @@ export interface InteractiveFloralCurtainHandle {
 
 export interface InteractiveFloralCurtainProps {
   /** Conteúdo do convite, revelado na abertura. Itens com `data-curtain-reveal` surgem em sequência. */
-  children: ReactNode
+  children?: ReactNode
   params?: Partial<FloralCurtainParams>
   /** Iniciais do monograma padrão. */
   initials?: [string, string]
   /** Troca o monograma padrão por outro elemento. */
   monogram?: ReactNode
   buttonLabel?: string
+  /** trava a rolagem da página enquanto fechada (desligue quando a cortina fica dentro de um celular de prévia). */
+  lockPage?: boolean
   onOpenStart?: () => void
   onOpened?: () => void
   onStats?: (s: FloralCurtainStats) => void
@@ -43,6 +45,7 @@ export function InteractiveFloralCurtain({
   initials = ['A', 'L'],
   monogram,
   buttonLabel = 'Toque para entrar',
+  lockPage = true,
   onOpenStart,
   onOpened,
   onStats,
@@ -73,7 +76,7 @@ export function InteractiveFloralCurtain({
 
   // carrega o motor (Pixi só entra no pacote desta tela) e trava a rolagem
   useLayoutEffect(() => {
-    const unlock = lockScroll()
+    const unlock = lockPage ? lockScroll() : () => {}
     let eng: FloralCurtainEngine | null = null
     let cancelled = false
     void (async () => {
@@ -121,9 +124,9 @@ export function InteractiveFloralCurtain({
   const finish = () => {
     phaseRef.current = 'opened'
     stopPhysics()
-    document.documentElement.classList.remove('ifc-locked')
+    if (lockPage) document.documentElement.classList.remove('ifc-locked')
     setPhase('opened')
-    content.current?.focus({ preventScroll: true })
+    if (children) content.current?.focus({ preventScroll: true })
     callbacks.current.onOpened?.()
   }
 

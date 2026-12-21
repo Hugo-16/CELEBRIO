@@ -38,7 +38,7 @@ test('painel enxuto: 4 itens, abas, Publicar no topo e excluir só rascunho', as
   await expect(page.getByLabel('Data do evento')).toHaveAttribute('readonly', '')
   await expect(page.getByText('Nomes e data ficam fixos depois de publicar', { exact: false })).toBeVisible()
   await expect(page.getByLabel('Cidade ou região')).toBeEditable()
-  await openEditorPanel(page, 'Cores e envelope')
+  await openEditorPanel(page, 'Cores e papel')
   await expect(page.locator('.wiz__models')).toHaveCount(0)
 
   // um segundo convite, ainda rascunho, pode ser excluído
@@ -49,6 +49,7 @@ test('painel enxuto: 4 itens, abas, Publicar no topo e excluir só rascunho', as
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByLabel('Cidade ou região').fill('Recife')
   await page.getByLabel('Nome do local').first().fill('Casa Azul')
+  await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Salvar e continuar' }).click()
   await expect(page).toHaveURL(/#\/painel\/[\w-]+\/pagamento/)

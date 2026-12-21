@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { tx, useLang, useT } from '../i18n'
 import { styleSummary, templateTitle, type InviteTemplate } from '../content/templates'
-import { InviteCard } from './InviteCard'
-import { PhoneFrame } from './PhoneFrame'
+import { TemplateScreen } from './TemplateScreen'
 import { Price } from './Price'
 import { ChevronLeft, ChevronRight, Close } from './Icons'
 import './Gallery.css'
@@ -84,9 +83,7 @@ export function InvitePreviewDialog({ items, index, onIndexChange, actions }: Pr
             <Close />
           </button>
           <div className="preview__phone preview__swap" key={`p-${current.id}`}>
-            <PhoneFrame>
-              <InviteCard key={current.id} template={current} variant="screen" />
-            </PhoneFrame>
+            <TemplateScreen template={current} label={t('site.flow.detail.phoneLabel', { name: templateTitle(current, lang) })} />
           </div>
           <div className="preview__info preview__swap" key={`i-${current.id}`}>
             <p className="gcard__style">{styleSummary(current)}</p>

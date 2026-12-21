@@ -12,7 +12,7 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     city: '',
     kidsAllowed: true,
     format: 'single',
-    envelope: { style: 'ribbon', color: 'wine', mark: 'initials', light: 'off' },
+    envelope: { style: 'ribbon', color: 'wine', opening: '', ribbonColor: '', flowerColor: '', mark: 'names', text: '', light: 'off' },
     couple: 'mixed',
     finish: { paper: 'smooth', bands: 'light' },
     palette,
@@ -80,6 +80,8 @@ export function normalizeContent(c: Partial<InviteContent> | undefined, hadRsvp 
       ;(merged as Record<string, unknown>)[key] = { ...b, ...v }
     }
   }
+  // antes o padrão eram as iniciais: quem não tinha escolhido continua com elas
+  if (c.envelope && !c.envelope.mark) merged.envelope = { ...merged.envelope, mark: 'initials' }
   const order = merged.sections.order.filter((s) => SECTION_IDS.includes(s))
   for (const s of SECTION_IDS) if (!order.includes(s)) order.push(s)
   merged.sections = { ...merged.sections, order }

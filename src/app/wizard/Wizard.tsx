@@ -6,7 +6,7 @@ import { InviteCard } from '../../components/InviteCard'
 import { LANGS, useLang, useT, type Lang } from '../../i18n'
 import { paths, navigate } from '../../lib/router'
 import { FUNNEL, once, track } from '../../lib/analytics'
-import { backend, isDemo, type EnvelopeColor, type EnvelopeStyle, type EventFormat, type FontPair, type InviteContent, type OpeningLight } from '../backend'
+import { backend, isDemo, type EventFormat, type FontPair, type InviteContent } from '../backend'
 import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../draft'
 import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
@@ -17,6 +17,7 @@ import { INVITE_TRANSLATION } from '../../config/site'
 import { Logo } from '../../components/Logo'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { TypographyEditor } from '../panel/TypographyEditor'
+import { OpeningEditor } from '../panel/OpeningEditor'
 import { ColorsEditor } from '../panel/ColorsEditor'
 import { refreshMyInvites } from '../myInvites'
 import { checkAudio, MUSIC_ACCEPT } from '../backend/audio'
@@ -26,14 +27,15 @@ import type { ThemeName } from '../../content/templates'
 const COUPLE_EVENTS = ['casamento', 'noivado', 'cha-de-panela', 'cha-revelacao']
 /**
  * Etapas do menu lateral. Só o essencial é obrigatório (nomes, data e local);
- * o resto (envelope, fontes e cores, música, detalhes) fica em "Toques finais",
+ * o resto (abertura, fontes e cores, música, detalhes) fica em "Toques finais",
  * opcional. A escolha do modelo só aparece para quem chegou sem modelo.
  */
-type Step = 'model' | 'people' | 'places' | 'extras'
+type Step = 'model' | 'people' | 'places' | 'envelope' | 'extras'
 const STEP_ICONS: Record<Step, string> = {
   model: 'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',
   people: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M16 14c3 0 5 2 5 5',
   places: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  envelope: 'M3 6h18v12H3zM3 7l9 7 9-7',
   extras: 'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
 }
 const MUSIC_ICON =
@@ -52,10 +54,10 @@ export function Wizard({ template, category }: { template?: string; category?: s
   const [draft, setDraft] = useState<Draft>(() => {
     const saved = loadDraft()
     const d = saved && (!template || saved.templateId === template) ? saved : newDraft(lang, template, category)
-    const total = d.pickModel ? 4 : 3
+    const total = d.pickModel ? 5 : 4
     return { ...d, step: Math.min(Math.max(d.step, 0), total - 1) }
   })
-  const STEPS: Step[] = draft.pickModel ? ['model', 'people', 'places', 'extras'] : ['people', 'places', 'extras']
+  const STEPS: Step[] = draft.pickModel ? ['model', 'people', 'places', 'envelope', 'extras'] : ['people', 'places', 'envelope', 'extras']
   // celular e tablet: a prévia abre por cima do formulário
   const [peek, setPeek] = useState(false)
   useEffect(() => {
@@ -130,6 +132,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
     model: Boolean(draft.templateId),
     people: Boolean(c.names[0]?.trim() && (!couple || c.names[1]?.trim()) && c.date),
     places: Boolean(c.city.trim() && c.venues.ceremony.name.trim()),
+    envelope: true,
     extras: true,
   }
   const extra = (secao: string) => (open: boolean) => {
@@ -215,6 +218,8 @@ export function Wizard({ template, category }: { template?: string; category?: s
     [draft, models, musicUrl],
   )
   const [replay, setReplay] = useState(0)
+  // na etapa da abertura, a prévia mostra o convite fechado; nas outras, aberto
+  const focus = useMemo(() => ({ sec: step === 'envelope' ? 'abertura' : 'inicio', n: 0 }), [step])
 
   const name = user ? (user.name || user.email.split('@')[0]).split(/\s+/)[0] : ''
 
@@ -231,7 +236,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
         </div>
       }
     >
-      <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} />
+      <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} focus={focus} />
     </LivePhone>
   )
 
@@ -403,6 +408,12 @@ export function Wizard({ template, category }: { template?: string; category?: s
           </div>
         )}
 
+        {step === 'envelope' && (
+          <div className="wiz__body">
+            <OpeningEditor envelope={c.envelope} templateId={preview.templateId} names={c.names} onChange={(envelope) => setC({ envelope })} />
+          </div>
+        )}
+
         {step === 'extras' && (
           <div className="wiz__body">
             <p className="fld__hint">{t('wizard.extras.optional')}</p>
@@ -431,49 +442,6 @@ export function Wizard({ template, category }: { template?: string; category?: s
                   </div>
                 </Panel>
               )}
-              <Panel title={t('wizard.steps.envelope')} onToggle={extra('envelope')}>
-                <Choice<EnvelopeStyle>
-                  label={t('wizard.model.envelope')}
-                  value={c.envelope.style}
-                  onChange={(style) => setC({ envelope: { ...c.envelope, style } })}
-                  columns={4}
-                  options={(['ribbon', 'seal', 'plain', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.style.${v}`) }))}
-                />
-                {c.envelope.style !== 'none' && (
-                  <Choice<EnvelopeColor>
-                    label={t('wizard.model.envelopeColor')}
-                    value={c.envelope.color}
-                    onChange={(color) => setC({ envelope: { ...c.envelope, color } })}
-                    options={[
-                      { value: 'cream', label: t('envelope.color.cream'), swatch: 'var(--cream)' },
-                      { value: 'indigo', label: t('envelope.color.indigo'), swatch: 'var(--indigo)' },
-                      { value: 'wine', label: t('envelope.color.wine'), swatch: 'var(--wine)' },
-                    ]}
-                  />
-                )}
-                {c.envelope.style !== 'none' && (
-                  <>
-                    <Choice<'initials' | 'names' | 'none'>
-                      label={t('editor.theme.mark')}
-                      value={c.envelope.mark}
-                      onChange={(mark) => setC({ envelope: { ...c.envelope, mark } })}
-                      options={(['initials', 'names', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.mark.${v}`) }))}
-                    />
-                    <Choice<OpeningLight>
-                      label={t('editor.light.label')}
-                      value={c.envelope.light}
-                      onChange={(light) => setC({ envelope: { ...c.envelope, light } })}
-                      columns={3}
-                      options={(['off', 'warm', 'cool'] as const).map((v) => ({ value: v, label: t(`editor.light.${v}`) }))}
-                    />
-                    <div>
-                      <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
-                        {t('editor.replay')}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </Panel>
               <Panel title={t('wizard.steps.style')} onToggle={extra('fontes-e-cores')}>
                 <Choice<FontPair>
                   label={t('editor.typography.base')}

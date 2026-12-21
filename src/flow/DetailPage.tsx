@@ -5,7 +5,7 @@ import { paths } from '../lib/router'
 import { saveSelection } from '../lib/platform'
 import { tx, useLang, useT } from '../i18n'
 import { InviteCard } from '../components/InviteCard'
-import { PhoneFrame } from '../components/PhoneFrame'
+import { TemplateScreen } from '../components/TemplateScreen'
 import { Price } from '../components/Price'
 import { ArrowRight } from '../components/Icons'
 import { FlowLayout } from './FlowLayout'
@@ -38,15 +38,13 @@ export function DetailPage({ category, template: tpl }: Props) {
       docTitle={t('site.flow.detail.title', { name: title })}
     >
       <div className="detail">
-        <div className="detail__visual" style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
-          <div className="detail__paper">
-            <InviteCard template={tpl} decorative />
-          </div>
-          <div className="detail__phone">
-            <PhoneFrame label={t('site.flow.detail.phoneLabel', { name: title })}>
-              <InviteCard key={tpl.id} template={tpl} variant="screen" />
-            </PhoneFrame>
-          </div>
+        <div className={`detail__visual ${tpl.art ? 'detail__visual--solo' : ''}`} style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
+          {!tpl.art && (
+            <div className="detail__paper">
+              <InviteCard template={tpl} decorative />
+            </div>
+          )}
+          <TemplateScreen key={tpl.id} template={tpl} className="detail__phone" label={t('site.flow.detail.phoneLabel', { name: title })} />
         </div>
 
         <div className="detail__info">

@@ -77,6 +77,7 @@ const dict: DeepPartial<DictSite> = {
       tabs: 'Choose the type of celebration',
       all: 'See all events and designs',
       note: 'Names, dates and venues are examples.',
+      scroll: 'Tap the invitation to see it open, then scroll to see it all.',
       preview: 'Preview',
       previewOf: 'the {name} design',
     },
@@ -170,7 +171,7 @@ const dict: DeepPartial<DictSite> = {
     preview: {
       close: 'Close preview',
       title: '{name} design',
-      hint: 'Scroll inside the phone to see the full invitation.',
+      hint: 'Tap the invitation to see it open, then scroll to see it all.',
       prev: 'Previous design',
       next: 'Next design',
       count: '{n} of {total}',

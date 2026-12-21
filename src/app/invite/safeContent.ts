@@ -1,4 +1,4 @@
-import { BAND_SURFACES, COVER_PHOTO_MODES, DECOR_SLOTS, PAPER_FINISHES, PHOTO_FRAMES, PHOTO_TONES, RSVP_MODES, TEXT_ROLES, type InviteContent } from '../backend/types'
+import { OPENING_TEXT_MAX, BAND_SURFACES, COVER_PHOTO_MODES, DECOR_SLOTS, PAPER_FINISHES, PHOTO_FRAMES, PHOTO_TONES, RSVP_MODES, TEXT_ROLES, type InviteContent } from '../backend/types'
 import { findFont, isHexColor } from '../../content/fonts'
 import { safeLink, safeMedia } from '../../lib/safeUrl'
 
@@ -20,7 +20,14 @@ export function safeContent(c: InviteContent): InviteContent {
   const pick = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d)
   return {
     ...c,
-    envelope: { ...c.envelope, light: pick(c.envelope?.light, ['off', 'warm', 'cool'] as const, 'off') },
+    envelope: {
+      ...c.envelope,
+      opening: pick(c.envelope?.opening, ['', 'glicinias'] as const, ''),
+      ribbonColor: hex(c.envelope?.ribbonColor),
+      flowerColor: hex(c.envelope?.flowerColor),
+      text: String(c.envelope?.text ?? '').slice(0, OPENING_TEXT_MAX),
+      light: pick(c.envelope?.light, ['off', 'warm', 'cool'] as const, 'off'),
+    },
     couple: pick(c.couple, ['mixed', 'brides', 'grooms'] as const, 'mixed'),
     finish: { paper: pick(c.finish?.paper, PAPER_FINISHES, 'smooth'), bands: pick(c.finish?.bands, BAND_SURFACES, 'light') },
     colors,

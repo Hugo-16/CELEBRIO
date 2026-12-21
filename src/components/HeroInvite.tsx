@@ -3,6 +3,7 @@ import { LANGS, useLang, type Lang } from '../i18n'
 import { INVITE_TRANSLATION, siteConfig } from '../config/site'
 import { emptyContent } from '../app/backend/defaults'
 import { InviteView } from '../app/invite/InviteView'
+import { findTemplate, sampleIn, type InviteTemplate } from '../content/templates'
 import type { PublicInvite } from '../app/backend/types'
 
 /** textos do exemplo em cada idioma (o resto são nomes próprios) */
@@ -26,14 +27,15 @@ const TEXTS: Record<string, Record<Lang, string>> = {
   },
 }
 
-function sampleInvite(): PublicInvite['invite'] {
-  const c = emptyContent('marfim')
-  c.names = ['Beatriz', 'Henrique']
-  c.date = '2027-05-15'
+/** `music`: com a música de exemplo */
+function sampleInvite(tpl: InviteTemplate, music: boolean): PublicInvite['invite'] {
+  const c = emptyContent(tpl.theme)
+  c.names = sampleIn(tpl, 'pt-BR').names
+  c.date = tpl.sample.date
   c.city = 'Belo Horizonte'
   c.envelope.mark = 'names'
   // endereço completo: o convite só aceita mídia http(s), data: ou blob:
-  if (siteConfig.heroMusic) c.music.custom = new URL(import.meta.env.BASE_URL + siteConfig.heroMusic, window.location.href).href
+  if (music && siteConfig.heroMusic) c.music.custom = new URL(import.meta.env.BASE_URL + siteConfig.heroMusic, window.location.href).href
   c.venues.ceremony = { name: 'Igreja de Santa Clara', time: '16h', address: 'Rua das Flores, 120', maps: '' }
   c.venues.reception = { name: 'Casa Marfim', time: '18h', address: 'Alameda dos Ipês, 45', maps: '', enabled: true }
   c.program.items = [
@@ -46,10 +48,10 @@ function sampleInvite(): PublicInvite['invite'] {
   c.rsvp.mode = 'celebrio'
   const translations = Object.fromEntries(LANGS.map(({ code }) => [code, Object.fromEntries(Object.entries(TEXTS).map(([path, v]) => [path, v[code]]))])) as PublicInvite['invite']['translations']
   return {
-    id: 'exemplo-laco-cetim',
+    id: `exemplo-${tpl.id}`,
     slug: 'exemplo',
-    category: 'casamento',
-    templateId: 'laco-cetim',
+    category: tpl.category,
+    templateId: tpl.id,
     baseLang: 'pt-BR',
     languages: INVITE_TRANSLATION ? LANGS.map((l) => l.code) : ['pt-BR'],
     content: c,
@@ -62,13 +64,21 @@ function sampleInvite(): PublicInvite['invite'] {
   }
 }
 
-/** O convite Laço de Cetim inteiro, de verdade, dentro do celular da primeira tela */
-export default function HeroInvite({ muted, onMutedChange }: { muted: boolean; onMutedChange: (m: boolean) => void }) {
+type Props = {
+  template?: InviteTemplate
+  /** com `onMutedChange`, o convite tem a música de exemplo */
+  muted?: boolean
+  onMutedChange?: (m: boolean) => void
+}
+
+/** O convite inteiro, de verdade, com dados de exemplo: no celular da primeira tela e nos cartões de modelo */
+export default function HeroInvite({ template, muted, onMutedChange }: Props) {
+  const music = Boolean(onMutedChange)
   const { lang: siteLang } = useLang()
   // o idioma escolhido no celular vale até o site trocar de idioma
   const [picked, setPicked] = useState<{ site: Lang; lang: Lang } | null>(null)
   // sem tradução de convites, o exemplo aparece no idioma em que foi escrito
   const lang = !INVITE_TRANSLATION ? 'pt-BR' : picked?.site === siteLang ? picked.lang : siteLang
-  const invite = useMemo(() => sampleInvite(), [])
+  const invite = useMemo(() => sampleInvite(template ?? findTemplate('laco-cetim')!, music), [template, music])
   return <InviteView invite={invite} guest={null} lang={lang} onLangChange={(l) => setPicked({ site: siteLang, lang: l })} mode="preview" muted={muted} onMutedChange={onMutedChange} />
 }

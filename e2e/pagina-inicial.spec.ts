@@ -50,11 +50,20 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   await expect(gallery.locator('.gallery__soon')).toContainText('Em breve')
   await tab('Casamento').click()
 
-  // tocar num convite abre a prévia, e "Escolher este modelo" já começa a criação
-  await gallery.locator('.gcard').filter({ hasText: 'Laço de Cetim' }).click()
+  // o cartão mostra o convite de verdade: abre com a animação, sem música, e rola até o fim
+  const card = gallery.locator('.gcard')
+  await expect(card.locator('audio')).toHaveCount(0)
+  await card.getByRole('button', { name: 'Toque para abrir' }).click()
+  await expect(card.locator('.iv__scroll')).toHaveClass(/is-open/, { timeout: 40_000 })
+  await expect(card.locator('.iv-cover__names')).toContainText('Beatriz')
+  await card.locator('.iv__scroll').evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }))
+  await expect(card.locator('.iv-foot__names')).toBeInViewport()
+
+  // "Ver prévia" abre maior, e "Escolher este modelo" já começa a criação
+  await card.getByRole('button', { name: /Ver prévia/ }).click()
   await page.getByRole('dialog').getByRole('link', { name: /Escolher este modelo/ }).click()
   await expect(page).toHaveURL(/#\/criar\?modelo=laco-cetim/)
-  await expect(page.locator('.wiz__step')).toContainText('Passo 1 de 3: Quem celebra')
+  await expect(page.locator('.wiz__step')).toContainText('Passo 1 de 4: Quem celebra')
 
   expect(errors).toEqual([])
 })

@@ -448,6 +448,36 @@
   height: 100%;
   object-fit: cover;
 }
+.vopen__tint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* preparando a cor do laço: não mostra a cor original antes */
+.vopen.is-tinting {
+  background-image: none;
+}
+.vopen.is-tinting :is(.vopen__video, .vopen__tint) {
+  visibility: hidden;
+}
+/* cortina de glicínias dentro do convite (na página de demonstração ela ocupa a janela) */
+.iv > .ifc-root {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.iv > .ifc-root .ifc {
+  position: absolute;
+  pointer-events: auto;
+}
+.iv > .ifc-root .ifc__monogram {
+  width: clamp(130px, 44cqw, 220px);
+}
+.iv > .ifc-root .ifc__open {
+  font-size: clamp(0.72rem, 3.4cqw, 0.98rem);
+}
 .vopen__hd {
   position: absolute;
   inset: 0;
