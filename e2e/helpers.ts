@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 /** Dados do modo demonstração guardados no localStorage */
 export type DemoDB = {
-  invites: { id: string; slug: string; paid: boolean; openLink: boolean; content: { city: string; names: string[] } }[]
+  invites: { id: string; slug: string; paid: boolean; rsvpPaid: boolean; openLink: boolean; content: { city: string; names: string[]; rsvp: { mode: string; link: string }; gifts: { links: { label: string; url: string }[] } } }[]
   guests: { id: string; token: string; label: string; people: { name: string }[]; response?: { people: { name: string; attending: boolean | null }[] } }[]
 }
 
@@ -64,9 +64,10 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   return id
 }
 
-/** Pagamento simulado do modo demonstração */
-export async function payInvite(page: Page, id: string) {
+/** Pagamento simulado do modo demonstração; `rsvp` marca o adicional de confirmação de presença */
+export async function payInvite(page: Page, id: string, opts: { rsvp?: boolean } = {}) {
   await page.goto(`#/painel/${id}/pagamento`)
+  if (opts.rsvp) await page.getByRole('checkbox', { name: /Adicionar confirmação de presença/ }).check()
   await page.getByRole('button', { name: /Publicar o convite/ }).click()
   await expect(page.getByRole('heading', { name: 'Convite publicado!' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Enviar no WhatsApp' })).toBeVisible()

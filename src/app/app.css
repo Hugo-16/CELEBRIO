@@ -1464,6 +1464,66 @@
 .pay__card .btn {
   justify-content: center;
 }
+.pay__card--addon {
+  max-width: none;
+  border-color: var(--line-strong);
+}
+.pay__card--addon .btn {
+  justify-self: start;
+}
+.pay__card--addon .pay__secure {
+  text-align: left;
+}
+.pay__addon {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.pay__addon.is-on {
+  border-color: var(--wine);
+}
+.pay__addon:focus-within {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+.pay__addon input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--wine);
+}
+.pay__addon strong {
+  display: block;
+  font: 600 0.95rem/1.35 var(--font-sans);
+}
+.pay__addon small {
+  display: block;
+  margin-top: 0.2rem;
+  font: 400 0.82rem/1.45 var(--font-sans);
+  color: var(--ink-soft);
+}
+.pay__addon-price {
+  font: 600 0.95rem/1.35 var(--font-sans);
+  color: var(--wine);
+  white-space: nowrap;
+}
+.pay__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  font: 500 0.95rem var(--font-sans);
+}
+.pay__total strong {
+  font: 500 1.7rem/1 var(--font-serif);
+  color: var(--wine);
+}
 .pay__contact {
   display: grid;
   gap: 0.6rem;
@@ -2616,7 +2676,7 @@
 }
 .dash__stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
   gap: 0.7rem;
   margin: 0;
 }

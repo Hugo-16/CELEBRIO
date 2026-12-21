@@ -58,7 +58,7 @@ export const siteConfig = {
     /** foro escolhido nos Termos de Uso, ex.: 'São Paulo/SP' */
     forum: '',
     /** data da última atualização dos documentos (AAAA-MM-DD) */
-    updatedAt: '2026-12-15',
+    updatedAt: '2026-12-21',
   },
 
   contact: {
@@ -83,9 +83,14 @@ export const siteConfig = {
     { id: 'faq', href: '#perguntas' },
   ],
 
-  /** Preço único: todos os modelos custam o mesmo valor, sem variações */
+  /**
+   * Preço único: todos os modelos custam o mesmo valor, sem variações. A
+   * confirmação de presença é um adicional opcional (rsvpPrice). Quem cobra é o
+   * servidor: mude também supabase/functions/_shared/price.ts.
+   */
   pricing: {
     invitePrice: 57.9,
+    rsvpPrice: 17.9,
     currency: 'BRL',
   },
 

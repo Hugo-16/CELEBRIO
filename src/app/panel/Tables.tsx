@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useT } from '../../i18n'
 import { backend, type Guest, type Table } from '../backend'
+import { usesRsvp } from '../rsvpAddon'
 import { Toggle } from '../ui'
 import type { PanelCtx } from './PanelLayout'
 import { esc, printHtml } from './exportFile'
@@ -11,7 +12,7 @@ const seatsOf = (g: Guest) => (g.response ? g.response.people.filter((p) => p.at
 export function Tables({ ctx }: { ctx: PanelCtx }) {
   const t = useT()
   const { invite, guests } = ctx
-  const [includePending, setIncludePending] = useState(false)
+  const [includePending, setIncludePending] = useState(!usesRsvp(invite)) // sem confirmação, ninguém responde: distribui a lista toda
   const [dragging, setDragging] = useState<string | null>(null)
   const tables = invite.tables
 
@@ -49,7 +50,7 @@ export function Tables({ ctx }: { ctx: PanelCtx }) {
         <strong>{g.label || g.people[0]?.name}</strong>
         <small>
           {seatsOf(g)} {t('tables.seats')}
-          {!g.response && ` · ${t('guests.pending')}`}
+          {!g.response && usesRsvp(invite) && ` · ${t('guests.pending')}`}
         </small>
       </span>
       <select value={g.tableId ?? ''} onChange={(e) => assign(g.id, e.target.value || null)} aria-label={t('tables.moveTo')}>

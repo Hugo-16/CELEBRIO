@@ -33,6 +33,9 @@ const contactFromRow = (r: Row): ContactPrefs => ({
   marketingOptOutAt: (r.marketing_opt_out_at as string) ?? null,
 })
 
+// banco ainda sem a coluna rsvp_paid (migration 0010): vale a regra antiga, confirmação incluída
+const rsvpPaidOf = (r: Row) => Boolean(r.rsvp_paid ?? r.paid)
+
 const inviteFromRow = (r: Row): Invite => ({
   id: r.id as string,
   ownerId: r.owner_id as string,
@@ -41,7 +44,7 @@ const inviteFromRow = (r: Row): Invite => ({
   templateId: r.template_id as string,
   baseLang: r.base_lang as Invite['baseLang'],
   languages: (r.languages as Invite['languages']) ?? [],
-  content: normalizeContent(r.content as Invite['content']),
+  content: normalizeContent(r.content as Invite['content'], rsvpPaidOf(r)),
   translations: (r.translations as Invite['translations']) ?? {},
   translationSources: (r.translation_sources as Invite['translationSources']) ?? {},
   tables: (r.tables as Invite['tables']) ?? [],
@@ -49,6 +52,7 @@ const inviteFromRow = (r: Row): Invite => ({
   showTables: Boolean(r.show_tables),
   paid: Boolean(r.paid),
   paidAt: (r.paid_at as string) ?? null,
+  rsvpPaid: rsvpPaidOf(r),
   createdAt: r.created_at as string,
   updatedAt: r.updated_at as string,
 })
@@ -286,9 +290,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
     },
     payments: {
-      async startCheckout(inviteId) {
+      async startCheckout(inviteId, { rsvp }) {
         const back = window.location.origin + window.location.pathname
-        const { data, error } = await sb.functions.invoke('create-checkout', { body: { inviteId, backUrl: back } })
+        const { data, error } = await sb.functions.invoke('create-checkout', { body: { inviteId, rsvp, backUrl: back } })
         if (error) throw new Error(error.message)
         return { url: (data as { url: string }).url, approved: false }
       },

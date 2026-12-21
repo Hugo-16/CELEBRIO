@@ -38,6 +38,9 @@ import {
   type MomentKind,
   type SectionId,
 } from '../backend'
+import { GiftLinks, RsvpModeField } from '../ExternalLinks'
+import { owesRsvp } from '../rsvpAddon'
+import { formatRsvpPrice } from '../../lib/price'
 import { InviteView } from '../invite/InviteView'
 import { translatableEntries, translateInvite } from '../translation'
 import { Area, Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle } from '../ui'
@@ -666,7 +669,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             <Field label={t('wizard.details.pix')} value={c.gifts.pixKey} onChange={(pixKey) => setC({ gifts: { ...c.gifts, pixKey } })} />
             <Field label={t('wizard.details.holder')} value={c.gifts.holder} onChange={(holder) => setC({ gifts: { ...c.gifts, holder } })} />
           </div>
-          <Field label={t('wizard.details.giftLink')} type="url" value={c.gifts.link} onChange={(link) => setC({ gifts: { ...c.gifts, link } })} />
+          <GiftLinks links={c.gifts.links} onChange={(links) => setC({ gifts: { ...c.gifts, links } })} />
         </>
       ),
     },
@@ -674,58 +677,72 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'rsvp',
       render: () => (
         <>
-          <p className="fld__hint">{t('editor.rsvp.intro')}</p>
-          <Field label={t('editor.rsvp.title')} value={c.rsvp.title} onChange={(title) => setC({ rsvp: { ...c.rsvp, title } })} placeholder={t('invite.rsvp.title')} />
-          <Field label={t('editor.rsvp.deadline')} type="date" value={c.rsvp.deadline} onChange={(deadline) => setC({ rsvp: { ...c.rsvp, deadline } })} />
-          <Field label={t('editor.rsvp.thanks')} value={c.rsvp.thanks} onChange={(thanks) => setC({ rsvp: { ...c.rsvp, thanks } })} placeholder={t('invite.rsvp.thanks')} />
-          <Toggle label={t('editor.rsvp.askMessage')} checked={c.rsvp.askMessage} onChange={(askMessage) => setC({ rsvp: { ...c.rsvp, askMessage } })} />
-          {c.rsvp.askMessage && (
-            <Field label={t('editor.rsvp.messageLabel')} value={c.rsvp.messageLabel} onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })} placeholder={t('invite.rsvp.message')} />
+          <RsvpModeField value={c.rsvp} onChange={(rsvp) => setC({ rsvp })} included={invite.rsvpPaid} />
+          {owesRsvp(preview) && (
+            <p className="pg__warn">
+              {t('rsvpAddon.owes', { price: formatRsvpPrice() })} <a href={paths.panel(invite.id, 'pagamento')}>{t('rsvpAddon.cta', { price: formatRsvpPrice() })}</a>
+            </p>
           )}
-          <h4 className="ed-sub">{t('editor.rsvp.extra')}</h4>
-          <p className="fld__hint">{t('editor.rsvp.extraHint')}</p>
-          {EXTRA_QUESTIONS.map((k) => (
-            <LevelSelect key={k} label={t(`editor.rsvp.q.${k}`)} value={c.rsvp.questions[k]} onChange={(v) => setC({ rsvp: { ...c.rsvp, questions: { ...c.rsvp.questions, [k]: v } } })} />
-          ))}
-          <ListEditor
-            items={c.rsvp.custom}
-            onChange={(custom) => setC({ rsvp: { ...c.rsvp, custom } })}
-            blank={{ id: '', label: '', level: 'optional' as AskLevel }}
-            addLabel={t('editor.rsvp.customAdd')}
-            render={(x, put) => (
-              <>
-                <Field label={t('editor.rsvp.customLabel')} value={x.label} onChange={(label) => put({ label, id: x.id || newId() })} maxLength={160} />
-                <LevelSelect label={t('editor.rsvp.level')} value={x.level} onChange={(level) => put({ level, id: x.id || newId() })} />
-              </>
-            )}
-          />
-          <h4 className="ed-sub">{t('editor.rsvp.menu')}</h4>
-          <p className="fld__hint">{t('editor.rsvp.menuHint')}</p>
-          <ListEditor
-            items={c.rsvp.menu}
-            onChange={(menu) => setC({ rsvp: { ...c.rsvp, menu } })}
-            blank={{ id: '', name: '', options: [] as string[] }}
-            addLabel={t('editor.rsvp.menuAdd')}
-            render={(m, put) => (
-              <>
-                <Field label={t('editor.rsvp.course')} value={m.name} onChange={(name) => put({ name, id: m.id || newId() })} placeholder={t('editor.rsvp.coursePh')} maxLength={80} />
-                <Area
-                  label={t('editor.rsvp.options')}
-                  value={m.options.join('\n')}
-                  onChange={(v) => put({ options: v.split('\n').slice(0, 12), id: m.id || newId() })}
-                  rows={3}
-                  hint={t('editor.rsvp.optionsHint')}
-                />
-              </>
-            )}
-          />
-          <Chips<Diet>
-            label={t('editor.rsvp.diets')}
-            values={c.rsvp.diets}
-            onChange={(diets) => setC({ rsvp: { ...c.rsvp, diets } })}
-            options={DIETS.map((d) => ({ value: d, label: t(`diets.${d}`) }))}
-          />
-          <Toggle label={t('editor.rsvp.dietNotes')} checked={c.rsvp.askDietNotes} onChange={(askDietNotes) => setC({ rsvp: { ...c.rsvp, askDietNotes } })} />
+          {c.rsvp.mode !== 'none' && (
+            <>
+              <Field label={t('editor.rsvp.title')} value={c.rsvp.title} onChange={(title) => setC({ rsvp: { ...c.rsvp, title } })} placeholder={t('invite.rsvp.title')} />
+              <Field label={t('editor.rsvp.deadline')} type="date" value={c.rsvp.deadline} onChange={(deadline) => setC({ rsvp: { ...c.rsvp, deadline } })} />
+            </>
+          )}
+          {c.rsvp.mode === 'celebrio' && (
+            <>
+              <p className="fld__hint">{t('editor.rsvp.intro')}</p>
+              <Field label={t('editor.rsvp.thanks')} value={c.rsvp.thanks} onChange={(thanks) => setC({ rsvp: { ...c.rsvp, thanks } })} placeholder={t('invite.rsvp.thanks')} />
+              <Toggle label={t('editor.rsvp.askMessage')} checked={c.rsvp.askMessage} onChange={(askMessage) => setC({ rsvp: { ...c.rsvp, askMessage } })} />
+              {c.rsvp.askMessage && (
+                <Field label={t('editor.rsvp.messageLabel')} value={c.rsvp.messageLabel} onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })} placeholder={t('invite.rsvp.message')} />
+              )}
+              <h4 className="ed-sub">{t('editor.rsvp.extra')}</h4>
+              <p className="fld__hint">{t('editor.rsvp.extraHint')}</p>
+              {EXTRA_QUESTIONS.map((k) => (
+                <LevelSelect key={k} label={t(`editor.rsvp.q.${k}`)} value={c.rsvp.questions[k]} onChange={(v) => setC({ rsvp: { ...c.rsvp, questions: { ...c.rsvp.questions, [k]: v } } })} />
+              ))}
+              <ListEditor
+                items={c.rsvp.custom}
+                onChange={(custom) => setC({ rsvp: { ...c.rsvp, custom } })}
+                blank={{ id: '', label: '', level: 'optional' as AskLevel }}
+                addLabel={t('editor.rsvp.customAdd')}
+                render={(x, put) => (
+                  <>
+                    <Field label={t('editor.rsvp.customLabel')} value={x.label} onChange={(label) => put({ label, id: x.id || newId() })} maxLength={160} />
+                    <LevelSelect label={t('editor.rsvp.level')} value={x.level} onChange={(level) => put({ level, id: x.id || newId() })} />
+                  </>
+                )}
+              />
+              <h4 className="ed-sub">{t('editor.rsvp.menu')}</h4>
+              <p className="fld__hint">{t('editor.rsvp.menuHint')}</p>
+              <ListEditor
+                items={c.rsvp.menu}
+                onChange={(menu) => setC({ rsvp: { ...c.rsvp, menu } })}
+                blank={{ id: '', name: '', options: [] as string[] }}
+                addLabel={t('editor.rsvp.menuAdd')}
+                render={(m, put) => (
+                  <>
+                    <Field label={t('editor.rsvp.course')} value={m.name} onChange={(name) => put({ name, id: m.id || newId() })} placeholder={t('editor.rsvp.coursePh')} maxLength={80} />
+                    <Area
+                      label={t('editor.rsvp.options')}
+                      value={m.options.join('\n')}
+                      onChange={(v) => put({ options: v.split('\n').slice(0, 12), id: m.id || newId() })}
+                      rows={3}
+                      hint={t('editor.rsvp.optionsHint')}
+                    />
+                  </>
+                )}
+              />
+              <Chips<Diet>
+                label={t('editor.rsvp.diets')}
+                values={c.rsvp.diets}
+                onChange={(diets) => setC({ rsvp: { ...c.rsvp, diets } })}
+                options={DIETS.map((d) => ({ value: d, label: t(`diets.${d}`) }))}
+              />
+              <Toggle label={t('editor.rsvp.dietNotes')} checked={c.rsvp.askDietNotes} onChange={(askDietNotes) => setC({ rsvp: { ...c.rsvp, askDietNotes } })} />
+            </>
+          )}
         </>
       ),
     },

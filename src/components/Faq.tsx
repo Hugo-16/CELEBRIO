@@ -1,6 +1,6 @@
 import { faq } from '../content/faq'
 import { tx, useLang, useT } from '../i18n'
-import { formatInvitePrice } from '../lib/price'
+import { formatInvitePrice, formatRsvpPrice } from '../lib/price'
 import { Plus } from './Icons'
 import { FoldTitle } from './FoldTitle'
 import './Faq.css'
@@ -9,6 +9,7 @@ export function Faq() {
   const t = useT()
   const { lang } = useLang()
   const price = formatInvitePrice(lang)
+  const rsvpPrice = formatRsvpPrice(lang)
   return (
     <section id="perguntas" className="section faq" aria-labelledby="faq-title">
       <div className="container faq__grid">
@@ -27,7 +28,7 @@ export function Faq() {
                   <Plus />
                 </span>
               </summary>
-              <p className="faq__answer">{tx(item.a, lang).replace('{price}', price)}</p>
+              <p className="faq__answer">{tx(item.a, lang).replace('{price}', price).replace('{rsvpPrice}', rsvpPrice)}</p>
             </details>
           ))}
         </div>

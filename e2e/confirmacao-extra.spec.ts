@@ -18,6 +18,7 @@ test('confirmação: perguntas extras com níveis, menu, faixas de idade e paine
   await expect(page.getByText('Escreva faixas como 0-3')).toHaveCount(0)
 
   await panel(page, 'Confirmação de presença')
+  await page.getByRole('radio', { name: /No convite, pela Celebrio/ }).check({ force: true })
   await page.getByLabel('Precisa de transporte?').selectOption('required')
   await page.getByLabel('Número da reserva').selectOption('insist')
   await page.getByRole('button', { name: '+ Adicionar pergunta própria' }).click()

@@ -1,6 +1,9 @@
 import { useT, formatDate } from '../../i18n'
 import { ageBandsOf } from '../rsvpOptions'
 import type { ExtraAnswers } from '../backend'
+import { formatRsvpPrice } from '../../lib/price'
+import { paths } from '../../lib/router'
+import { usesRsvp } from '../rsvpAddon'
 import type { PanelCtx } from './PanelLayout'
 import { csv, download, esc, printHtml } from './exportFile'
 
@@ -39,6 +42,9 @@ export function Rsvps({ ctx }: { ctx: PanelCtx }) {
   const answersOf = (r: { answers?: ExtraAnswers; transport: boolean }): ExtraAnswers => r.answers ?? (r.transport ? { transport: 'yes' } : {})
   const messages = answered.filter((g) => g.response!.message.trim())
   const title = invite.content.names.filter(Boolean).join(' & ')
+
+  // sem o adicional não chega resposta nenhuma: explica e mostra como ativar
+  if (!usesRsvp(invite) && !answered.length) return <RsvpGate ctx={ctx} />
 
   const rows = () => [
     [t('rsvps.col.group'), t('rsvps.col.name'), t('rsvps.col.answer'), t('rsvps.col.kid'), t('rsvps.col.diets'), t('rsvps.col.notes'), ...courses.map((m) => m.name), ...extraCols.map(([h]) => h), t('rsvps.col.date')],
@@ -195,6 +201,32 @@ export function Rsvps({ ctx }: { ctx: PanelCtx }) {
           </tbody>
         </table>
       )}
+    </div>
+  )
+}
+
+function RsvpGate({ ctx }: { ctx: PanelCtx }) {
+  const t = useT()
+  const { invite } = ctx
+  const external = invite.content.rsvp.mode === 'link'
+  const price = formatRsvpPrice()
+  return (
+    <div className="pg">
+      <h1 className="pnl__h1">{t('panel.nav.confirmacoes')}</h1>
+      <div className="pg__card rsvp-gate">
+        <h2 className="pg__h2">{t(external ? 'rsvpAddon.gate.linkTitle' : invite.rsvpPaid ? 'rsvpAddon.gate.offTitle' : 'rsvpAddon.gate.title')}</h2>
+        <p>{external ? t('rsvpAddon.gate.linkText') : invite.rsvpPaid ? t('rsvpAddon.gate.offText') : t('rsvpAddon.gate.text', { price })}</p>
+        <div className="share__actions">
+          {!invite.rsvpPaid && (
+            <a href={paths.panel(invite.id, 'pagamento')} className="btn btn--primary">
+              {t('rsvpAddon.cta', { price })}
+            </a>
+          )}
+          <a href={paths.panel(invite.id, 'convite')} className="btn">
+            {t('rsvpAddon.gate.edit')}
+          </a>
+        </div>
+      </div>
     </div>
   )
 }

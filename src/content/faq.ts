@@ -2,7 +2,7 @@ import type { Text } from '../i18n'
 
 /**
  * Perguntas frequentes, em todos os idiomas (lidas com tx()).
- * `{price}` é trocado pelo valor de config/site.ts → pricing, já formatado.
+ * `{price}` e `{rsvpPrice}` são trocados pelos valores de config/site.ts → pricing, já formatado.
  */
 export const faq: { id: string; q: Text; a: Text }[] = [
   {
@@ -95,13 +95,13 @@ export const faq: { id: string; q: Text; a: Text }[] = [
     },
     a: {
       'pt-BR':
-        'Sim. Os convidados confirmam presença no próprio convite, e as respostas ficam reunidas no seu painel, junto com a lista de convidados.',
+        'Sim, como serviço opcional por mais {rsvpPrice}, em pagamento único. Os convidados confirmam presença no próprio convite, e as respostas ficam reunidas no seu painel. Se você já usa outro site para isso, pode colocar o link dele no convite sem custo extra.',
       'pt-PT':
-        'Sim. Os convidados confirmam a presença no próprio convite, e as respostas ficam reunidas no seu painel, juntamente com a lista de convidados.',
-      es: 'Sí. Los invitados confirman su asistencia en la propia invitación, y las respuestas quedan reunidas en tu panel, junto con la lista de invitados.',
-      en: 'Yes. Guests RSVP right on the invitation, and their replies are gathered in your dashboard, alongside your guest list.',
-      it: "Sì. Gli ospiti confermano la partecipazione direttamente dall'invito e le risposte vengono raccolte nel tuo pannello, insieme alla lista degli invitati.",
-      fr: 'Oui. Les invités confirment leur présence directement sur le faire-part, et les réponses sont réunies dans votre espace, avec la liste des invités.',
+        'Sim, como serviço opcional por mais {rsvpPrice}, num pagamento único. Os convidados confirmam a presença no próprio convite, e as respostas ficam reunidas no seu painel. Se já usa outro site para isso, pode colocar o link dele no convite sem custo extra.',
+      es: 'Sí, como servicio opcional por {rsvpPrice} más, en un pago único. Los invitados confirman su asistencia en la propia invitación, y las respuestas quedan reunidas en tu panel. Si ya usas otro sitio para eso, puedes poner su enlace en la invitación sin costo extra.',
+      en: 'Yes, as an optional service for {rsvpPrice} more, paid once. Guests RSVP right on the invitation, and their replies are gathered in your dashboard. If you already use another site for RSVPs, you can add its link to the invitation at no extra cost.',
+      it: "Sì, come servizio facoltativo con {rsvpPrice} in più, in un pagamento unico. Gli ospiti confermano la partecipazione direttamente dall'invito e le risposte vengono raccolte nel tuo pannello. Se usi già un altro sito, puoi inserire il suo link nell'invito senza costi extra.",
+      fr: "Oui, en option pour {rsvpPrice} de plus, en paiement unique. Les invités confirment leur présence directement sur le faire-part, et les réponses sont réunies dans votre espace. Si vous utilisez déjà un autre site, vous pouvez ajouter son lien au faire-part sans frais supplémentaires.",
     },
   },
   {
@@ -115,13 +115,13 @@ export const faq: { id: string; q: Text; a: Text }[] = [
     },
     a: {
       'pt-BR':
-        'Um pagamento único de {price} por convite, feito na hora de publicar. Você pode criar o convite e ver a prévia de graça antes de pagar, e não há assinatura nem mensalidade.',
+        'Um pagamento único de {price} por convite, feito na hora de publicar. Você pode criar o convite e ver a prévia de graça antes de pagar, e não há assinatura nem mensalidade. A confirmação de presença é opcional e custa mais {rsvpPrice}.',
       'pt-PT':
-        'Um pagamento único de {price} por convite, feito no momento de publicar. Pode criar o convite e vê-lo em pré-visualização gratuitamente antes de pagar, e não há assinatura nem mensalidade.',
-      es: 'Un pago único de {price} por invitación, al momento de publicarla. Puedes crear la invitación y verla en vista previa gratis antes de pagar, y no hay suscripción ni cuotas mensuales.',
-      en: 'A one-time payment of {price} per invitation, made when you publish it. You can create your invitation and preview it for free before paying, and there is no subscription.',
-      it: "Un pagamento unico di {price} per invito, al momento della pubblicazione. Puoi creare l'invito e vederne l'anteprima gratuitamente prima di pagare, e non c'è nessun abbonamento.",
-      fr: "Un paiement unique de {price} par faire-part, au moment de le publier. Vous pouvez créer votre faire-part et le prévisualiser gratuitement avant de payer, sans aucun abonnement.",
+        'Um pagamento único de {price} por convite, feito no momento de publicar. Pode criar o convite e vê-lo em pré-visualização gratuitamente antes de pagar, e não há assinatura nem mensalidade. A confirmação de presença é opcional e custa mais {rsvpPrice}.',
+      es: 'Un pago único de {price} por invitación, al momento de publicarla. Puedes crear la invitación y verla en vista previa gratis antes de pagar, y no hay suscripción ni cuotas mensuales. La confirmación de asistencia es opcional y cuesta {rsvpPrice} más.',
+      en: 'A one-time payment of {price} per invitation, made when you publish it. You can create your invitation and preview it for free before paying, and there is no subscription. RSVPs are optional and cost {rsvpPrice} more.',
+      it: "Un pagamento unico di {price} per invito, al momento della pubblicazione. Puoi creare l'invito e vederne l'anteprima gratuitamente prima di pagare, e non c'è nessun abbonamento. La conferma di partecipazione è facoltativa e costa {rsvpPrice} in più.",
+      fr: "Un paiement unique de {price} par faire-part, au moment de le publier. Vous pouvez créer votre faire-part et le prévisualiser gratuitement avant de payer, sans aucun abonnement. La confirmation de présence est en option, pour {rsvpPrice} de plus.",
     },
   },
 ]

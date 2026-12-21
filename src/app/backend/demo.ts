@@ -69,6 +69,12 @@ function canAccess(db: DB, invite: Invite, user: User | null) {
   return db.members.some((m) => m.inviteId === invite.id && m.email.toLowerCase() === user.email.toLowerCase())
 }
 
+/** convite como as telas esperam (os salvos antes do adicional de confirmação já a tinham incluída) */
+const fresh = (i: Invite): Invite => {
+  const rsvpPaid = i.rsvpPaid ?? i.paid
+  return { ...i, rsvpPaid, content: normalizeContent(i.content, rsvpPaid) }
+}
+
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms))
 
 export function createDemoBackend(): Backend {
@@ -99,13 +105,13 @@ export function createDemoBackend(): Backend {
       async listMine() {
         const db = load()
         const u = currentUser()
-        return db.invites.filter((i) => canAccess(db, i, u)).map((i) => ({ ...i, content: normalizeContent(i.content) }))
+        return db.invites.filter((i) => canAccess(db, i, u)).map(fresh)
       },
       async get(id) {
         const db = load()
         const inv = db.invites.find((i) => i.id === id)
         if (!inv || !canAccess(db, inv, currentUser())) return null
-        return { ...inv, content: normalizeContent(inv.content) }
+        return fresh(inv)
       },
       async create(input) {
         const u = currentUser()
@@ -124,7 +130,7 @@ export function createDemoBackend(): Backend {
         db.invites[i] = { ...db.invites[i], ...keepPublishedEssentials(db.invites[i], patch), id, updatedAt: new Date().toISOString() }
         save(db)
         await wait()
-        return db.invites[i]
+        return fresh(db.invites[i])
       },
       async remove(id) {
         const db = load()
@@ -202,12 +208,13 @@ export function createDemoBackend(): Backend {
         const inv = db.invites.find((i) => i.slug === slug)
         if (!inv) return null
         const guest = token ? (db.guests.find((g) => g.inviteId === inv.id && g.token === token) ?? null) : null
-        return { invite: { ...inv, content: normalizeContent(inv.content) }, guest }
+        return { invite: fresh(inv), guest }
       },
       async submitRsvp(slug, token, response, label) {
         const db = load()
         const inv = db.invites.find((i) => i.slug === slug)
         if (!inv) throw new Error('not-found')
+        if (!fresh(inv).rsvpPaid) throw new Error('rsvp-unavailable')
         const existing = token ? db.guests.find((g) => g.inviteId === inv.id && g.token === token) : undefined
         if (existing) {
           existing.response = response
@@ -292,13 +299,14 @@ export function createDemoBackend(): Backend {
       },
     },
     payments: {
-      async startCheckout(inviteId) {
+      async startCheckout(inviteId, { rsvp }) {
         await wait(700)
         const db = load()
         const inv = db.invites.find((i) => i.id === inviteId)
         if (inv) {
+          inv.rsvpPaid = fresh(inv).rsvpPaid || rsvp
           inv.paid = true
-          inv.paidAt = new Date().toISOString()
+          inv.paidAt ??= new Date().toISOString()
           save(db)
         }
         return { url: null, approved: true }

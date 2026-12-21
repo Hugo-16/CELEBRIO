@@ -11,6 +11,7 @@ import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../draft
 import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
 import { Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle, Area } from '../ui'
+import { GiftLinks, RsvpModeField } from '../ExternalLinks'
 import { Flag } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { Logo } from '../../components/Logo'
@@ -207,6 +208,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
       translations: {},
       openLink: false,
       paid: false,
+      rsvpPaid: false,
       showTables: false,
       tables: [],
     }),
@@ -569,7 +571,9 @@ export function Wizard({ template, category }: { template?: string; category?: s
                   <Field label={t('wizard.details.pix')} value={c.gifts.pixKey} onChange={(pixKey) => setC({ gifts: { ...c.gifts, pixKey } })} />
                   <Field label={t('wizard.details.holder')} value={c.gifts.holder} onChange={(holder) => setC({ gifts: { ...c.gifts, holder } })} />
                 </div>
-                <Field label={t('wizard.details.giftLink')} type="url" value={c.gifts.link} onChange={(link) => setC({ gifts: { ...c.gifts, link } })} />
+                <GiftLinks links={c.gifts.links} onChange={(links) => setC({ gifts: { ...c.gifts, links } })} />
+                <h2 className="wiz__sub">{t('editor.sections.rsvp')}</h2>
+                <RsvpModeField value={c.rsvp} onChange={(rsvp) => setC({ rsvp })} included={false} />
                 <h2 className="wiz__sub">{t('wizard.details.contact')}</h2>
                 <div className="wiz__row">
                   <Field label={t('wizard.details.contactField')} value={c.footer.contact} onChange={(contact) => setC({ footer: { ...c.footer, contact } })} />

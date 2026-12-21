@@ -72,6 +72,13 @@ export type TextRole = (typeof TEXT_ROLES)[number]
 /** font = id de src/content/fonts.ts; vazio = a do modelo. color = HEX; vazio = a do modelo */
 export type TextStyle = { font: string; color: string }
 
+/** Link de fora do convite (ex.: lista de presentes numa loja) */
+export type ExternalLink = { label: string; url: string }
+
+/** none = o convite não pede confirmação; celebrio = formulário no convite (adicional pago); link = num site de fora */
+export const RSVP_MODES = ['none', 'celebrio', 'link'] as const
+export type RsvpMode = (typeof RSVP_MODES)[number]
+
 /** Tudo o que o cliente escreve e escolhe para o convite */
 export type InviteContent = {
   names: string[]
@@ -116,8 +123,11 @@ export type InviteContent = {
   dress: { title: string; note: string; colors: string[]; photo: string; frame: PhotoFrame }
   /** tom aplicado a todas as fotos do casal */
   photoTone: PhotoTone
-  gifts: { title: string; text: string; pixKey: string; holder: string; link: string }
+  gifts: { title: string; text: string; pixKey: string; holder: string; links: ExternalLink[] }
   rsvp: {
+    mode: RsvpMode
+    /** endereço de fora, quando mode = link */
+    link: string
     deadline: string
     title: string
     thanks: string
@@ -160,6 +170,8 @@ export type Invite = {
   showTables: boolean
   paid: boolean
   paidAt: string | null
+  /** adicional de confirmação de presença pago (só o servidor marca) */
+  rsvpPaid: boolean
   createdAt: string
   updatedAt: string
 }
@@ -218,7 +230,7 @@ export type User = { id: string; email: string; name: string; avatar: string }
 
 /** Convite como o convidado recebe (sem dados de outros convidados) */
 export type PublicInvite = {
-  invite: Pick<Invite, 'id' | 'slug' | 'category' | 'templateId' | 'baseLang' | 'languages' | 'content' | 'translations' | 'openLink' | 'paid' | 'showTables' | 'tables'>
+  invite: Pick<Invite, 'id' | 'slug' | 'category' | 'templateId' | 'baseLang' | 'languages' | 'content' | 'translations' | 'openLink' | 'paid' | 'rsvpPaid' | 'showTables' | 'tables'>
   guest: Guest | null
 }
 

@@ -1,12 +1,12 @@
 // Recebe o aviso do Mercado Pago, confere o pagamento direto na API dele e publica o convite.
 // Publicar com: supabase functions deploy mp-webhook --no-verify-jwt
-// Segredos: MP_ACCESS_TOKEN, INVITE_PRICE (opcional) e MP_WEBHOOK_SECRET (recomendado: a
+// Segredos: MP_ACCESS_TOKEN, INVITE_PRICE e RSVP_PRICE (opcionais) e MP_WEBHOOK_SECRET (recomendado: a
 // "assinatura secreta" de Suas integrações › Webhooks no Mercado Pago). Com ele, avisos sem
 // assinatura válida são recusados antes de qualquer consulta.
 // E-mail de convite publicado (opcional): RESEND_API_KEY e EMAIL_FROM; ver _shared/publishedEmail.ts.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { allow, clientIp } from '../_shared/rateLimit.ts'
-import { invitePrice } from '../_shared/price.ts'
+import { planGrants, planOf, planPrice } from '../_shared/price.ts'
 import { sendPublishedEmailOnce } from '../_shared/publishedEmail.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -68,12 +68,14 @@ Deno.serve(async (req) => {
     transaction_amount: number
     currency_id: string
     external_reference: string
+    metadata?: { plan?: unknown }
   }
   const inviteId = String(pay.external_reference ?? '')
   if (!UUID.test(inviteId)) return new Response('ignored', { status: 200 })
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-  const price = invitePrice()
+  const plan = planOf(pay.metadata?.plan)
+  const grants = planGrants(plan)
   // um registro por pagamento (o Mercado Pago repete avisos); guardamos só o necessário
   const { error } = await admin.from('payments').upsert(
     {
@@ -82,6 +84,7 @@ Deno.serve(async (req) => {
       provider_id: String(pay.id),
       status: pay.status,
       amount: pay.transaction_amount,
+      plan,
       raw: { id: pay.id, status: pay.status, transaction_amount: pay.transaction_amount, currency_id: pay.currency_id },
     },
     { onConflict: 'provider,provider_id' },
@@ -93,20 +96,34 @@ Deno.serve(async (req) => {
     return new Response('db error', { status: 500 })
   }
 
-  if (pay.status === 'approved' && pay.currency_id === 'BRL' && pay.transaction_amount >= price - 0.001) {
-    await admin.from('invites').update({ paid: true, paid_at: new Date().toISOString() }).eq('id', inviteId)
+  if (pay.status === 'approved' && pay.currency_id === 'BRL' && pay.transaction_amount >= planPrice(plan) - 0.001) {
+    const { error: grantError } = await admin
+      .from('invites')
+      .update({
+        ...(grants.invite ? { paid: true, paid_at: new Date().toISOString() } : {}),
+        ...(grants.rsvp ? { rsvp_paid: true } : {}),
+      })
+      .eq('id', inviteId)
+    // pago mas não liberado: 500 para o Mercado Pago avisar de novo
+    if (grantError) return new Response('db error', { status: 500 })
     // e-mail de "convite publicado" para o dono (só uma vez por convite; sem RESEND_API_KEY, não envia)
-    await sendPublishedEmailOnce(admin, inviteId)
+    if (grants.invite) await sendPublishedEmailOnce(admin, inviteId)
   } else if (pay.status === 'refunded' || pay.status === 'charged_back') {
-    // estorno ou contestação: o convite volta a ficar fechado, a não ser que outro pagamento aprovado exista
-    const { data: other } = await admin
+    // estorno ou contestação: o que este pagamento liberou volta a ficar fechado, a não
+    // ser que outro pagamento aprovado também cubra
+    const { data: other, error: otherError } = await admin
       .from('payments')
-      .select('id')
+      .select('plan')
       .eq('invite_id', inviteId)
       .eq('status', 'approved')
       .neq('provider_id', String(pay.id))
-      .limit(1)
-    if (!other?.length) await admin.from('invites').update({ paid: false, paid_at: null }).eq('id', inviteId)
+    if (otherError) return new Response('db error', { status: 500 })
+    const kept = (other ?? []).map((p) => planGrants(planOf(p.plan)))
+    const patch = {
+      ...(grants.invite && !kept.some((k) => k.invite) ? { paid: false, paid_at: null } : {}),
+      ...(grants.rsvp && !kept.some((k) => k.rsvp) ? { rsvp_paid: false } : {}),
+    }
+    if (Object.keys(patch).length) await admin.from('invites').update(patch).eq('id', inviteId)
   }
   return new Response('ok', { status: 200 })
 })

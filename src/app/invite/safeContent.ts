@@ -1,4 +1,4 @@
-import { BAND_SURFACES, COVER_PHOTO_MODES, DECOR_SLOTS, PAPER_FINISHES, PHOTO_FRAMES, PHOTO_TONES, TEXT_ROLES, type InviteContent } from '../backend/types'
+import { BAND_SURFACES, COVER_PHOTO_MODES, DECOR_SLOTS, PAPER_FINISHES, PHOTO_FRAMES, PHOTO_TONES, RSVP_MODES, TEXT_ROLES, type InviteContent } from '../backend/types'
 import { findFont, isHexColor } from '../../content/fonts'
 import { safeLink, safeMedia } from '../../lib/safeUrl'
 
@@ -35,7 +35,8 @@ export function safeContent(c: InviteContent): InviteContent {
     layout: { numbered: c.layout?.numbered !== false, coverScale: Math.min(1.3, Math.max(0.8, Number(c.layout?.coverScale) || 1)) },
     venues: { ...c.venues, ceremony: venue(c.venues.ceremony), reception: venue(c.venues.reception) },
     stays: c.stays.map((s) => ({ ...s, link: safeLink(s.link), deadline: /^\d{4}-\d{2}-\d{2}$/.test(s.deadline ?? '') ? s.deadline : '' })),
-    gifts: { ...c.gifts, link: safeLink(c.gifts.link) },
+    gifts: { ...c.gifts, links: c.gifts.links.map((l) => ({ label: String(l?.label ?? '').trim(), url: safeLink(l?.url) })).filter((l) => l.url) },
+    rsvp: { ...c.rsvp, mode: pick(c.rsvp?.mode, RSVP_MODES, 'none'), link: safeLink(c.rsvp?.link) },
     dress: { ...c.dress, photo: safeMedia(c.dress.photo), frame: pick(c.dress?.frame, PHOTO_FRAMES, 'classic'), colors: c.dress.colors.filter((x) => /^#[0-9a-f]{3,8}$/i.test(x)) },
   }
 }

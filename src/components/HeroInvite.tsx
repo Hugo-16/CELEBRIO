@@ -42,7 +42,8 @@ function sampleInvite(): PublicInvite['invite'] {
     { time: '20h', kind: 'party', title: '', description: '' },
   ]
   c.dress = { title: TEXTS['dress.title']['pt-BR'], note: TEXTS['dress.note']['pt-BR'], colors: ['#742428', '#E6DFD3', '#39418A'], photo: '', frame: 'classic' }
-  c.gifts = { title: '', text: TEXTS['gifts.text']['pt-BR'], pixKey: 'beatriz.henrique@exemplo.com', holder: 'Beatriz S.', link: '' }
+  c.gifts = { title: '', text: TEXTS['gifts.text']['pt-BR'], pixKey: 'beatriz.henrique@exemplo.com', holder: 'Beatriz S.', links: [] }
+  c.rsvp.mode = 'celebrio'
   const translations = Object.fromEntries(LANGS.map(({ code }) => [code, Object.fromEntries(Object.entries(TEXTS).map(([path, v]) => [path, v[code]]))])) as PublicInvite['invite']['translations']
   return {
     id: 'exemplo-laco-cetim',
@@ -55,6 +56,7 @@ function sampleInvite(): PublicInvite['invite'] {
     translations,
     openLink: false,
     paid: true,
+    rsvpPaid: true,
     showTables: false,
     tables: [],
   }

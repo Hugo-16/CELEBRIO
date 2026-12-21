@@ -1,5 +1,5 @@
 import { useLang, useT } from '../i18n'
-import { formatInvitePrice } from '../lib/price'
+import { formatInvitePrice, formatRsvpPrice } from '../lib/price'
 import { IconPaper, IconPen, IconShare } from './Icons'
 import { FoldTitle } from './FoldTitle'
 import './HowItWorks.css'
@@ -41,7 +41,7 @@ export function HowItWorks() {
           })}
         </ol>
         <p className="how__price" data-reveal>
-          {t('site.how.price', { price: formatInvitePrice(lang) })}
+          {t('site.how.price', { price: formatInvitePrice(lang), rsvpPrice: formatRsvpPrice(lang) })}
         </p>
       </div>
     </section>

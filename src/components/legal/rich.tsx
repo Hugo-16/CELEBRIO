@@ -73,6 +73,7 @@ export function legalVars(lang: Lang): Record<string, ReactNode> {
     forum: legal.forum,
     email: email ? <a href={`mailto:${email}`}>{email}</a> : '',
     price: formatMoney(siteConfig.pricing.invitePrice, siteConfig.pricing.currency, lang),
+    rsvpPrice: formatMoney(siteConfig.pricing.rsvpPrice, siteConfig.pricing.currency, lang),
     updated: formatDate(legal.updatedAt, lang),
     site: siteConfig.url || (typeof window !== 'undefined' ? window.location.origin + window.location.pathname : ''),
   }
