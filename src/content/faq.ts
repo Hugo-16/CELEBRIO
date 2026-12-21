@@ -2,7 +2,7 @@ import type { Text } from '../i18n'
 
 /**
  * Perguntas frequentes, em todos os idiomas (lidas com tx()).
- * `{price}` e `{rsvpPrice}` são trocados pelos valores de config/site.ts → pricing, já formatado.
+ * `{price}`, `{rsvpPrice}` e `{customPrice}` são trocados pelos valores de config/site.ts → pricing, já formatados.
  */
 export const faq: { id: string; q: Text; a: Text }[] = [
   {
@@ -122,6 +122,26 @@ export const faq: { id: string; q: Text; a: Text }[] = [
       en: 'A one-time payment of {price} per invitation, made when you publish it. You can create your invitation and preview it for free before paying, and there is no subscription. RSVPs are optional and cost {rsvpPrice} more.',
       it: "Un pagamento unico di {price} per invito, al momento della pubblicazione. Puoi creare l'invito e vederne l'anteprima gratuitamente prima di pagare, e non c'è nessun abbonamento. La conferma di partecipazione è facoltativa e costa {rsvpPrice} in più.",
       fr: "Un paiement unique de {price} par faire-part, au moment de le publier. Vous pouvez créer votre faire-part et le prévisualiser gratuitement avant de payer, sans aucun abonnement. La confirmation de présence est en option, pour {rsvpPrice} de plus.",
+    },
+  },
+  {
+    id: 'sob-medida',
+    q: {
+      'pt-BR': 'E se eu quiser um convite que não está no site?',
+      es: '¿Y si quiero una invitación que no está en el sitio?',
+      en: "What if I want an invitation that isn't on the site?",
+      it: 'E se voglio un invito che non è sul sito?',
+      fr: "Et si je veux un faire-part qui n'est pas sur le site ?",
+    },
+    a: {
+      'pt-BR':
+        'A gente cria um convite sob medida, do zero, por {customPrice}. Ele já vem com a confirmação de presença e com todos os outros serviços que são cobrados à parte nos modelos prontos. É só falar com a gente, na sua língua, e contar a sua ideia.',
+      'pt-PT':
+        'Criamos um convite à medida, de raiz, por {customPrice}. Já inclui a confirmação de presença e todos os outros serviços que são cobrados à parte nos modelos prontos. Basta falar connosco, na sua língua, e contar a sua ideia.',
+      es: 'Creamos una invitación a medida, desde cero, por {customPrice}. Ya incluye la confirmación de asistencia y todos los demás servicios que se cobran aparte en los modelos listos. Solo tienes que escribirnos, en tu idioma, y contarnos tu idea.',
+      en: "We'll create a custom-made invitation from scratch for {customPrice}. It already includes RSVPs and every other service that costs extra with the ready-made designs. Just write to us, in your own language, and tell us your idea.",
+      it: 'Creiamo un invito su misura, da zero, a {customPrice}. Include già la conferma di partecipazione e tutti gli altri servizi che nei modelli pronti si pagano a parte. Basta scriverci, nella tua lingua, e raccontarci la tua idea.',
+      fr: "Nous créons un faire-part sur mesure, à partir de zéro, pour {customPrice}. Il comprend déjà la confirmation de présence et tous les autres services facturés en plus avec les modèles prêts à l'emploi. Écrivez-nous, dans votre langue, et racontez-nous votre idée.",
     },
   },
 ]

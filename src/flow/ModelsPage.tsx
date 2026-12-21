@@ -84,6 +84,9 @@ export function ModelsPage({ category, initialStyle }: Props) {
         <div className="flow__empty">
           <span className="badge">{t('site.events.soon')}</span>
           <p>{t('site.flow.models.soon', { event: phrase })}</p>
+          <a href={paths.home('sob-medida')} className="custom-link">
+            {t('site.custom.soon')}
+          </a>
           <a href={paths.events()} className="btn">
             {t('site.flow.models.back')}
           </a>

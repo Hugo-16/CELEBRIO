@@ -74,7 +74,7 @@ test('só o Laço de Cetim pode ser escolhido, e só em casamento', async ({ pag
   // escolha do evento: casamento com modelo, o resto "Em breve" e sem link
   await page.goto('#/convites')
   await expect(page.locator('a.ecard')).toHaveCount(1)
-  await expect(page.locator('.ecard--soon')).toHaveCount(8)
+  await expect(page.locator('.ecard--soon')).toHaveCount(9)
   await page.goto('#/convites/formatura')
   await expect(page.locator('.flow__empty')).toContainText('Em breve')
   await expect(page.locator('.tcard')).toHaveCount(0)
