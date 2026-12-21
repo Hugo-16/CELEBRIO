@@ -36,7 +36,6 @@
   border-radius: var(--radius);
   background: var(--paper);
   text-align: left;
-  cursor: pointer;
   overflow: hidden;
   transition:
     transform var(--dur) var(--ease),
@@ -44,7 +43,6 @@
     border-color var(--dur) var(--ease);
 }
 .gcard:hover {
-  transform: translateY(-4px);
   border-color: var(--line-strong);
   box-shadow: var(--shadow-lift);
 }
@@ -56,16 +54,12 @@
   background-size: 180px;
   background-blend-mode: soft-light;
 }
-.gcard__sheen {
+.gcard__stage {
+  place-items: center;
   padding: 1.5rem 1.25rem;
 }
-.gcard__invite {
-  width: 84%;
-  max-width: 230px;
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-.gcard:hover .gcard__invite {
-  transform: rotate(-1.5deg) scale(1.02);
+.gcard__phone {
+  width: min(100%, 260px);
 }
 .gcard__body {
   display: flex;
@@ -95,15 +89,20 @@
   line-height: 1.5;
   color: var(--ink-soft);
 }
-.gcard__cta {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  font-size: 0.88rem;
+.gcard__hint {
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--wine);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  text-decoration-color: var(--indigo-300);
+}
+.gcard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+.gcard__actions .btn {
+  flex: 1 1 auto;
 }
 
 .gallery__note {

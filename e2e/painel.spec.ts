@@ -38,7 +38,7 @@ test('painel enxuto: 4 itens, abas, Publicar no topo e excluir só rascunho', as
   await expect(page.getByLabel('Data do evento')).toHaveAttribute('readonly', '')
   await expect(page.getByText('Nomes e data ficam fixos depois de publicar', { exact: false })).toBeVisible()
   await expect(page.getByLabel('Cidade ou região')).toBeEditable()
-  await openEditorPanel(page, 'Cores e envelope')
+  await openEditorPanel(page, 'Cores e papel')
   await expect(page.locator('.wiz__models')).toHaveCount(0)
 
   // um segundo convite, ainda rascunho, pode ser excluído
@@ -49,6 +49,7 @@ test('painel enxuto: 4 itens, abas, Publicar no topo e excluir só rascunho', as
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByLabel('Cidade ou região').fill('Recife')
   await page.getByLabel('Nome do local').first().fill('Casa Azul')
+  await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Continuar' }).click()
   await page.getByRole('button', { name: 'Salvar e continuar' }).click()
   await expect(page).toHaveURL(/#\/painel\/[\w-]+\/pagamento/)
@@ -84,6 +85,23 @@ test('editor: o celular rola até a parte que está sendo editada', async ({ pag
   await page.getByLabel('Cidade ou região').click()
   await expect.poll(top).toBeLessThan(20)
   expect(errors).toEqual([])
+})
+
+test('editor: convite de modelo antigo ocupa a tela toda do celular, sem barra, e rola com o mouse', async ({ page }) => {
+  const id = await createInviteThroughWizard(page, { email: 'semabarra@exemplo.com' })
+  await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem('celebrio:demo')!)
+    db.invites[0].templateId = 'lirio'
+    localStorage.setItem('celebrio:demo', JSON.stringify(db))
+  })
+  await page.goto(`#/painel/${id}/convite`)
+  await page.reload()
+  const scroll = page.locator('.ed__preview .iv__scroll')
+  await expect(page.locator('.ed__preview .iv:not(.iv--art)')).toBeVisible()
+  await expect(scroll).toHaveCSS('scrollbar-width', 'none')
+  await scroll.hover()
+  await page.mouse.wheel(0, 500)
+  await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(200)
 })
 
 test('calendário e horário do site, prévia em todas as partes e menu do perfil', async ({ page }) => {

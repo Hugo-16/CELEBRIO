@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/motion'
+import { useRibbonTint } from './ribbonTint'
 import type { TemplateArt } from '../../content/templates'
 
 type Props = {
   art: TemplateArt
   /** texto do cartãozinho do convite fechado (nomes ou iniciais); vazio = nada */
   label: string
+  /** cor do laço (HEX); vazio = a do vídeo */
+  ribbon?: string
   tapLabel: string
   skipLabel: string
   /** a capa já pode aparecer por baixo (a abertura está mostrando exatamente a mesma imagem) */
@@ -90,19 +93,21 @@ function labelAt(track: TemplateArt['opening']['label'], fps: number, time: numb
  * O vídeo é 9:16 e cobre a tela (como object-fit: cover); o "palco" tem o
  * tamanho do vídeo, e tudo dentro dele usa as medidas do quadro.
  */
-export function VideoOpening({ art, label, tapLabel, skipLabel, onReveal, onDone }: Props) {
+export function VideoOpening({ art, label, ribbon = '', tapLabel, skipLabel, onReveal, onDone }: Props) {
   const o = art.opening
   const { width: FW, height: FH, fps } = o.frame
   const base = o.label[0]
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
   const labelEl = useRef<HTMLSpanElement>(null)
   const [started, setStarted] = useState(false)
   const step = useRef<'idle' | 'playing' | 'zoom' | 'done'>('idle')
   const tl = useRef<gsap.core.Timeline | null>(null)
 
   const zoom = zoomOf(o)
+  const tint = useRibbonTint(canvas, video, o, ribbon)
 
   // palco 9:16 cobrindo a tela, e nomes do tamanho do cartãozinho
   useLayoutEffect(() => {
@@ -215,7 +220,7 @@ export function VideoOpening({ art, label, tapLabel, skipLabel, onReveal, onDone
   }
 
   return (
-    <div ref={root} className={`vopen ${started ? 'is-started' : ''}`} style={{ '--vopen-poster': `url(${o.poster})` } as CSSProperties}>
+    <div ref={root} className={`vopen ${started ? 'is-started' : ''} ${tint === 'pending' ? 'is-tinting' : ''}`} data-tint={tint} style={{ '--vopen-poster': `url(${o.poster})` } as CSSProperties}>
       <div ref={stage} className="vopen__stage" style={{ transformOrigin: zoom.origin }}>
         <video
           ref={video}
@@ -229,6 +234,7 @@ export function VideoOpening({ art, label, tapLabel, skipLabel, onReveal, onDone
           onError={() => step.current === 'playing' && finish(true)}
           aria-hidden="true"
         />
+        {(tint === 'pending' || tint === 'ready') && <canvas ref={canvas} className="vopen__tint" width={FW} height={FH} aria-hidden="true" />}
         <img className="vopen__hd" src={o.last} alt="" aria-hidden="true" />
         {label && (
           <span ref={labelEl} className="vopen__label" aria-hidden="true">

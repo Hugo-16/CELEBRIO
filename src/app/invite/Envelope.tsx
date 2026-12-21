@@ -57,7 +57,7 @@ export function Envelope({ envelope, names, tapLabel, skipLabel, onOpened }: Pro
       .to(el, { opacity: 0, duration: 0.45 }, 1.85)
   }
 
-  const label = envelope.mark === 'names' ? names.filter(Boolean).join(' & ') : envelope.mark === 'initials' ? initialsOf(names) : ''
+  const label = envelope.mark === 'custom' ? envelope.text : envelope.mark === 'names' ? names.filter(Boolean).join(' & ') : envelope.mark === 'initials' ? initialsOf(names) : ''
 
   return (
     <div ref={root} className={`ienv ienv--${envelope.color} ienv--${envelope.style} ${opening ? 'is-opening' : ''}`}>
@@ -71,7 +71,7 @@ export function Envelope({ envelope, names, tapLabel, skipLabel, onOpened }: Pro
           <span className="ienv__flap" aria-hidden="true" />
           {envelope.style === 'ribbon' && <span className="ienv__ribbon" aria-hidden="true" />}
           {(envelope.style === 'seal' || envelope.style === 'ribbon') && label && (
-            <span className={`ienv__mark ${envelope.mark === 'names' ? 'ienv__mark--names' : ''}`} aria-hidden="true">
+            <span className={`ienv__mark ${envelope.mark === 'names' || envelope.mark === 'custom' ? 'ienv__mark--names' : ''}`} aria-hidden="true">
               {label}
             </span>
           )}

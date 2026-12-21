@@ -4,8 +4,7 @@ import { eventCategories, findCategory } from '../content/events'
 import { showcaseTemplates, styleSummary, templateTitle, templatesByCategory, themes } from '../content/templates'
 import { saveSelection } from '../lib/platform'
 import { paths } from '../lib/router'
-import { InviteCard } from './InviteCard'
-import GlareHover from './reactbits/GlareHover'
+import { TemplateScreen } from './TemplateScreen'
 import { InvitePreviewDialog } from './InvitePreviewDialog'
 import { ArrowRight } from './Icons'
 import { FoldTitle } from './FoldTitle'
@@ -67,35 +66,25 @@ export function Gallery() {
       <ul className={`gallery__list ${items.length < 3 ? 'gallery__list--few' : ''}`} role="list" key={tab} hidden={items.length === 0}>
         {items.map((tpl, i) => (
           <li key={tpl.id} className="gallery__item" data-reveal>
-            <button type="button" className="gcard" onClick={() => setIndex(i)} aria-haspopup="dialog" style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
-              <span className="gcard__stage">
-                {/* brilho acetinado de papel ao passar o mouse (GlareHover, React Bits) */}
-                <GlareHover
-                  className="gcard__sheen"
-                  width="100%"
-                  borderRadius="var(--radius-sm, 6px)"
-                  variant="sheen"
-                  glareColor="#FEFBF6"
-                  glareOpacity={0.3}
-                  glareAngle={-35}
-                  glareSize={38}
-                  softness={1}
-                  blendMode="normal"
-                  rimGlint={false}
-                  transitionDuration={900}
-                >
-                  <InviteCard template={tpl} decorative className="gcard__invite" />
-                </GlareHover>
-              </span>
-              <span className="gcard__body">
+            <article className="gcard" style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
+              <div className="gcard__stage">
+                <TemplateScreen template={tpl} className="gcard__phone" label={t('site.flow.detail.phoneLabel', { name: templateTitle(tpl, lang) })} />
+              </div>
+              <div className="gcard__body">
                 <span className="gcard__style">{tx(findCategory(tpl.category)?.name, lang) || styleSummary(tpl)}</span>
-                <span className="gcard__name">{templateTitle(tpl, lang)}</span>
-                <span className="gcard__desc">{tx(tpl.description, lang)}</span>
-                <span className="gcard__cta">
-                  {t('site.gallery.preview')} <span className="visually-hidden">{t('site.gallery.previewOf', { name: templateTitle(tpl, lang) })}</span>
-                </span>
-              </span>
-            </button>
+                <h3 className="gcard__name">{templateTitle(tpl, lang)}</h3>
+                <p className="gcard__desc">{tx(tpl.description, lang)}</p>
+                <p className="gcard__hint">{t('site.gallery.scroll')}</p>
+                <div className="gcard__actions">
+                  <a href={paths.create(tpl.id, tpl.category)} className="btn btn--primary btn--small" onClick={() => saveSelection(tpl)}>
+                    {t('site.flow.models.choose')}
+                  </a>
+                  <button type="button" className="btn btn--small" onClick={() => setIndex(i)} aria-haspopup="dialog">
+                    {t('site.gallery.preview')} <span className="visually-hidden">{t('site.gallery.previewOf', { name: templateTitle(tpl, lang) })}</span>
+                  </button>
+                </div>
+              </div>
+            </article>
           </li>
         ))}
       </ul>

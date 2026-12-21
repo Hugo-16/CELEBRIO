@@ -2,6 +2,9 @@ import { cloneElement, createContext, isValidElement, useCallback, useContext, u
 import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
 import { Countdown, eventInstant } from '../../components/Countdown'
 import { findFont, loadFont } from '../../content/fonts'
+import { openingKind, openingLabel } from './openings'
+import { InteractiveFloralCurtain } from '../../components/floral-curtain/InteractiveFloralCurtain'
+import { FloralMonogram } from '../../components/floral-curtain/FloralMonogram'
 import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../../content/templates'
 import { Ornament } from '../../components/Ornament'
 import { MomentIcon } from '../../components/MomentIcon'
@@ -106,9 +109,12 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const theme = themes[c.palette] ?? themes.creme
   const L = useCallback((path: string, original: string) => localizedText(invite, lang, path, original), [invite, lang])
   const art = template?.art
-  const [opened, setOpened] = useState(c.envelope.style === 'none' || mode === 'editor')
-  // abertura em vídeo: fica montada um pouco depois de `opened`, cobrindo a capa até sumir
-  const [videoOpening, setVideoOpening] = useState(!opened && Boolean(art))
+  const kind = openingKind(c.envelope, template)
+  // vídeo e glicínias ficam por cima da capa até sumirem
+  const layered = kind === 'video' || kind === 'glicinias'
+  const [opened, setOpened] = useState(kind === 'none' || mode === 'editor')
+  // vídeo ou glicínias: a abertura fica montada um pouco depois de `opened`, cobrindo a capa até sumir
+  const [videoOpening, setVideoOpening] = useState(!opened && layered)
   const scroller = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState('inicio')
   const [activeSec, setActiveSec] = useState('inicio')
@@ -117,14 +123,26 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   // "Ver a abertura" no editor (replayKey) ou pelo botão do próprio convite
   const [localReplay, setLocalReplay] = useState(0)
   const replay = replayKey + localReplay
-  const canReplay = c.envelope.style !== 'none'
+  const canReplay = kind !== 'none'
   useEffect(() => {
-    if (replay > 0 && c.envelope.style !== 'none') {
+    if (replay > 0 && kind !== 'none') {
       setOpened(false)
-      setVideoOpening(Boolean(art))
+      setVideoOpening(layered)
       scroller.current?.scrollTo({ top: 0 })
     }
-  }, [replay, c.envelope.style, art])
+  }, [replay, kind, layered])
+  // editor: mexer na abertura (tipo, cor, texto) mostra o convite fechado de novo
+  const openingKey = JSON.stringify(c.envelope)
+  const openingSeen = useRef(openingKey)
+  useEffect(() => {
+    if (openingSeen.current === openingKey) return
+    openingSeen.current = openingKey
+    if (mode !== 'editor') return
+    if (kind === 'none') {
+      setOpened(true)
+      setVideoOpening(false)
+    } else if (opened) setLocalReplay((r) => r + 1)
+  }, [openingKey, mode, kind, opened])
 
   // altura real da tela do convite (a capa ocupa exatamente essa altura). O 100cqh
   // não serve: o contêiner só mede a largura, então ele cai na altura da janela, e
@@ -189,6 +207,13 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   useEffect(() => {
     const root = scroller.current
     if (!focus || !root) return
+    if (focus.sec === 'abertura') {
+      setLocalReplay((r) => r + 1)
+      return
+    }
+    // saiu da abertura para outra parte: mostra o convite aberto
+    setOpened(true)
+    setVideoOpening(false)
     const el = root.querySelector<HTMLElement>(`[data-sec="${focus.sec}"]`)
     if (!el) return
     const box = root.getBoundingClientRect()
@@ -575,18 +600,30 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
             setEverPlayed(true)
           }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} data-testid="iv-audio" />
       )}
-      {art && videoOpening && (
+      {art && kind === 'video' && videoOpening && (
         <VideoOpening
           key={replay}
           art={art}
-          label={c.envelope.mark === 'names' ? names.join(' & ') : c.envelope.mark === 'initials' ? names.map((x) => x.trim()[0]?.toUpperCase()).join(' & ') : ''}
+          label={openingLabel(c.envelope, names)}
+          ribbon={c.envelope.ribbonColor}
           tapLabel={t('invite.envelope.tap')}
           skipLabel={t('invite.envelope.skip')}
           onReveal={() => setOpened(true)}
           onDone={() => setVideoOpening(false)}
         />
       )}
-      {!art && !opened && (
+      {kind === 'glicinias' && videoOpening && (
+        <InteractiveFloralCurtain
+          key={`g${replay}`}
+          lockPage={false}
+          params={{ flowerColor: c.envelope.flowerColor || '#ffffff' }}
+          monogram={openingLabel(c.envelope, names) ? <FloralMonogram text={openingLabel(c.envelope, names)} /> : <></>}
+          buttonLabel={t('invite.envelope.tap')}
+          onOpenStart={() => setOpened(true)}
+          onOpened={() => setVideoOpening(false)}
+        />
+      )}
+      {kind === 'envelope' && !opened && (
         <Envelope
           key={replay}
           envelope={c.envelope}

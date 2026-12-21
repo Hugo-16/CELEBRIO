@@ -26,7 +26,7 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   const [a, b] = opts.names ?? ['Ana', 'Bruno']
   await page.goto('#/criar?modelo=laco-cetim&evento=casamento')
 
-  const stepIs = (n: number) => expect(page.locator('.wiz__step')).toContainText(`Passo ${n} de 3`)
+  const stepIs = (n: number) => expect(page.locator('.wiz__step')).toContainText(`Passo ${n} de 4`)
   // a criação tem tela própria: sem o menu do site
   await expect(page.locator('.header')).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'Etapas do convite' })).toBeVisible()
@@ -48,8 +48,13 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   await page.getByLabel('Nome do local').first().fill('Capela Santa Maria')
   await page.getByRole('button', { name: 'Continuar' }).click()
 
-  // 3. Toques finais (opcionais), depois cria a conta
+  // 3. Abertura (já vem com a do modelo)
   await stepIs(3)
+  await expect(page.getByRole('radio', { name: /Laço de Cetim/ })).toBeChecked()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+
+  // 4. Toques finais (opcionais), depois cria a conta
+  await stepIs(4)
   await page.getByRole('button', { name: 'Criar conta grátis e salvar o convite' }).click()
 
   // Login por e-mail (no modo demonstração entra na hora)

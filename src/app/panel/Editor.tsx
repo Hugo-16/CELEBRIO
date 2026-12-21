@@ -3,6 +3,7 @@ import { findTemplate, readyTemplates, templatesByCategory, themes, type ThemeNa
 import { eventCategories } from '../../content/events'
 import { MUSIC_ACCEPT } from '../backend/audio'
 import { TypographyEditor } from './TypographyEditor'
+import { OpeningEditor } from './OpeningEditor'
 import { ColorsEditor } from './ColorsEditor'
 import { DecorEditor } from './DecorEditor'
 import { AgeBandsEditor, LevelSelect } from './RsvpOptionsEditor'
@@ -26,11 +27,8 @@ import {
   type PaperFinish,
   type BandSurface,
   type CoupleKind,
-  type OpeningLight,
   type ProgramStyle,
   type Diet,
-  type EnvelopeColor,
-  type EnvelopeStyle,
   type EventFormat,
   type FontPair,
   type Invite,
@@ -57,15 +55,17 @@ type Draft = Pick<Invite, 'content' | 'languages' | 'templateId' | 'translations
 type EditorGroup = 'essential' | 'visual' | 'info' | 'rsvp'
 const EDITOR_GROUPS: { id: EditorGroup; keys: string[] }[] = [
   { id: 'essential', keys: ['main', 'venues', 'program', 'story', 'countdown', 'languages'] },
-  { id: 'visual', keys: ['theme', 'typography', 'cover', 'decor', 'music', 'order'] },
+  { id: 'visual', keys: ['opening', 'cover', 'theme', 'typography', 'decor', 'order', 'music'] },
   { id: 'info', keys: ['dress', 'gifts', 'stays', 'faq', 'photos', 'footer'] },
   { id: 'rsvp', keys: ['rsvp'] },
 ]
+const PANEL_ORDER = EDITOR_GROUPS.flatMap((g) => g.keys)
 
 /** Configurar convite: formulário em seções com prévia ao vivo no celular */
 /** seção do editor → parte do convite mostrada na prévia ('' = não rola) */
 const PREVIEW_SECTION: Record<string, string> = {
   main: 'inicio',
+  opening: 'abertura',
   cover: 'inicio',
   theme: 'inicio',
   typography: 'inicio',
@@ -332,42 +332,18 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
               })}
             />
           )}
-          <Choice<EnvelopeStyle>
-            label={t('wizard.model.envelope')}
-            value={c.envelope.style}
-            onChange={(style) => setC({ envelope: { ...c.envelope, style } })}
-            columns={4}
-            options={(['ribbon', 'seal', 'plain', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.style.${v}`) }))}
-          />
+        </>
+      ),
+    },
+    {
+      key: 'opening',
+      render: () => (
+        <>
+          <OpeningEditor envelope={c.envelope} templateId={draft.templateId} names={c.names} onChange={(envelope) => setC({ envelope })} />
           {c.envelope.style !== 'none' && (
-            <>
-              <Choice<EnvelopeColor>
-                label={t('wizard.model.envelopeColor')}
-                value={c.envelope.color}
-                onChange={(color) => setC({ envelope: { ...c.envelope, color } })}
-                options={[
-                  { value: 'cream', label: t('envelope.color.cream'), swatch: 'var(--cream)' },
-                  { value: 'indigo', label: t('envelope.color.indigo'), swatch: 'var(--indigo)' },
-                  { value: 'wine', label: t('envelope.color.wine'), swatch: 'var(--wine)' },
-                ]}
-              />
-              <Choice<'initials' | 'names' | 'none'>
-                label={t('editor.theme.mark')}
-                value={c.envelope.mark}
-                onChange={(mark) => setC({ envelope: { ...c.envelope, mark } })}
-                options={(['initials', 'names', 'none'] as const).map((v) => ({ value: v, label: t(`envelope.mark.${v}`) }))}
-              />
-              <Choice<OpeningLight>
-                label={t('editor.light.label')}
-                value={c.envelope.light}
-                onChange={(light) => setC({ envelope: { ...c.envelope, light } })}
-                columns={3}
-                options={(['off', 'warm', 'cool'] as const).map((v) => ({ value: v, label: t(`editor.light.${v}`) }))}
-              />
-              <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
-                {t('editor.replay')}
-              </button>
-            </>
+            <button type="button" className="btn btn--small" onClick={() => setReplay((r) => r + 1)}>
+              {t('editor.replay')}
+            </button>
           )}
         </>
       ),
@@ -834,6 +810,8 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
         {panels
           .filter((p) => INVITE_TRANSLATION || p.key !== 'languages')
           .filter((p) => (query ? match(sec(p.key)) : EDITOR_GROUPS.find((g) => g.id === group)!.keys.includes(p.key)))
+          // na ordem do grupo, e não na ordem em que as seções estão escritas acima
+          .sort((a, b) => PANEL_ORDER.indexOf(a.key) - PANEL_ORDER.indexOf(b.key))
           .map((p, i) => (
             <Panel key={p.key} title={sec(p.key)} defaultOpen={i === 0 || Boolean(query)} onToggle={(open) => open && follow(p.key)}>
               <div className="acc__follow" onFocusCapture={() => follow(p.key)} onPointerDownCapture={() => follow(p.key)}>

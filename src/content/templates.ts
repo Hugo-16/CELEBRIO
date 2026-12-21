@@ -18,6 +18,7 @@
 import { getLang, tx, type Lang, type Text } from '../i18n'
 import { styleLabel, type InviteStyle } from './events'
 import type { Motif } from './motifs'
+import lacoCapa from '../assets/convites/laco-cetim/capa.webp'
 import lacoVideo from '../assets/convites/laco-cetim/abertura.mp4'
 import lacoPoster from '../assets/convites/laco-cetim/abertura-inicio.jpg'
 import lacoFinal from '../assets/convites/laco-cetim/abertura-fim.jpg'
@@ -115,6 +116,8 @@ export type InviteSample = {
  * SVG/CSS. A abertura em vídeo termina num quadro que se funde com `cover`.
  */
 export type TemplateArt = {
+  /** foto da capa pronta, para miniaturas (scripts/capa-modelo.mjs) */
+  thumb: string
   opening: {
     video: string
     /** primeiro quadro do vídeo (aparece antes do toque) */
@@ -134,6 +137,11 @@ export type TemplateArt = {
      * imagens são idênticas na troca.
      */
     zoom: { x: number; y: number; width: number; height: number }
+    /**
+     * Laço que pode mudar de cor: a cor original (para o seletor), a cor média dele
+     * medida no primeiro quadro (0 a 1) e até que segundo ele aparece no vídeo.
+     */
+    ribbon?: { color: string; base: [number, number, number]; until: number }
   }
   /** peças geradas que substituem os ornamentos SVG no convite (PNG/WebP com fundo transparente) */
   pieces?: ArtPieces
@@ -291,6 +299,7 @@ export const templates: InviteTemplate[] = [
       city: CITY,
     },
     art: {
+      thumb: lacoCapa,
       opening: {
         video: lacoVideo,
         poster: lacoPoster,
@@ -310,6 +319,7 @@ export const templates: InviteTemplate[] = [
           [178, 421, 563, 292, 428, 0],
         ],
         zoom: { x: 148.095, y: 236.19, width: 424.286, height: 754.286 },
+        ribbon: { color: '#742428', base: [0.349, 0.107, 0.11], until: 5.2 },
       },
       pieces: {
         divider: lacoDivisor,

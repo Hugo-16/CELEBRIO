@@ -290,3 +290,18 @@
   margin-top: 1cqw;
   font-size: 4.8cqw;
 }
+
+/* capa fotografada dos modelos com arte própria */
+.invite-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 8px;
+}
+.invite-thumb--screen {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}

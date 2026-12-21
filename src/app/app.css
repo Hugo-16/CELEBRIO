@@ -355,7 +355,7 @@
     0 0 0 2px var(--wine),
     var(--shadow-paper);
 }
-.wiz__model .invite {
+.wiz__model :is(.invite, .invite-thumb) {
   pointer-events: none;
 }
 .wiz__tip {
@@ -1905,6 +1905,12 @@
   overflow-y: auto;
   background: var(--cream-100);
 }
+.crt-peek .livephone {
+  width: min(100%, 330px, calc((100dvh - 9.5rem) * 9 / 19));
+}
+.crt-peek .livephone__frame {
+  width: 100%;
+}
 .crt-peek__close {
   justify-self: start;
 }
@@ -2971,4 +2977,46 @@
 }
 .g-empty .how3 {
   max-width: 34rem;
+}
+
+/* escolha da abertura do convite */
+.opn {
+  display: grid;
+  gap: 1.25rem;
+}
+.opn__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.opn__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.45rem 0.45rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.opn__card.is-on {
+  border-color: var(--wine);
+  box-shadow: 0 0 0 1px var(--wine);
+}
+.opn__img {
+  aspect-ratio: 9 / 13;
+  border-radius: 9px;
+  background: var(--cream-200) center / cover no-repeat;
+}
+.opn__title {
+  margin-top: 0.25rem;
+  padding-inline: 0.2rem;
+  font: 600 0.88rem/1.25 var(--font-sans);
+}
+.opn__text {
+  padding-inline: 0.2rem;
+  font: 400 0.76rem/1.4 var(--font-sans);
+  color: var(--ink-soft);
 }

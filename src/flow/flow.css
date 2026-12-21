@@ -252,15 +252,9 @@
   background-image: var(--paper-grain);
   background-size: 180px;
   background-blend-mode: soft-light;
-  cursor: zoom-in;
 }
-.tcard__invite {
-  width: 78%;
-  max-width: 220px;
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-.tcard:hover .tcard__invite {
-  transform: rotate(-1.5deg) scale(1.03);
+.tcard__phone {
+  width: min(100%, 250px);
 }
 .tcard__body {
   display: flex;
@@ -330,6 +324,13 @@
   background-image: var(--paper-grain);
   background-size: 180px;
   background-blend-mode: soft-light;
+}
+/* modelo com arte própria: só o celular, com o convite de verdade */
+.detail__visual--solo {
+  grid-template-columns: 1fr;
+}
+.detail__visual--solo .detail__phone {
+  max-width: 300px;
 }
 .detail__paper {
   transform: rotate(-3deg);

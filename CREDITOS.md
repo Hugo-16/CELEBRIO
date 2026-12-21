@@ -27,7 +27,6 @@ A textura de papel é gerada por filtro SVG (`feTurbulence`) em `src/styles/toke
 | React Bits — `Ribbons` (src/components/ribbons/) | rastro de fita no cursor; código fornecido pela marca a partir de reactbits.dev, com dois ajustes marcados `[Celebrio]` | MIT + Commons Clause (React Bits, David Haz): uso livre em projetos, inclusive comerciais; não pode ser revendido como componente isolado |
 | React Bits — `SplitText` (src/components/reactbits/SplitText.tsx) | título do hero entra palavra por palavra, saindo do desfoque; usa o plugin SplitText do GSAP (gratuito desde o GSAP 3.13) | MIT + Commons Clause (React Bits, David Haz) |
 | React Bits — `FoldText` (src/components/reactbits/FoldText.*) | títulos das seções se desdobram como papel ao entrar na tela; um ajuste marcado `[Celebrio]` | MIT + Commons Clause (React Bits, David Haz) |
-| React Bits — `GlareHover` (src/components/reactbits/GlareHover.*) | brilho acetinado discreto nos cartões da galeria ao passar o mouse | MIT + Commons Clause (React Bits, David Haz) |
 | vite, typescript, oxlint | ferramentas de desenvolvimento | MIT |
 
 ## Referências consultadas (sem reutilização de código, texto ou imagem)

@@ -79,6 +79,7 @@ const dict = {
       tabs: 'Escolha o tipo de celebração',
       all: 'Ver todos os eventos e modelos',
       note: 'Nomes, datas e locais são exemplos.',
+      scroll: 'Toque no convite para ver a abertura e role para ver ele inteiro.',
       preview: 'Ver prévia',
       previewOf: 'do modelo {name}',
     },
@@ -172,7 +173,7 @@ const dict = {
     preview: {
       close: 'Fechar prévia',
       title: 'Modelo {name}',
-      hint: 'Role dentro do celular para ver o convite completo.',
+      hint: 'Toque no convite para ver a abertura e role para ver ele inteiro.',
       prev: 'Modelo anterior',
       next: 'Próximo modelo',
       count: '{n} de {total}',

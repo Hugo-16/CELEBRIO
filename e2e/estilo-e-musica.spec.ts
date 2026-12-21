@@ -67,7 +67,7 @@ test('fontes e cores por tipo de texto, sem troca de modelo', async ({ page }) =
   await expect.poll(() => page.evaluate(() => document.fonts.check('16px "Great Vibes"'))).toBe(true)
 
   // só há um modelo pronto: nada de escolher modelo, mas a paleta continua podendo mudar
-  await openPanel(page, 'Cores e envelope')
+  await openPanel(page, 'Cores e papel')
   await expect(page.locator('.wiz__model')).toHaveCount(0)
   await page.getByRole('radio', { name: 'Champanhe' }).click()
 
@@ -151,7 +151,7 @@ test('paleta a partir de uma cor ou de uma foto, ajuste e volta ao original', as
   const errors = collectErrors(page)
   const id = await createInviteThroughWizard(page, { email: 'paleta@exemplo.com' })
   await page.goto(`#/painel/${id}/convite`)
-  await openPanel(page, 'Cores e envelope')
+  await openPanel(page, 'Cores e papel')
   const iv = page.locator('.ed__preview .iv')
   const accent = () => iv.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--iv-accent'))
 
@@ -287,7 +287,7 @@ test('acabamento do papel, faixas, luz ao abrir e casal da ilustração', async 
   const errors = collectErrors(page)
   const id = await createInviteThroughWizard(page, { email: 'acabamento@exemplo.com' })
   await page.goto(`#/painel/${id}/convite`)
-  await openPanel(page, 'Cores e envelope')
+  await openPanel(page, 'Cores e papel')
   const iv = page.locator('.ed__preview .iv')
   await page.getByRole('radio', { name: 'Relevo' }).click()
   await page.getByRole('radio', { name: 'Escuras' }).click()
