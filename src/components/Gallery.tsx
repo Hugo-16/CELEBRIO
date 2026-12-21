@@ -59,6 +59,9 @@ export function Gallery() {
           <div className="gallery__soon" role="status">
             <span className="badge">{t('site.events.soon')}</span>
             <p>{t('site.flow.models.soon', { event: tx(findCategory(tab)?.phrase, lang) })}</p>
+            <a href={paths.home('sob-medida')} className="custom-link">
+              {t('site.custom.soon')}
+            </a>
           </div>
         </div>
       )}

@@ -63,7 +63,8 @@ export const siteConfig = {
 
   contact: {
     email: 'celebrio.offical@gmail.com',
-    whatsapp: '', // ex.: 'https://wa.me/55XXXXXXXXXXX'
+    /** WhatsApp Business, ex.: 'https://wa.me/55XXXXXXXXXXX'. Vazio = o convite sob medida usa o e-mail */
+    whatsapp: '',
   },
 
   /** Redes sociais. Só aparecem no rodapé quando preenchidas. */
@@ -91,6 +92,12 @@ export const siteConfig = {
   pricing: {
     invitePrice: 57.9,
     rsvpPrice: 17.9,
+    /**
+     * Convite sob medida, criado do zero pela equipe. É combinado por conversa
+     * (WhatsApp ou e-mail), não passa pelo pagamento do site, e já inclui tudo
+     * que é cobrado à parte nos outros convites.
+     */
+    customPrice: 298.7,
     currency: 'BRL',
   },
 

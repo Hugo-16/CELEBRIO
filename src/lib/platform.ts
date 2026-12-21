@@ -56,3 +56,20 @@ export function emailLinkFor(template: InviteTemplate, categoryName: string) {
   const subject = translate('site.contact.emailSubject', { name: templateTitle(template), event: categoryName })
   return `mailto:${email}?subject=${encodeURIComponent(subject)}`
 }
+
+/**
+ * Contato para o convite sob medida, com a mensagem pronta no idioma de quem
+ * visita: WhatsApp quando houver número configurado, senão e-mail.
+ */
+export function customInviteContact(): { channel: 'whatsapp' | 'email'; href: string } | null {
+  const { whatsapp, email } = siteConfig.contact
+  const text = translate('site.custom.message')
+  if (whatsapp) {
+    const u = new URL(whatsapp)
+    u.searchParams.set('text', text)
+    return { channel: 'whatsapp', href: u.toString() }
+  }
+  if (!email) return null
+  const subject = translate('site.custom.emailSubject')
+  return { channel: 'email', href: `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` }
+}

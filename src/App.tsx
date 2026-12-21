@@ -6,6 +6,7 @@ import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Gallery } from './components/Gallery'
 import { HowItWorks } from './components/HowItWorks'
+import { CustomInvite } from './components/CustomInvite'
 import { Faq } from './components/Faq'
 import { FinalCta } from './components/FinalCta'
 import { Footer } from './components/Footer'
@@ -81,6 +82,7 @@ export default function App() {
             <Hero />
             <Gallery />
             <HowItWorks />
+            <CustomInvite />
             <Faq />
             <FinalCta />
           </>

@@ -30,6 +30,7 @@ caminhos relativos, então funciona também dentro de uma subpasta.
 | Categorias de evento e estilos dos filtros | `src/content/events.ts` |
 | Modelos de convite por categoria (nomes, cores, dados de exemplo) | `src/content/templates.ts` |
 | Ilustrações das categorias e dos convites | `src/components/EventMotifs.tsx` e `src/components/Ornament.tsx` |
+| Convite sob medida (valor em `pricing.customPrice`; com `contact.whatsapp` vazio, o botão usa o e-mail) | `src/config/site.ts` e `src/components/CustomInvite.tsx` |
 | Preço do convite e da confirmação de presença | `pricing` em `src/config/site.ts` e `supabase/functions/_shared/price.ts` |
 | Plataforma (criação, painel, convite do convidado) | `src/app/` |
 | Banco, login, tradução e pagamento | `supabase/` (veja `docs/CONFIGURAR.md`) |

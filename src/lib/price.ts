@@ -8,3 +8,7 @@ export const formatInvitePrice = (lang: Lang = getLang()) =>
 /** Adicional da confirmação de presença (config/site.ts → pricing.rsvpPrice). Ex.: "R$ 17,90" */
 export const formatRsvpPrice = (lang: Lang = getLang()) =>
   formatMoney(siteConfig.pricing.rsvpPrice, siteConfig.pricing.currency, lang)
+
+/** Convite sob medida, criado do zero (config/site.ts → pricing.customPrice). Ex.: "R$ 298,70" */
+export const formatCustomPrice = (lang: Lang = getLang()) =>
+  formatMoney(siteConfig.pricing.customPrice, siteConfig.pricing.currency, lang)

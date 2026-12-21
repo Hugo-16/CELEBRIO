@@ -72,6 +72,20 @@ export const eventCategories: EventCategory[] = [
     title: { 'pt-BR': 'aniversário', es: 'cumpleaños', en: 'birthdays', it: 'il compleanno', fr: "l'anniversaire" },
   },
   {
+    id: 'festa-infantil',
+    name: { 'pt-BR': 'Festa infantil', es: 'Fiesta infantil', en: "Kids' party", it: 'Festa per bambini', fr: "Fête d'enfant" },
+    tagline: {
+      'pt-BR': 'Cor, brincadeira e o tema preferido dos pequenos.',
+      es: 'Color, juegos y el tema favorito de los peques.',
+      en: 'Color, play and the little ones’ favorite theme.',
+      it: 'Colori, giochi e il tema preferito dei più piccoli.',
+      fr: 'Des couleurs, des jeux et le thème préféré des petits.',
+    },
+    motif: 'party',
+    phrase: { 'pt-BR': 'festa infantil', es: 'de fiesta infantil', en: "kids' party", it: 'per feste di bambini', fr: "de fête d'enfant" },
+    title: { 'pt-BR': 'festa infantil', es: 'fiesta infantil', en: "kids' parties", it: 'le feste dei bambini', fr: "la fête d'enfant" },
+  },
+  {
     id: 'cha-de-bebe',
     name: { 'pt-BR': 'Chá de bebê', 'pt-PT': 'Chá de bebé', es: 'Baby shower', en: 'Baby shower', it: 'Baby shower', fr: 'Baby shower' },
     tagline: {

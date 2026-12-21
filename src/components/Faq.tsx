@@ -1,6 +1,6 @@
 import { faq } from '../content/faq'
 import { tx, useLang, useT } from '../i18n'
-import { formatInvitePrice, formatRsvpPrice } from '../lib/price'
+import { formatCustomPrice, formatInvitePrice, formatRsvpPrice } from '../lib/price'
 import { Plus } from './Icons'
 import { FoldTitle } from './FoldTitle'
 import './Faq.css'
@@ -28,7 +28,7 @@ export function Faq() {
                   <Plus />
                 </span>
               </summary>
-              <p className="faq__answer">{tx(item.a, lang).replace('{price}', price).replace('{rsvpPrice}', rsvpPrice)}</p>
+              <p className="faq__answer">{tx(item.a, lang).replace('{price}', price).replace('{rsvpPrice}', rsvpPrice).replace('{customPrice}', formatCustomPrice(lang))}</p>
             </details>
           ))}
         </div>
