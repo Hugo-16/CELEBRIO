@@ -34,6 +34,19 @@ export function EventGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
           </li>
         )
       })}
+      <li className="events__item events__item--custom" data-reveal>
+        <a href={paths.home('sob-medida')} className="ecard-custom">
+          <span className="ecard-custom__body">
+            <span className="ecard-custom__eyebrow">{t('site.custom.eyebrow')}</span>
+            <Title className="ecard-custom__name">{t('site.custom.title')}</Title>
+            <span className="ecard-custom__text">{t('site.custom.card')}</span>
+          </span>
+          <span className="ecard__cta">
+            {t('site.custom.cardCta')}
+            <ArrowRight />
+          </span>
+        </a>
+      </li>
     </ul>
   )
 }

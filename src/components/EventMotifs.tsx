@@ -79,6 +79,30 @@ export function Balloons({ className }: P) {
   )
 }
 
+export function PartyHat({ className }: P) {
+  return (
+    <svg viewBox="0 0 120 90" className={className} {...common}>
+      {/* bandeirinhas */}
+      <path d="M10 10 Q60 30 110 10" />
+      <path d="M18 13 L22 24 L29 16.5 M35 17.8 L41 28.5 L47 19.6 M73 19.6 L79 28.5 L85 17.8 M91 16.5 L98 24 L102 13" />
+      {/* chapéu de festa com pompom */}
+      <path d="M60 36 L42 78 C52 83 68 83 78 78 Z" />
+      <path d="M54.5 49 C58 52 63 52 66 50 M49 62 C56 67 65 67 71.5 62.5" opacity="0.7" />
+      <circle cx="60" cy="57.5" r="1.3" fill="currentColor" />
+      <circle cx="53" cy="72" r="1.3" fill="currentColor" />
+      <circle cx="66" cy="73" r="1.3" fill="currentColor" />
+      <path d="M60 36 L60 28 M60 36 L53.5 31 M60 36 L66.5 31 M60 36 L52.5 37 M60 36 L67.5 37" />
+      {/* confetes e serpentina */}
+      <path d="M22 74 C28 70 22 64 28 60 C34 56 28 50 34 46" opacity="0.8" />
+      <path d="M98 74 C92 70 98 64 92 60 C86 56 92 50 86 46" opacity="0.8" />
+      {star(18, 48, 2.6)}
+      {star(102, 46, 3)}
+      <circle cx="36" cy="80" r="1" fill="currentColor" />
+      <circle cx="88" cy="80" r="1" fill="currentColor" />
+    </svg>
+  )
+}
+
 export function Mobile({ className }: P) {
   return (
     <svg viewBox="0 0 120 90" className={className} {...common}>

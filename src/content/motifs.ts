@@ -10,6 +10,7 @@ export type Motif =
   | 'rings'
   | 'diamond'
   | 'balloons'
+  | 'party'
   | 'mobile'
   | 'reveal'
   | 'teapot'

@@ -24,6 +24,7 @@ export const FUNNEL = {
   visit: 'Entrou no site',
   models: 'Viu os modelos',
   detail: 'Abriu um modelo',
+  customContact: 'Pediu convite sob medida',
   createStart: 'Começou a criar',
   createStep: 'Avançou na criação',
   createExtra: 'Abriu um ajuste opcional',

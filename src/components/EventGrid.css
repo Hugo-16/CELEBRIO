@@ -157,3 +157,49 @@
   font-size: var(--step-3);
   color: var(--wine);
 }
+
+/* convite sob medida: fecha a grade, ocupando o espaço que sobra */
+@media (min-width: 560px) {
+  .events__item--custom {
+    grid-column: span 2;
+  }
+}
+.ecard-custom {
+  --tone: var(--cream);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+  border-radius: var(--radius-lg);
+  background: var(--indigo-700);
+  color: var(--cream);
+  text-decoration: none;
+  transition: box-shadow var(--dur) var(--ease);
+}
+.ecard-custom:hover {
+  box-shadow: var(--shadow-lift);
+}
+.ecard-custom:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
+.ecard-custom__body {
+  display: grid;
+  gap: 0.6rem;
+}
+.ecard-custom__eyebrow {
+  font-weight: 500;
+}
+.ecard-custom__name {
+  max-width: 30rem;
+  font-size: var(--step-3);
+  color: var(--paper);
+}
+.ecard-custom__text {
+  max-width: 28rem;
+}
+.ecard-custom:hover .ecard__cta svg {
+  transform: translateX(4px);
+}
