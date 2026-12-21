@@ -318,6 +318,11 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   // casal da ilustração: só mostra se o modelo tiver o desenho do casal escolhido
   const coupleArt = c.couple === 'brides' ? art?.pieces?.coupleBrides : c.couple === 'grooms' ? art?.pieces?.coupleGrooms : art?.pieces?.couple
 
+  // confirmação: formulário da Celebrio (só para os convidados se o adicional foi
+  // pago; no editor e no rascunho aparece como prévia), botão para um site de fora ou nada
+  const rsvpKind =
+    c.rsvp.mode === 'link' ? (c.rsvp.link ? 'link' : '') : c.rsvp.mode === 'celebrio' && (invite.rsvpPaid || mode === 'editor' || (mode === 'preview' && !invite.paid)) ? 'form' : ''
+
   let n = 0
   const num = () => (c.layout.numbered ? String(++n).padStart(2, '0') : '')
 
@@ -415,7 +420,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         </section>
       ) : null,
     gifts: () =>
-      c.gifts.title || c.gifts.text || c.gifts.pixKey || c.gifts.link ? (
+      c.gifts.title || c.gifts.text || c.gifts.pixKey || c.gifts.links.length ? (
         <section key="gifts" className="iv-sec">
           <Heading num={num()} title={L('gifts.title', c.gifts.title) || t('invite.gifts.title')} />
           {c.gifts.text && (
@@ -424,19 +429,34 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
             </p>
           )}
           {c.gifts.pixKey && <PixKey pix={c.gifts.pixKey} holder={c.gifts.holder} t={t} />}
-          {c.gifts.link && (
-            <a href={c.gifts.link} target="_blank" rel="noopener noreferrer" className="iv-btn" data-iv-reveal>
-              {t('invite.gifts.list')}
-            </a>
+          {c.gifts.links.length > 0 && (
+            <div className="iv-links" data-iv-reveal>
+              {c.gifts.links.map((l, i) => (
+                <a key={i} href={l.url} target="_blank" rel="noopener noreferrer" className="iv-btn">
+                  {l.label || t('invite.gifts.list')}
+                </a>
+              ))}
+            </div>
           )}
         </section>
       ) : null,
-    rsvp: () => (
+    rsvp: () => rsvpKind && (
       <section key="rsvp" className="iv-sec iv-rsvp" data-nav="confirmar">
         <Corners />
         {art?.pieces?.bouquet ? <img src={art.pieces.bouquet} alt="" aria-hidden="true" className="iv-bouquet" data-iv-reveal /> : <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />}
         <Heading num={num()} title={L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title')} />
-        <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
+        {rsvpKind === 'form' ? (
+          <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
+        ) : (
+          <>
+            {c.rsvp.deadline && <p className="iv-note">{t('invite.rsvp.deadline', { date: formatDate(c.rsvp.deadline, lang) })}</p>}
+            <div className="iv-links" data-iv-reveal>
+              <a href={c.rsvp.link} target="_blank" rel="noopener noreferrer" className="iv-btn">
+                {t('invite.rsvp.external')}
+              </a>
+            </div>
+          </>
+        )}
       </section>
     ),
     faq: () =>
@@ -634,7 +654,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       </div>
       {opened && (
         <nav className="iv-nav" aria-label={t('invite.nav.label')}>
-          {NAV.filter((x) => x.id === 'inicio' || visible.some((s) => sectionAnchor[s] === x.id)).map((x) => (
+          {NAV.filter((x) => x.id === 'inicio' || rendered.some(([s]) => sectionAnchor[s] === x.id)).map((x) => (
             <button key={x.id} type="button" className={active === x.id ? 'is-active' : ''} onClick={() => goTo(x.id)}>
               {t(x.key)}
             </button>

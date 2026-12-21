@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { INVITE_TRANSLATION, siteConfig } from '../../config/site'
 import { absoluteUrl, paths } from '../../lib/router'
 import { formatMoney, useLang, useT } from '../../i18n'
-import { backend, isDemo } from '../backend'
+import { formatRsvpPrice } from '../../lib/price'
+import { backend, isDemo, type Invite } from '../backend'
+import { amountDue, owesRsvp, withRsvpMode } from '../rsvpAddon'
 import type { PanelCtx } from './PanelLayout'
 import { FUNNEL, track } from '../../lib/analytics'
 import { Field } from '../ui'
@@ -26,6 +28,11 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   const { invite } = ctx
   const [state, setState] = useState<'idle' | 'busy' | 'error' | 'waiting'>('idle')
   const returned = window.location.hash.includes('status=')
+  // adicional de confirmação de presença: vale o que está marcado aqui
+  const [rsvp, setRsvp] = useState(invite.content.rsvp.mode === 'celebrio')
+  // voltou do pagamento só do adicional (o convite já estava publicado)
+  const returnedRsvp = returned && window.location.hash.includes('item=confirmacao')
+  const settled = (i: Invite) => i.paid && (!returnedRsvp || i.rsvpPaid)
   const { lang } = useLang()
   // WhatsApp (opcional) para avisos do pedido e, à parte, o consentimento de novidades
   const [phone, setPhone] = useState('')
@@ -60,13 +67,13 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
 
   // de volta do Mercado Pago: espera a confirmação chegar pelo webhook
   useEffect(() => {
-    if (!returned || invite.paid) return
+    if (!returned || settled(invite)) return
     setState('waiting')
     let tries = 0
     const id = window.setInterval(async () => {
       tries++
       const fresh = await backend.invites.get(invite.id)
-      if (fresh?.paid) {
+      if (fresh && settled(fresh)) {
         markPublished(invite.id)
         ctx.setInvite(fresh)
         window.clearInterval(id)
@@ -102,11 +109,15 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   }
 
   const pay = async () => {
-    if (!(await saveContact())) return
+    if (!invite.paid && !(await saveContact())) return
     setState('busy')
-    track(FUNNEL.paymentStart)
+    if (!invite.paid) track(FUNNEL.paymentStart)
+    // convite já publicado: aqui só se compra o adicional
+    const want = invite.paid || rsvp
     try {
-      const r = await backend.payments.startCheckout(invite.id)
+      // o convite precisa estar com a mesma escolha que vai ser cobrada
+      if ((invite.content.rsvp.mode === 'celebrio') !== want) await ctx.update({ content: withRsvpMode(invite.content, want) })
+      const r = await backend.payments.startCheckout(invite.id, { rsvp: want && !invite.rsvpPaid })
       if (r.url) window.location.href = r.url
       else if (r.approved) {
         const fresh = await backend.invites.get(invite.id)
@@ -119,11 +130,36 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
     }
   }
 
-  const price = formatMoney(siteConfig.pricing.invitePrice, siteConfig.pricing.currency)
+  const money = (v: number) => formatMoney(v, siteConfig.pricing.currency)
+  const price = money(amountDue(invite, false))
+  const total = money(amountDue(invite, rsvp))
+  const rsvpPrice = formatRsvpPrice()
   // a tradução automática do convite está desligada: não prometer o que não entregamos
-  const features = [INVITE_TRANSLATION ? 'languages' : 'online', 'rsvp', 'gifts', 'photos', 'support'] as const
+  const features = [INVITE_TRANSLATION ? 'languages' : 'online', 'gifts', 'guests', 'support'] as const
 
-  if (invite.paid) return <Share ctx={ctx} />
+  if (invite.paid) {
+    const addon = !invite.rsvpPaid && (
+      <div className="pay__card pay__card--addon">
+        <div className="pay__top">
+          <div>
+            <h2>{t('rsvpAddon.title')}</h2>
+            <p>{t('rsvpAddon.text')}</p>
+          </div>
+          <div className="pay__price">
+            <strong>{rsvpPrice}</strong>
+            <span>{t('payment.once')}</span>
+          </div>
+        </div>
+        <button type="button" className="btn btn--primary" onClick={pay} disabled={state === 'busy' || state === 'waiting'}>
+          {state === 'busy' ? t('common.loading') : state === 'waiting' ? t('payment.waiting') : t('rsvpAddon.cta', { price: rsvpPrice })}
+        </button>
+        <p className="pay__secure">{t('payment.secure')}</p>
+        {isDemo && <p className="wiz__demo">{t('payment.demo')}</p>}
+        {state === 'error' && <p className="wiz__error">{t('common.error')}</p>}
+      </div>
+    )
+    return <Share ctx={ctx} addon={addon} />
+  }
 
   return (
     <div className="pg pay">
@@ -150,6 +186,27 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
             <li key={f}>{t(`payment.features.${f}`)}</li>
           ))}
         </ul>
+        {!invite.rsvpPaid && (
+          <label className={`pay__addon ${rsvp ? 'is-on' : ''}`}>
+            <input
+              type="checkbox"
+              checked={rsvp}
+              onChange={(e) => {
+                setRsvp(e.target.checked)
+                // guarda a escolha; se falhar aqui, ela é gravada de novo antes de cobrar
+                void ctx.update({ content: withRsvpMode(invite.content, e.target.checked) }).catch(() => {})
+              }}
+            />
+            <span>
+              <strong>{t('rsvpAddon.add')}</strong>
+              <small>{t('rsvpAddon.text')}</small>
+            </span>
+            <span className="pay__addon-price">+ {rsvpPrice}</span>
+          </label>
+        )}
+        <p className="pay__total" aria-live="polite">
+          <span>{t('rsvpAddon.total')}</span> <strong>{total}</strong>
+        </p>
         <div className="pay__contact">
           <Field
             label={t('payment.whatsapp.label')}
@@ -173,7 +230,7 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
           )}
         </div>
         <button type="button" className="btn btn--primary" onClick={pay} disabled={state === 'busy' || state === 'waiting'}>
-          {state === 'busy' ? t('common.loading') : state === 'waiting' ? t('payment.waiting') : t('payment.cta', { price })}
+          {state === 'busy' ? t('common.loading') : state === 'waiting' ? t('payment.waiting') : t('payment.cta', { price: total })}
         </button>
         <p className="pay__secure">{t('payment.secure')}</p>
         {isDemo && <p className="wiz__demo">{t('payment.demo')}</p>}
@@ -192,7 +249,7 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
  * Depois de publicar: o próximo passo é enviar. O jeito mais rápido é o link
  * único (liga o link aberto na hora); os convites com nome ficam em Convidados.
  */
-function Share({ ctx }: { ctx: PanelCtx }) {
+function Share({ ctx, addon }: { ctx: PanelCtx; addon: ReactNode }) {
   const t = useT()
   const { invite } = ctx
   const [copied, setCopied] = useState(false)
@@ -208,6 +265,8 @@ function Share({ ctx }: { ctx: PanelCtx }) {
     <div className="pg share">
       <h1 className="pnl__h1">{t('payment.doneTitle')}</h1>
       <p className="pg__lead">{t('payment.doneText')}</p>
+      {/* quem já escolheu a confirmação e ainda não pagou vê o adicional primeiro */}
+      {owesRsvp(invite) && addon}
       <div className="pg__grid2">
         <div className="pg__card share__card">
           <h2 className="pg__h2">{t('payment.share.open')}</h2>
@@ -251,6 +310,7 @@ function Share({ ctx }: { ctx: PanelCtx }) {
           </div>
         </div>
       </div>
+      {!owesRsvp(invite) && addon}
     </div>
   )
 }

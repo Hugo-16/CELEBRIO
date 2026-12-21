@@ -2,6 +2,7 @@ import { formatDate, useLang, useT } from '../../i18n'
 import { paths, type PanelSection } from '../../lib/router'
 import { LilyDivider } from '../../components/Ornaments'
 import { InviteView } from '../invite/InviteView'
+import { usesRsvp } from '../rsvpAddon'
 import { LivePhone } from '../ui'
 import type { PanelCtx } from './PanelLayout'
 import { DeleteInvite } from './DeleteInvite'
@@ -26,11 +27,13 @@ export function Dashboard({ ctx }: { ctx: PanelCtx }) {
   const { lang } = useLang()
   const { invite, guests } = ctx
   const c = invite.content
+  const rsvp = usesRsvp(invite)
 
   const steps: { key: 'publish' | 'send' | 'rsvp'; to: PanelSection; done: boolean }[] = [
     { key: 'publish', to: 'pagamento', done: invite.paid },
     { key: 'send', to: invite.paid ? 'pagamento' : 'convidados', done: guests.length > 0 || invite.openLink },
-    { key: 'rsvp', to: 'confirmacoes', done: guests.some((g) => g.response) },
+    // só quem usa a confirmação da Celebrio acompanha respostas
+    ...(rsvp ? [{ key: 'rsvp' as const, to: 'confirmacoes' as const, done: guests.some((g) => g.response) }] : []),
   ]
   const next = steps.find((s) => !s.done)
 
@@ -74,14 +77,23 @@ export function Dashboard({ ctx }: { ctx: PanelCtx }) {
             <dt>{t('panel.dash.stats.people')}</dt>
             <dd>{people}</dd>
           </div>
-          <div>
-            <dt>{t('panel.dash.stats.yes')}</dt>
-            <dd>{yes}</dd>
-          </div>
-          <div>
-            <dt>{t('panel.dash.stats.waiting')}</dt>
-            <dd>{waiting}</dd>
-          </div>
+          {rsvp ? (
+            <>
+              <div>
+                <dt>{t('panel.dash.stats.yes')}</dt>
+                <dd>{yes}</dd>
+              </div>
+              <div>
+                <dt>{t('panel.dash.stats.waiting')}</dt>
+                <dd>{waiting}</dd>
+              </div>
+            </>
+          ) : (
+            <div>
+              <dt>{t('panel.dash.stats.sent')}</dt>
+              <dd>{guests.filter((g) => g.sentAt).length}</dd>
+            </div>
+          )}
         </dl>
 
         <div className="dash__links">

@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'preco',
         title: '3. Prix et paiement',
         body: [
-          'Créer et modifier l’invitation est gratuit. Pour la publier et activer les réponses de présence, un paiement unique de {price} par invitation est demandé, sans abonnement. Le paiement s’effectue via Mercado Pago (Pix, carte ou boleto) et l’invitation est publiée dès que Mercado Pago confirme l’approbation. Le prix applicable est celui affiché sur le site au moment de l’achat.',
+          'Créer et modifier l’invitation est gratuit. Pour la publier, un paiement unique de {price} par invitation est demandé, sans abonnement. La confirmation de présence avec Celebrio est un service facultatif facturé à part : {rsvpPrice} de plus par invitation, également en paiement unique, à ajouter lors de la publication ou plus tard. Le paiement s’effectue via Mercado Pago (Pix, carte ou boleto) et l’invitation est publiée dès que Mercado Pago confirme l’approbation. Le prix applicable est celui affiché sur le site au moment de l’achat.',
         ],
       },
       {

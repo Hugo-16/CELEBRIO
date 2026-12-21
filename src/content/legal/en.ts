@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'preco',
         title: '3. Price and payment',
         body: [
-          'Creating and editing the invitation is free. To publish it and enable RSVPs, there is a one-time payment of {price} per invitation, with no subscription. Payment is made through Mercado Pago (Pix, card or boleto), and the invitation is published as soon as Mercado Pago confirms approval. The price that applies is the one shown on the site at the time of purchase.',
+          'Creating and editing the invitation is free. To publish it, there is a one-time payment of {price} per invitation, with no subscription. RSVPs through Celebrio are an optional service charged separately: {rsvpPrice} more per invitation, also a one-time payment, which can be added when publishing or later. Payment is made through Mercado Pago (Pix, card or boleto), and the invitation is published as soon as Mercado Pago confirms approval. The price that applies is the one shown on the site at the time of purchase.',
         ],
       },
       {

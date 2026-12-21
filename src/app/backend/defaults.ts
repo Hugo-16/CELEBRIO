@@ -42,8 +42,10 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     },
     dress: { title: '', note: '', colors: [], photo: '', frame: 'classic' },
     photoTone: 'natural',
-    gifts: { title: '', text: '', pixKey: '', holder: '', link: '' },
+    gifts: { title: '', text: '', pixKey: '', holder: '', links: [] },
     rsvp: {
+      mode: 'none',
+      link: '',
       deadline: '',
       title: '',
       thanks: '',
@@ -63,8 +65,11 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
   }
 }
 
-/** Preenche campos que faltam (convites salvos antes de um campo novo existir) */
-export function normalizeContent(c: Partial<InviteContent> | undefined): InviteContent {
+/**
+ * Preenche campos que faltam (convites salvos antes de um campo novo existir).
+ * `hadRsvp`: convite publicado quando a confirmação ainda vinha no preço: continua com ela.
+ */
+export function normalizeContent(c: Partial<InviteContent> | undefined, hadRsvp = false): InviteContent {
   const base = emptyContent(c?.palette)
   if (!c) return base
   const merged = { ...base, ...c } as InviteContent
@@ -80,6 +85,11 @@ export function normalizeContent(c: Partial<InviteContent> | undefined): InviteC
   merged.sections = { ...merged.sections, order }
   merged.typography = Object.fromEntries(TEXT_ROLES.map((r) => [r, { ...base.typography[r], ...c.typography?.[r] }])) as InviteContent['typography']
   merged.music = { ...merged.music, loop: merged.music.loop !== false }
+  if (!c.rsvp?.mode) merged.rsvp = { ...merged.rsvp, mode: hadRsvp ? 'celebrio' : 'none' }
+  // antes era um link só de lista de presentes
+  const oldGift = (c.gifts as { link?: string } | undefined)?.link
+  const { link: _old, ...gifts } = merged.gifts as InviteContent['gifts'] & { link?: string }
+  merged.gifts = { ...gifts, links: Array.isArray(c.gifts?.links) ? c.gifts.links : oldGift ? [{ label: '', url: oldGift }] : [] }
   // convites antigos: "perguntar transporte" ligado vira pergunta opcional
   if (!c.rsvp?.questions && c.rsvp?.askTransport) merged.rsvp = { ...merged.rsvp, questions: { ...merged.rsvp.questions, transport: 'optional' } }
   merged.rsvp = { ...merged.rsvp, questions: { ...base.rsvp.questions, ...merged.rsvp.questions } }
@@ -120,6 +130,7 @@ export function newInvite(input: {
     showTables: false,
     paid: false,
     paidAt: null,
+    rsvpPaid: false,
     createdAt: now,
     updatedAt: now,
     ...input,

@@ -45,7 +45,7 @@ test('compra e convite do começo ao fim', async ({ page }) => {
   await expect(page.getByText('Este convite ainda não está disponível.')).toBeVisible()
 
   // Pagamento simulado publica o convite
-  await payInvite(page, id)
+  await payInvite(page, id, { rsvp: true })
   expect((await readDb(page)).invites[0].paid).toBe(true)
 
   // Convite do convidado: fechado com o laço, depois a abertura
@@ -92,7 +92,7 @@ test('compra e convite do começo ao fim', async ({ page }) => {
 
 test('acompanhante com nome precisa responder antes de enviar', async ({ page }) => {
   const id = await createInviteThroughWizard(page, { email: 'acomp@exemplo.com' })
-  await payInvite(page, id)
+  await payInvite(page, id, { rsvp: true })
   await page.goto(`#/painel/${id}/convidados`)
   await page.getByRole('button', { name: 'Adicionar convite' }).first().click()
   const dialog = page.getByRole('dialog')
@@ -122,7 +122,7 @@ test('acompanhante com nome precisa responder antes de enviar', async ({ page })
 
 test('link aberto: convidado escreve o próprio nome e confirma', async ({ page }) => {
   const id = await createInviteThroughWizard(page, { email: 'aberto@exemplo.com' })
-  await payInvite(page, id)
+  await payInvite(page, id, { rsvp: true })
   await page.goto(`#/painel/${id}/convidados`)
   await page.getByText('Ativar o link aberto').click()
   await expect(page.locator('.pg__copy code')).toContainText('#/c/')

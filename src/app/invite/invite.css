@@ -901,6 +901,18 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.iv-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.2rem;
+}
+.iv-links .iv-btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
 .iv-btn--ghost {
   background: transparent;
   color: var(--iv-accent);

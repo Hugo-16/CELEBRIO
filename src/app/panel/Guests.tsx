@@ -4,6 +4,7 @@ import { absoluteUrl, paths } from '../../lib/router'
 import { backend, type Guest } from '../backend'
 import { randomToken } from '../backend/defaults'
 import { normalizeWhatsapp, formatWhatsapp } from '../phone'
+import { usesRsvp } from '../rsvpAddon'
 import { Toggle } from '../ui'
 import { ImportDialog, SendDialog } from './GuestsWhatsapp'
 import { whatsappHref } from './whatsappLink'
@@ -16,6 +17,7 @@ export function Guests({ ctx }: { ctx: PanelCtx }) {
   const t = useT()
   const { lang } = useLang()
   const { invite, guests } = ctx
+  const rsvp = usesRsvp(invite)
   const [editing, setEditing] = useState<Guest | null>(null)
   const [importing, setImporting] = useState(false)
   const [sending, setSending] = useState(false)
@@ -116,7 +118,7 @@ export function Guests({ ctx }: { ctx: PanelCtx }) {
               <tr>
                 <th>{t('guests.invite')}</th>
                 <th>{t('guests.people')}</th>
-                <th>{t('guests.status')}</th>
+                <th>{t(rsvp ? 'guests.status' : 'guests.sending')}</th>
                 <th>
                   <span className="visually-hidden">{t('guests.actions')}</span>
                 </th>
@@ -140,7 +142,9 @@ export function Guests({ ctx }: { ctx: PanelCtx }) {
                       {g.kids ? ` · ${t('guests.withKids')}` : ''}
                     </td>
                     <td>
-                      {!g.response ? (
+                      {!g.response && !rsvp ? (
+                        !g.sentAt && '—'
+                      ) : !g.response ? (
                         <span className="pg__st pg__st--wait">{t('guests.pending')}</span>
                       ) : yes ? (
                         <span className="pg__st pg__st--yes">{t('guests.yes', { n: yes })}</span>

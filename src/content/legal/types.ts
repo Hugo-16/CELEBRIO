@@ -3,7 +3,7 @@
  * idioma. O pt-BR é a versão de referência; as outras são traduções.
  *
  * Dentro dos parágrafos:
- * - {company} {cnpj} {address} {email} {dpo} {forum} {price} {updated} {site}
+ * - {company} {cnpj} {address} {email} {dpo} {forum} {price} {rsvpPrice} {updated} {site}
  *   são trocados pelos dados de src/config/site.ts (legal/contact).
  * - [[trecho]] é opcional: some se algum {campo} dentro dele estiver vazio
  *   (ex.: '[[, CNPJ {cnpj}]]'). Parágrafo ou seção que fica vazio não aparece.

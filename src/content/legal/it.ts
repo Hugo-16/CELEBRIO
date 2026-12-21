@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'preco',
         title: '3. Prezzo e pagamento',
         body: [
-          'Creare e modificare l’invito è gratuito. Per pubblicarlo e attivare le conferme di partecipazione è previsto un pagamento unico di {price} per invito, senza abbonamento. Il pagamento avviene tramite Mercado Pago (Pix, carta o boleto) e l’invito viene pubblicato non appena Mercado Pago conferma l’approvazione. Vale il prezzo indicato sul sito al momento dell’acquisto.',
+          'Creare e modificare l’invito è gratuito. Per pubblicarlo è previsto un pagamento unico di {price} per invito, senza abbonamento. La conferma di partecipazione con Celebrio è un servizio facoltativo a parte: {rsvpPrice} in più per invito, sempre in un pagamento unico, che si può aggiungere alla pubblicazione o in seguito. Il pagamento avviene tramite Mercado Pago (Pix, carta o boleto) e l’invito viene pubblicato non appena Mercado Pago conferma l’approvazione. Vale il prezzo indicato sul sito al momento dell’acquisto.',
         ],
       },
       {

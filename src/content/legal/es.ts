@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'preco',
         title: '3. Precio y pago',
         body: [
-          'Crear y editar la invitación es gratis. Para publicarla y habilitar las confirmaciones de asistencia hay un pago único de {price} por invitación, sin mensualidades. El pago se hace con Mercado Pago (Pix, tarjeta o boleto) y la invitación se publica en cuanto Mercado Pago confirma la aprobación. El precio vigente es el mostrado en el sitio en el momento de la compra.',
+          'Crear y editar la invitación es gratis. Para publicarla hay un pago único de {price} por invitación, sin mensualidades. La confirmación de asistencia con Celebrio es un servicio opcional que se cobra aparte: {rsvpPrice} más por invitación, también en un pago único, que se puede contratar al publicar o después. El pago se hace con Mercado Pago (Pix, tarjeta o boleto) y la invitación se publica en cuanto Mercado Pago confirma la aprobación. El precio vigente es el mostrado en el sitio en el momento de la compra.',
         ],
       },
       {

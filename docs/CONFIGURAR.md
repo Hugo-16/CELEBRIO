@@ -29,7 +29,10 @@ planos grátis; o Mercado Pago cobra só a taxa de cada venda.
    `supabase/migrations/0007_convidados_whatsapp.sql` (WhatsApp de cada convidado para o
    envio guiado do painel; a página do convidado não mostra esse número) e
    `supabase/migrations/0008_convite_pago_fixo.sql` (depois de pago, nomes, data e modelo
-   do convite não mudam mais; o resto continua editável).
+   do convite não mudam mais; o resto continua editável),
+   `supabase/migrations/0009_email_publicado.sql` (e-mail de convite publicado) e
+   `supabase/migrations/0010_confirmacao_paga.sql` (confirmação de presença como
+   adicional pago; quem já tinha publicado continua com ela).
 3. Em **Project Settings › API**, copie:
    - **Project URL** (ex.: `https://abcd1234.supabase.co`)
    - **anon public key**
@@ -114,6 +117,7 @@ supabase secrets set \
   SITE_URL="https://hugo-16.github.io/CELEBRIO/" \
   SITE_ORIGIN="https://hugo-16.github.io" \
   INVITE_PRICE="57.90" \
+  RSVP_PRICE="17.90" \
   MP_WEBHOOK_SECRET="assinatura-secreta-do-webhook"
 
 supabase functions deploy translate
@@ -167,8 +171,8 @@ grátis) não aparece por SQL: confira em **Organization › Usage** no painel d
 | Tabelas + regras (RLS) | Cada casal só vê e edita os próprios convites; convidados só leem o convite publicado e respondem a confirmação |
 | Storage | Fotos do casal (`invite-media`) e fotos enviadas pelos convidados (`guest-photos`) |
 | `translate` | Traduz os textos do convite para as línguas escolhidas (DeepL) |
-| `create-checkout` | Abre o pagamento de R$ 57,90 no Mercado Pago |
-| `mp-webhook` | Recebe a confirmação do Mercado Pago e publica o convite (só o servidor consegue marcar como pago) |
+| `create-checkout` | Abre o pagamento no Mercado Pago: convite (R$ 57,90), confirmação de presença (mais R$ 17,90) ou os dois |
+| `mp-webhook` | Recebe a confirmação do Mercado Pago e publica o convite e/ou ativa a confirmação de presença (só o servidor consegue marcar como pago) |
 | `usage-report` | Números de uso para o radar diário (só com o `RADAR_TOKEN`) |
 | `delete-account` | Botão "Excluir minha conta" em Meus dados (LGPD): apaga arquivos, convites e o usuário |
 | `delete-invite` | Botão "Excluir convite" no painel: apaga os arquivos (fotos, música) e o convite; só rascunho (não pago) e só da dona ou do dono |

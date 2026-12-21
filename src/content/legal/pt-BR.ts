@@ -158,7 +158,7 @@ const texts: LegalTexts = {
         id: 'preco',
         title: '3. Preço e pagamento',
         body: [
-          'Criar e editar o convite é grátis. Para publicá-lo e liberar as confirmações de presença, há um pagamento único de {price} por convite, sem mensalidade. O pagamento é feito pelo Mercado Pago (Pix, cartão ou boleto), e o convite é publicado assim que o Mercado Pago confirma a aprovação. O preço em vigor é o mostrado no site no momento da compra.',
+          'Criar e editar o convite é grátis. Para publicá-lo, há um pagamento único de {price} por convite, sem mensalidade. A confirmação de presença pela Celebrio é um serviço opcional, cobrado à parte: mais {rsvpPrice} por convite, também em pagamento único, que pode ser contratado ao publicar ou depois. O pagamento é feito pelo Mercado Pago (Pix, cartão ou boleto), e o convite é publicado assim que o Mercado Pago confirma a aprovação. O preço em vigor é o mostrado no site no momento da compra.',
         ],
       },
       {

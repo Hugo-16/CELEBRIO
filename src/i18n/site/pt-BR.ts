@@ -86,7 +86,7 @@ const dict = {
       eyebrow: 'Como funciona',
       title: 'Simples de escolher',
       lead: 'Esta é a experiência que criamos para você.',
-      price: '{price} por convite, pagamento único. Sem mensalidade.',
+      price: '{price} por convite, pagamento único. Sem mensalidade. Confirmação de presença opcional por mais {rsvpPrice}.',
       steps: {
         choose: {
           title: 'Escolha o evento e o modelo',
