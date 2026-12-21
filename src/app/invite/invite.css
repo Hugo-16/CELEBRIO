@@ -28,11 +28,17 @@
   overflow-x: hidden;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
+  /* o convite ocupa a tela inteira do celular: rola sem barra, em qualquer modelo */
+  scrollbar-width: none;
   opacity: 0;
   transform: scale(1.04);
   transition:
     opacity 700ms var(--iv-ease),
     transform 1100ms var(--iv-ease);
+}
+.iv__scroll::-webkit-scrollbar,
+.iv-menu__panel::-webkit-scrollbar {
+  display: none;
 }
 .iv__scroll.is-open {
   opacity: 1;
@@ -148,6 +154,7 @@
   gap: 0.4rem;
   padding: 1.1rem 1.4rem 2rem;
   overflow-y: auto;
+  scrollbar-width: none;
   background: var(--iv-paper) var(--iv-paper-tex, none) 0 0 / 512px repeat;
   border-left: 1px solid color-mix(in srgb, var(--iv-accent) 22%, transparent);
   box-shadow: -18px 0 40px -20px color-mix(in srgb, var(--iv-ink) 45%, transparent);
@@ -535,13 +542,9 @@
   cursor: pointer;
 }
 /* a capa entra sem o zoom de sempre e com o tamanho exato da tela, para ser
-   idêntica ao último quadro da abertura (sem barra de rolagem ocupando largura) */
+   idêntica ao último quadro da abertura */
 .iv--art .iv__scroll {
   transform: none;
-  scrollbar-width: none;
-}
-.iv--art .iv__scroll::-webkit-scrollbar {
-  display: none;
 }
 .iv--art .iv-cover {
   min-height: 0;
