@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { findTemplate, templates, themes, type ThemeName, templateTitle } from '../../content/templates'
+import { findTemplate, readyTemplates, templatesByCategory, themes, type ThemeName, templateTitle } from '../../content/templates'
 import { eventCategories } from '../../content/events'
 import { MUSIC_ACCEPT } from '../backend/audio'
 import { TypographyEditor } from './TypographyEditor'
@@ -88,7 +88,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
   // as seções do editor ficam em 4 grupos; a busca procura em todos
   const [group, setGroup] = useState<EditorGroup>('essential')
   // modelos: começa nos do próprio evento, mas qualquer estilo do site pode ser usado
-  const [modelFilter, setModelFilter] = useState<string>(invite.category)
+  const [modelFilter, setModelFilter] = useState<string>('all')
   /** Depois de pago, nomes, data e modelo ficam como foram enviados (decisão do Hugo, 15/dez) */
   const locked = invite.paid
   const c = draft.content
@@ -140,7 +140,9 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
     const sec = PREVIEW_SECTION[key] ?? key
     if (sec) setFocus((f) => (f?.sec === sec ? f : { sec, n: (f?.n ?? 0) + 1 }))
   }
-  const models = modelFilter === 'all' ? templates : templates.filter((m) => m.category === modelFilter)
+  const models = modelFilter === 'all' ? readyTemplates : templatesByCategory(modelFilter)
+  // só há o que escolher se existir outro modelo pronto além do que o convite já usa
+  const canSwitchModel = readyTemplates.some((m) => m.id !== invite.templateId)
   const musicMb = Math.round(backend.musicMaxBytes / (1024 * 1024))
   const match = (title: string) => !query || title.toLowerCase().includes(query.toLowerCase())
   const sec = (key: string) => t(`editor.sections.${key}`)
@@ -258,7 +260,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'theme',
       render: () => (
         <>
-          {locked ? (
+          {!canSwitchModel ? null : locked ? (
             <div className="fld">
               <span className="fld__label">{t('wizard.model.model')}</span>
               <p className="fld__hint">{t('editor.theme.modelLocked')}</p>
@@ -266,14 +268,18 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           ) : (
             <div className="fld">
               <span className="fld__label">{t('wizard.model.model')}</span>
-              <p className="fld__hint">{t('editor.theme.modelsHint')}</p>
-              <div className="chips__row ed-models__filter" role="group" aria-label={t('wizard.model.event')}>
-                {['all', ...eventCategories.map((e) => e.id)].map((id) => (
-                  <button key={id} type="button" className={`chip ${modelFilter === id ? 'is-on' : ''}`} aria-pressed={modelFilter === id} onClick={() => setModelFilter(id)}>
-                    {id === 'all' ? t('editor.theme.all') : t(`events.${id}`)}
-                  </button>
-                ))}
-              </div>
+              {readyTemplates.length > 1 && (
+                <>
+                  <p className="fld__hint">{t('editor.theme.modelsHint')}</p>
+                  <div className="chips__row ed-models__filter" role="group" aria-label={t('wizard.model.event')}>
+                    {['all', ...eventCategories.filter((e) => templatesByCategory(e.id).length).map((e) => e.id)].map((id) => (
+                      <button key={id} type="button" className={`chip ${modelFilter === id ? 'is-on' : ''}`} aria-pressed={modelFilter === id} onClick={() => setModelFilter(id)}>
+                        {id === 'all' ? t('editor.theme.all') : t(`events.${id}`)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               <div className="wiz__models wiz__models--small">
                 {models.map((m) => (
                   <button

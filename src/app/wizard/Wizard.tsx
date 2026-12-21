@@ -314,6 +314,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
                   <button
                     key={cat.id}
                     type="button"
+                    disabled={!templatesByCategory(cat.id).length}
                     className={`chip ${draft.category === cat.id ? 'is-on' : ''}`}
                     aria-pressed={draft.category === cat.id}
                     onClick={() => {
@@ -322,13 +323,14 @@ export function Wizard({ template, category }: { template?: string; category?: s
                     }}
                   >
                     {t(`events.${cat.id}`)}
+                    {!templatesByCategory(cat.id).length && <span className="chip__count">{t('site.events.soon')}</span>}
                   </button>
                 ))}
               </div>
             </fieldset>
             <div className="fld">
               <span className="fld__label">{t('wizard.model.model')}</span>
-              <p className="fld__hint">{t('wizard.model.modelHint')}</p>
+              {models.length > 1 && <p className="fld__hint">{t('wizard.model.modelHint')}</p>}
               <div className="wiz__models" role="radiogroup" aria-label={t('wizard.model.model')}>
                 {models.map((m) => (
                   <button
@@ -405,7 +407,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
           <div className="wiz__body">
             <p className="fld__hint">{t('wizard.extras.optional')}</p>
             <div className="wiz__extras">
-              {!draft.pickModel && (
+              {!draft.pickModel && models.length > 1 && (
                 <Panel title={t('wizard.extras.model')} onToggle={extra('modelo')}>
                   <div className="fld">
                     <span className="fld__label">{t('wizard.model.model')}</span>

@@ -47,10 +47,10 @@ export function ModelsPage({ category, initialStyle }: Props) {
           <span className="script flow__script">{tx(category.title, lang)}</span>
         </Slotted>
       }
-      lead={t('site.flow.models.lead')}
+      lead={all.length ? t('site.flow.models.lead') : undefined}
       docTitle={eyebrow.charAt(0).toLocaleUpperCase(lang) + eyebrow.slice(1)}
     >
-      <PriceAll className="models__price" />
+      {all.length > 0 && <PriceAll className="models__price" />}
       {/* com poucos modelos, filtros só atrapalham: aparecem quando o catálogo crescer */}
       {all.length >= FILTERS_FROM && (
         <div className="filters" role="group" aria-label={t('site.flow.models.filter')}>
@@ -68,7 +68,7 @@ export function ModelsPage({ category, initialStyle }: Props) {
         </div>
       )}
 
-      <p className="flow__count" aria-live="polite">
+      <p className="flow__count" aria-live="polite" hidden={all.length === 0}>
         {list.length === 1 ? t('site.flow.models.foundOne') : t('site.flow.models.foundOther', { n: list.length })}
       </p>
 
@@ -80,6 +80,14 @@ export function ModelsPage({ category, initialStyle }: Props) {
             </li>
           ))}
         </ul>
+      ) : all.length === 0 ? (
+        <div className="flow__empty">
+          <span className="badge">{t('site.events.soon')}</span>
+          <p>{t('site.flow.models.soon', { event: phrase })}</p>
+          <a href={paths.events()} className="btn">
+            {t('site.flow.models.back')}
+          </a>
+        </div>
       ) : (
         <div className="flow__empty">
           <p>{t('site.flow.models.empty', { event: phrase })}</p>
@@ -89,9 +97,7 @@ export function ModelsPage({ category, initialStyle }: Props) {
         </div>
       )}
 
-      <p className="gallery__note flow__note">
-        <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
-      </p>
+      {all.length > 0 && <p className="gallery__note flow__note">{t('site.gallery.note')}</p>}
 
       <InvitePreviewDialog
         items={list}

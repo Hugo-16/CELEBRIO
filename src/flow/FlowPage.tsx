@@ -1,5 +1,5 @@
 import { findCategory } from '../content/events'
-import { findTemplate } from '../content/templates'
+import { findReadyTemplate } from '../content/templates'
 import { useT } from '../i18n'
 import { paths, type Route } from '../lib/router'
 import { DetailPage } from './DetailPage'
@@ -19,7 +19,7 @@ export function FlowPage({ route }: { route: Extract<Route, { name: 'events' | '
 
   if (route.name === 'models') return <ModelsPage key={category.id} category={category} initialStyle={route.style} />
 
-  const template = findTemplate(route.template)
+  const template = findReadyTemplate(route.template)
   if (!template || template.category !== category.id) return <NotFound category={category.id} />
 
   return <DetailPage category={category} template={template} />

@@ -122,6 +122,25 @@
   transform: translateX(4px);
 }
 
+/* evento ainda sem convite pronto: não leva a lugar nenhum */
+.ecard--soon {
+  border-style: dashed;
+  background: transparent;
+}
+.ecard--soon:hover {
+  transform: none;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.ecard--soon .ecard__motif,
+.ecard--soon:hover .ecard__motif {
+  opacity: 0.45;
+  transform: none;
+}
+.ecard--soon .ecard__cta {
+  color: var(--ink-soft);
+}
+
 /* Seção da página inicial */
 .events-section {
   background-color: var(--cream);

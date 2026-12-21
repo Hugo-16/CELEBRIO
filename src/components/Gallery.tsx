@@ -12,8 +12,8 @@ import { FoldTitle } from './FoldTitle'
 import { PriceAll } from './PriceAll'
 import './Gallery.css'
 
-/** abas: os destaques (os mais bonitos) e cada evento que já tem modelos */
-const TABS = ['destaques', ...eventCategories.filter((c) => templatesByCategory(c.id).length).map((c) => c.id)]
+/** abas: os destaques (quando há mais de um modelo) e cada evento; sem modelo pronto, a aba mostra "Em breve" */
+const TABS = [...(showcaseTemplates.length > 1 ? ['destaques'] : []), ...eventCategories.map((c) => c.id)]
 
 /**
  * Os convites logo abaixo do topo: abas por evento, toque para ver de perto e
@@ -21,7 +21,7 @@ const TABS = ['destaques', ...eventCategories.filter((c) => templatesByCategory(
  */
 export function Gallery() {
   const [index, setIndex] = useState<number | null>(null)
-  const [tab, setTab] = useState('destaques')
+  const [tab, setTab] = useState(TABS[0])
   const t = useT()
   const { lang } = useLang()
   const items = tab === 'destaques' ? showcaseTemplates : templatesByCategory(tab)
@@ -55,7 +55,16 @@ export function Gallery() {
         </div>
       </div>
 
-      <ul className="gallery__list" role="list" key={tab}>
+      {items.length === 0 && (
+        <div className="container">
+          <div className="gallery__soon" role="status">
+            <span className="badge">{t('site.events.soon')}</span>
+            <p>{t('site.flow.models.soon', { event: tx(findCategory(tab)?.phrase, lang) })}</p>
+          </div>
+        </div>
+      )}
+
+      <ul className={`gallery__list ${items.length < 3 ? 'gallery__list--few' : ''}`} role="list" key={tab} hidden={items.length === 0}>
         {items.map((tpl, i) => (
           <li key={tpl.id} className="gallery__item" data-reveal>
             <button type="button" className="gcard" onClick={() => setIndex(i)} aria-haspopup="dialog" style={{ '--backdrop': themes[tpl.theme].backdrop } as CSSProperties}>
@@ -91,11 +100,11 @@ export function Gallery() {
         ))}
       </ul>
 
-      <div className="container">
-        <p className="gallery__note">
-          <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
-        </p>
-      </div>
+      {items.length > 0 && (
+        <div className="container">
+          <p className={`gallery__note ${items.length < 3 ? 'gallery__note--center' : ''}`}>{t('site.gallery.note')}</p>
+        </div>
+      )}
 
       <InvitePreviewDialog
         items={items}

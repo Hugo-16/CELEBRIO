@@ -92,13 +92,15 @@ export function DetailPage({ category, template: tpl }: Props) {
               {t('site.flow.detail.continue')}
               <ArrowRight />
             </a>
-            <a href={paths.models(category.id)} className="btn">
-              {t('site.flow.detail.others')}
-            </a>
+            {others.length > 0 && (
+              <a href={paths.models(category.id)} className="btn">
+                {t('site.flow.detail.others')}
+              </a>
+            )}
           </div>
 
           <p className="gallery__note">
-            <span className="badge">{t('site.gallery.badge')}</span> {t('site.gallery.note')}
+            {t('site.gallery.note')}
           </p>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { Ornament } from './Ornament'
 import { ArrowRight } from './Icons'
 import './EventGrid.css'
 
-/** Cartões das categorias de evento. Cada cartão leva aos modelos daquela categoria. */
+/** Cartões das categorias de evento. Cada cartão leva aos modelos daquela categoria; sem modelo pronto, só avisa "Em breve". */
 export function EventGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const Title = headingLevel === 2 ? 'h2' : 'h3'
   const t = useT()
@@ -15,9 +15,10 @@ export function EventGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
     <ul className="events" role="list">
       {eventCategories.map((c, i) => {
         const count = templatesByCategory(c.id).length
+        const Card = count ? 'a' : 'div'
         return (
           <li key={c.id} className="events__item" data-reveal>
-            <a href={paths.models(c.id)} className={`ecard ecard--${i % 2 ? 'indigo' : 'wine'}`}>
+            <Card {...(count ? { href: paths.models(c.id) } : {})} className={`ecard ecard--${i % 2 ? 'indigo' : 'wine'} ${count ? '' : 'ecard--soon'}`}>
               <span className="ecard__art" aria-hidden="true">
                 <Ornament type={c.motif} className="ecard__motif" />
               </span>
@@ -25,11 +26,11 @@ export function EventGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
                 <Title className="ecard__name">{tx(c.name, lang)}</Title>
                 <span className="ecard__tagline">{tx(c.tagline, lang)}</span>
                 <span className="ecard__cta">
-                  {count === 1 ? t('site.events.countOne') : t('site.events.countOther', { n: count })}
-                  <ArrowRight />
+                  {count === 0 ? t('site.events.soon') : count === 1 ? t('site.events.countOne') : t('site.events.countOther', { n: count })}
+                  {count > 0 && <ArrowRight />}
                 </span>
               </span>
-            </a>
+            </Card>
           </li>
         )
       })}

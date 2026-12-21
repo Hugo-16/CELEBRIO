@@ -236,7 +236,7 @@ const dict: DeepPartial<DictApp> = {
       languages: 'Idiomas y traducciones',
       music: 'Música',
       typography: 'Fuentes y colores',
-      theme: 'Diseño, colores y sobre',
+      theme: 'Colores y sobre',
       decor: 'Decoraciones y logotipo',
       cover: 'Portada',
       order: 'Ordenar y ocultar secciones',

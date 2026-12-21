@@ -7,9 +7,13 @@
  * datas e locais são dados de exemplo.
  *
  * Para cadastrar um novo modelo, acrescente um objeto à lista `templates`
- * com o `category` de uma categoria de content/events.ts. Ele aparece
- * automaticamente na etapa "Escolha o modelo", nos filtros e na página de
- * detalhes (#/convites/<categoria>/<id>).
+ * com o `category` de uma categoria de content/events.ts e `ready: true`.
+ * Ele aparece automaticamente na página inicial, na etapa "Escolha o modelo"
+ * e na página de detalhes (#/convites/<categoria>/<id>). Cada evento tem
+ * modelos exclusivos.
+ *
+ * Modelos sem `ready` ficam fora do site, mas continuam na lista para que os
+ * convites já criados com eles sigam abrindo.
  */
 import { getLang, tx, type Lang, type Text } from '../i18n'
 import { styleLabel, type InviteStyle } from './events'
@@ -164,6 +168,8 @@ export type InviteTemplate = {
   title: Text
   /** id da categoria em content/events.ts */
   category: string
+  /** pronto para ser escolhido no site; sem isto o modelo fica guardado, sem aparecer */
+  ready?: boolean
   /** o primeiro estilo é o principal */
   styles: InviteStyle[]
   description: Text
@@ -242,6 +248,7 @@ export const templates: InviteTemplate[] = [
       fr: 'Nœud de Satin',
     },
     category: 'casamento',
+    ready: true,
     styles: ['classico', 'luxuoso', 'floral'],
     description: {
       'pt-BR': 'Papel marfim com relevo, um laço de cetim vinho que se desfaz e abas que se abrem para flores em aquarela.',
@@ -2177,17 +2184,24 @@ export const templates: InviteTemplate[] = [
   },
 ]
 
-/** Modelos exibidos na vitrine da página inicial: um de cada tipo de celebração */
-/** destaques da página inicial: um de cada evento, começando pelo Laço de Cetim */
+/** destaques da página inicial: um de cada evento, começando pelo Laço de Cetim (só entram os prontos) */
 export const showcaseTemplateIds = ['laco-cetim', 'nuvem', 'baloes', 'capelo', 'pomba']
 
+/** qualquer modelo da lista, pronto ou não (convites antigos podem usar um que saiu do site) */
 export const findTemplate = (id: string | undefined) => templates.find((t) => t.id === id)
 
-export const templatesByCategory = (categoryId: string) => templates.filter((t) => t.category === categoryId)
+/** modelos que podem ser escolhidos hoje */
+export const readyTemplates = templates.filter((t) => t.ready)
+
+/** modelos prontos de um evento; vazio = "em breve" */
+export const templatesByCategory = (categoryId: string) => readyTemplates.filter((t) => t.category === categoryId)
+
+/** modelo que ainda pode ser escolhido (pronto) */
+export const findReadyTemplate = (id: string | undefined) => readyTemplates.find((t) => t.id === id)
 
 export const showcaseTemplates = showcaseTemplateIds
   .map((id) => findTemplate(id))
-  .filter((t): t is InviteTemplate => Boolean(t))
+  .filter((t): t is InviteTemplate => Boolean(t?.ready))
 
 /** "Romântico · Floral" */
 export const styleSummary = (t: InviteTemplate) => t.styles.map((s) => styleLabel(s)).join(' · ')
