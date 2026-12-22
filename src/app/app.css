@@ -235,10 +235,6 @@
 .livephone .iv__top {
   padding-top: 2.1rem;
 }
-.livephone .iv-cover {
-  height: auto;
-  min-height: 100%;
-}
 .livephone__actions {
   display: flex;
   gap: 0.5rem;

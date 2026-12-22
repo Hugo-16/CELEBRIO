@@ -4,6 +4,7 @@ import { useLang, useT } from '../i18n'
 import { Ornament } from './Ornament'
 import { LilyDivider, RingsLine } from './Ornaments'
 import { Countdown, eventInstant } from './Countdown'
+import { PhoneScrollbar } from './PhoneScrollbar'
 import './InviteCard.css'
 
 type Props = {
@@ -44,7 +45,9 @@ export function InviteCard({ template, variant = 'card', decorative = false, cla
       className={`invite invite--${variant} invite--${template.ornament} invite--frame-${template.frame} ${second ? '' : 'invite--single'} ${className}`}
       style={style}
       aria-hidden={decorative || undefined}
+      tabIndex={variant === 'screen' && !decorative ? 0 : undefined}
     >
+      {variant === 'screen' && !decorative && <PhoneScrollbar />}
       <div className="invite__inner">
         <div className="invite__frame" aria-hidden="true" />
         <Ornament type={template.ornament} className="invite__ornament" />
