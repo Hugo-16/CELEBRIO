@@ -626,8 +626,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           onOpened={() => setVideoOpening(false)}
         />
       )}
-      <div ref={scroller} className={`iv__scroll ${opened ? 'is-open' : ''}`}>
-        <PhoneScrollbar />
+      <div ref={scroller} className={`iv__scroll ${opened ? 'is-open' : ''}`} role="region" aria-label={names.join(' & ') || t('invite.menu.title')} tabIndex={opened ? 0 : -1}>
+        {/* só com o convite aberto: a abertura fica limpa, sem indicador de rolagem */}
+        {opened && !videoOpening && <PhoneScrollbar />}
         <div className="iv__top">
           {c.logo.mode === 'custom' ? (
             <span className="iv__mono iv__mono--logo" aria-hidden="true">

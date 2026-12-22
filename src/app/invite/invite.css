@@ -40,6 +40,10 @@
 .iv-menu__panel::-webkit-scrollbar {
   display: none;
 }
+.iv__scroll:focus-visible {
+  outline: 2px solid var(--iv-accent);
+  outline-offset: -4px;
+}
 .iv__scroll.is-open {
   opacity: 1;
   transform: none;

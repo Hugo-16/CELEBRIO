@@ -45,6 +45,7 @@ export function InviteCard({ template, variant = 'card', decorative = false, cla
       className={`invite invite--${variant} invite--${template.ornament} invite--frame-${template.frame} ${second ? '' : 'invite--single'} ${className}`}
       style={style}
       aria-hidden={decorative || undefined}
+      tabIndex={variant === 'screen' && !decorative ? 0 : undefined}
     >
       {variant === 'screen' && !decorative && <PhoneScrollbar />}
       <div className="invite__inner">

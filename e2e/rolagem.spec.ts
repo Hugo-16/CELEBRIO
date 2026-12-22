@@ -43,15 +43,32 @@ test.describe('computador', () => {
     const errors = collectErrors(page)
     await page.goto('#inicio')
     const hero = page.locator('.hero__phoneframe')
-    await hero.getByRole('button', { name: 'Pular' }).click()
     const scroll = hero.locator('.iv__scroll')
+    // convite fechado: nenhum indicador de rolagem
+    await expect(hero.locator('.vopen__tap')).toBeVisible()
+    await expect(hero.locator('.pbar')).toHaveCount(0)
+    await hero.getByRole('button', { name: 'Pular' }).click()
     await expect(hero.locator('.vopen')).toHaveCount(0)
+    await expect(hero.locator('.pbar')).toBeAttached()
     await expect(scroll).toHaveClass(/is-open/)
     const pageTop = await page.evaluate(() => window.scrollY)
 
     await scroll.hover()
     await page.mouse.wheel(0, 400)
     await expect.poll(async () => (await state(scroll)).top).toBeGreaterThan(300)
+
+    // sem roda nem toque: clicar abaixo do indicador e usar o teclado
+    const top = async () => (await state(scroll)).top
+    let last = await top()
+    const track = (await scroll.locator('.pbar__track').boundingBox())!
+    await page.mouse.click(track.x + track.width / 2, track.y + track.height - 4)
+    await expect.poll(top).toBeGreaterThan(last + 300)
+    await page.waitForTimeout(600)
+    last = await top()
+    await scroll.focus()
+    await page.keyboard.press('PageDown')
+    await expect.poll(top).toBeGreaterThan(last + 200)
+    await page.waitForTimeout(600)
 
     // arrastar o traço até embaixo leva ao fim do convite
     const thumb = (await scroll.locator('.pbar__thumb').boundingBox())!
@@ -63,6 +80,11 @@ test.describe('computador', () => {
     expect(end.room - end.top).toBeLessThan(2)
     await expect(scroll.locator('.iv-foot__brand')).toBeInViewport()
     expect(await page.evaluate(() => window.scrollY)).toBe(pageTop)
+
+    // rever a abertura fecha o convite: a barra some de novo
+    await hero.getByRole('button', { name: 'Ver a abertura de novo' }).first().click()
+    await expect(hero.locator('.vopen__tap')).toBeVisible()
+    await expect(hero.locator('.pbar')).toHaveCount(0)
 
     // cartão do modelo: o mesmo convite, reduzido
     const card = page.locator('.gcard__phone').first()

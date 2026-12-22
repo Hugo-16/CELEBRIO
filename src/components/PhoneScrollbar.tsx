@@ -7,8 +7,9 @@ const MIN_THUMB = 36
 /**
  * Barra de rolagem fina do convite, por cima do conteúdo (a nativa tomava um
  * pedaço da largura da tela). É o primeiro filho do elemento que rola: assim a
- * roda do mouse e o dedo continuam funcionando em cima dela. Some quando não há
- * o que rolar. As cores vêm do convite.
+ * roda do mouse e o dedo continuam funcionando em cima dela. Quem não tem roda
+ * nem toque arrasta o indicador ou clica acima e abaixo dele. Some quando não há
+ * o que rolar.
  */
 export function PhoneScrollbar() {
   const root = useRef<HTMLDivElement>(null)
@@ -51,6 +52,14 @@ export function PhoneScrollbar() {
     }
   }, [])
 
+  /** clique fora do indicador: anda quase uma tela para aquele lado */
+  const onTrack = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || e.target !== e.currentTarget) return
+    e.preventDefault()
+    const scroller = root.current!.parentElement!
+    const down = e.clientY > thumb.current!.getBoundingClientRect().top
+    scroller.scrollBy({ top: (down ? 0.85 : -0.85) * scroller.clientHeight })
+  }
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return
     e.preventDefault()
@@ -75,7 +84,7 @@ export function PhoneScrollbar() {
 
   return (
     <div ref={root} className="pbar" aria-hidden="true">
-      <div ref={track} className="pbar__track">
+      <div ref={track} className="pbar__track" onPointerDown={onTrack}>
         <div ref={thumb} className="pbar__thumb" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       </div>
     </div>

@@ -7,6 +7,12 @@
   height: 0;
   flex: none;
   pointer-events: none;
+  animation: pbar-in 500ms ease both;
+}
+@keyframes pbar-in {
+  from {
+    opacity: 0;
+  }
 }
 .pbar[hidden] {
   display: none;
@@ -35,21 +41,21 @@
   right: 3px;
   width: 3px;
   border-radius: 999px;
-  background: var(--iv-accent, var(--inv-accent, var(--wine)));
-  box-shadow: 0 0 0 0.5px var(--iv-paper, var(--inv-paper, var(--paper)));
-  opacity: 0.45;
+  /* cinza médio: aparece no papel claro e nos fundos escuros */
+  background: rgb(140 140 144 / 0.6);
   transition:
-    opacity 200ms ease,
+    background-color 200ms ease,
     width 200ms ease;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) and (any-pointer: fine) {
+  .pbar__track,
   .pbar__thumb {
     pointer-events: auto;
   }
   .pbar__thumb:hover::before,
   .pbar.is-dragging .pbar__thumb::before {
     width: 5px;
-    opacity: 0.8;
+    background: rgb(140 140 144 / 0.9);
   }
 }
 .pbar.is-dragging .pbar__thumb {
