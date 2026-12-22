@@ -28,7 +28,7 @@
   overflow-x: hidden;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
-  /* o convite ocupa a tela inteira do celular: rola sem barra, em qualquer modelo */
+  /* a barra nativa tira largura do convite; no lugar dela, components/PhoneScrollbar */
   scrollbar-width: none;
   opacity: 0;
   transform: scale(1.04);
@@ -379,10 +379,6 @@
 .iv--art .iv__scroll {
   transform: none;
 }
-.iv--art .iv-cover {
-  min-height: 0;
-  height: 100%;
-}
 /* a barrinha do topo não pode empurrar a capa nem meio pixel */
 .iv--art .iv__top {
   box-sizing: border-box;
@@ -462,7 +458,6 @@
 /* ---------- Capa ---------- */
 .iv-cover {
   position: relative;
-  min-height: max(var(--iv-h, 100cqh), 560px);
   min-height: 100%;
   display: grid;
   place-items: center;
@@ -470,11 +465,9 @@
   text-align: center;
   padding: 5rem 1.5rem 4.5rem;
 }
-.iv--editor .iv-cover,
-.iv--preview .iv-cover,
-.iv--live .iv-cover {
-  min-height: 100%;
-  height: var(--iv-h, 100cqh);
+/* textos longos: a capa passa da altura da tela, com espaço para o "role" e a navegação */
+.iv-cover[data-tall] {
+  padding-bottom: 9rem;
 }
 .iv-cover__media {
   position: absolute;
@@ -1268,6 +1261,18 @@
   opacity: 1;
   color: var(--iv-accent);
   border-color: currentColor;
+}
+
+/* celular pequeno: as quatro partes cabem na largura */
+@container (max-width: 300px) {
+  .iv-nav {
+    padding-inline: 0.1rem;
+  }
+  .iv-nav button {
+    padding-inline: 0.2rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+  }
 }
 
 /* música: clave de sol balançando de leve quando toca; cortada no mudo */

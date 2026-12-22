@@ -108,7 +108,7 @@ export function Dashboard({ ctx }: { ctx: PanelCtx }) {
         <DeleteInvite ctx={ctx} />
       </div>
 
-      <aside className="dash__phone" inert>
+      <aside className="dash__phone">
         <LivePhone>
           <InviteView invite={invite} guest={null} lang={invite.baseLang} onLangChange={() => {}} mode="editor" />
         </LivePhone>

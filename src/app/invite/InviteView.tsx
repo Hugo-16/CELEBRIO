@@ -2,6 +2,7 @@ import { cloneElement, createContext, isValidElement, useCallback, useContext, u
 import { CornerFlourish, LilyDivider, RingsLine } from '../../components/Ornaments'
 import { Countdown, eventInstant } from '../../components/Countdown'
 import { findFont, loadFont } from '../../content/fonts'
+import { PhoneScrollbar } from '../../components/PhoneScrollbar'
 import { openingKind, openingLabel, videoOpeningOf } from './openings'
 import { InteractiveFloralCurtain } from '../../components/floral-curtain/InteractiveFloralCurtain'
 import { FloralMonogram } from '../../components/floral-curtain/FloralMonogram'
@@ -141,16 +142,20 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     } else if (opened) setLocalReplay((r) => r + 1)
   }, [openingKey, mode, kind, opened])
 
-  // altura real da tela do convite (a capa ocupa exatamente essa altura). O 100cqh
-  // não serve: o contêiner só mede a largura, então ele cai na altura da janela, e
-  // dentro de um celular de prévia a capa ficava maior que a abertura em vídeo.
+  // capa com muito texto: reserva o lugar do "role" e, se não couber na tela, cresce, sem cortar nada
   useLayoutEffect(() => {
     const el = scroller.current
     if (!el) return
-    const set = () => el.style.setProperty('--iv-h', `${el.clientHeight}px`)
+    const content = el.querySelector<HTMLElement>('.iv-cover__content')!
+    const set = () => {
+      // altura que sobra para o texto centralizado sem encostar no "role" (em rem, das medidas do CSS)
+      const pads = 15.3 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      content.parentElement!.toggleAttribute('data-tall', content.offsetHeight + pads > el.clientHeight)
+    }
     set()
     const ro = new ResizeObserver(set)
     ro.observe(el)
+    ro.observe(content)
     return () => ro.disconnect()
   }, [])
 
@@ -622,6 +627,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         />
       )}
       <div ref={scroller} className={`iv__scroll ${opened ? 'is-open' : ''}`}>
+        <PhoneScrollbar />
         <div className="iv__top">
           {c.logo.mode === 'custom' ? (
             <span className="iv__mono iv__mono--logo" aria-hidden="true">
