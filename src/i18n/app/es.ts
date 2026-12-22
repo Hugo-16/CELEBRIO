@@ -64,7 +64,7 @@ const dict: DeepPartial<DictApp> = {
     stepsNav: 'Pasos de la invitación',
     music: {
       empty: 'Todavía no elegiste ninguna canción. Sin música, la invitación se abre en silencio.',
-      tip: 'La música empieza con el toque que abre la invitación. En la esquina aparece una clave de sol: al tocarla, el invitado silencia la música y la clave aparece tachada.',
+      tip: 'La música empieza con el toque que abre el sobre. En la esquina aparece una clave de sol: al tocarla, el invitado silencia la música y la clave aparece tachada.',
     },
     missing: 'Falta completar el paso «{step}» antes de guardar.',
     style: {
@@ -108,6 +108,8 @@ const dict: DeepPartial<DictApp> = {
       event: 'Tipo de celebración',
       model: 'Diseño',
       modelHint: 'Puedes cambiarlo en cualquier momento desde el panel.',
+      envelope: 'Sobre de apertura',
+      envelopeColor: 'Color del sobre',
       tip: 'Esto es solo el comienzo. En el panel puedes agregar fotos, música, los textos de cada sección, el programa, preguntas y mucho más.',
     },
     people: {
@@ -154,6 +156,8 @@ const dict: DeepPartial<DictApp> = {
   },
   opening: {
     choose: 'Elige la apertura',
+    envelope: 'Sobre',
+    envelopeText: 'El sobre se abre y la tarjeta sube.',
     videoText: 'El lazo cae y las solapas se abren.',
     wisteria: 'Cortina de glicinas',
     wisteriaText: 'Flores que se mecen al tocarlas y se abren.',
@@ -166,6 +170,8 @@ const dict: DeepPartial<DictApp> = {
     textPh: 'Ej.: Nuestro gran día',
   },
   envelope: {
+    style: { ribbon: 'Con lazo', seal: 'Con sello de lacre', plain: 'Liso', none: 'Sin apertura' },
+    color: { cream: 'Crema', indigo: 'Índigo', wine: 'Vino' },
     mark: { initials: 'Iniciales', names: 'Nombres', custom: 'Otro texto', none: 'Nada' },
   },
   palette: { creme: 'Crema', champanhe: 'Champán', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vino', marfim: 'Marfil' },

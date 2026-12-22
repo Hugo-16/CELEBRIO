@@ -64,7 +64,7 @@ const dict: DeepPartial<DictApp> = {
     stepsNav: 'Invitation steps',
     music: {
       empty: 'No song chosen yet. Without music, the invitation opens in silence.',
-      tip: 'The music starts with the tap that opens the invitation. A treble clef shows in the corner of the invitation: tapping it mutes the music and the clef appears crossed out.',
+      tip: 'The music starts with the tap that opens the envelope. A treble clef shows in the corner of the invitation: tapping it mutes the music and the clef appears crossed out.',
     },
     missing: 'Please complete the “{step}” step before saving.',
     style: {
@@ -108,6 +108,8 @@ const dict: DeepPartial<DictApp> = {
       event: 'Type of celebration',
       model: 'Design',
       modelHint: 'You can change it anytime from your dashboard.',
+      envelope: 'Opening envelope',
+      envelopeColor: 'Envelope color',
       tip: 'This is just the beginning. In your dashboard you can add photos, music, text for each section, a schedule, questions and much more.',
     },
     people: {
@@ -154,6 +156,8 @@ const dict: DeepPartial<DictApp> = {
   },
   opening: {
     choose: 'Choose the opening',
+    envelope: 'Envelope',
+    envelopeText: 'The envelope opens and the card rises.',
     videoText: 'The bow falls and the panels open.',
     wisteria: 'Wisteria curtain',
     wisteriaText: 'Flowers that sway at a touch, then part.',
@@ -166,6 +170,8 @@ const dict: DeepPartial<DictApp> = {
     textPh: 'E.g. Our big day',
   },
   envelope: {
+    style: { ribbon: 'With ribbon', seal: 'With wax seal', plain: 'Plain', none: 'No opening' },
+    color: { cream: 'Cream', indigo: 'Indigo', wine: 'Burgundy' },
     mark: { initials: 'Initials', names: 'Names', custom: 'Other text', none: 'Nothing' },
   },
   palette: { creme: 'Cream', champanhe: 'Champagne', porcelana: 'Porcelain', indigo: 'Indigo', vinho: 'Burgundy', marfim: 'Ivory' },

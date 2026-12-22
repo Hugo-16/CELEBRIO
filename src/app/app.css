@@ -3002,16 +3002,9 @@
   box-shadow: 0 0 0 1px var(--wine);
 }
 .opn__img {
-  display: block;
-  overflow: hidden;
   aspect-ratio: 9 / 13;
   border-radius: 9px;
   background: var(--cream-200) center / cover no-repeat;
-}
-.opn__img > .invite {
-  height: 100%;
-  border-radius: 0;
-  box-shadow: none;
 }
 .opn__title {
   margin-top: 0.25rem;

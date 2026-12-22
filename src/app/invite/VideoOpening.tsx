@@ -4,9 +4,7 @@ import { useRibbonTint } from './ribbonTint'
 import type { TemplateArt } from '../../content/templates'
 
 type Props = {
-  opening: TemplateArt['opening']
-  /** a capa do convite é o próprio fim da abertura: a troca não aparece. Senão, dissolve para a capa */
-  seamless: boolean
+  art: TemplateArt
   /** texto do cartãozinho do convite fechado (nomes ou iniciais); vazio = nada */
   label: string
   /** cor do laço (HEX); vazio = a do vídeo */
@@ -83,7 +81,7 @@ function labelAt(track: TemplateArt['opening']['label'], fps: number, time: numb
 }
 
 /**
- * Abertura em vídeo (Laço de Cetim), usada em qualquer modelo de convite.
+ * Abertura em vídeo dos modelos com arte própria (ex.: Laço de Cetim).
  *
  * 1. Mostra o primeiro quadro com os nomes no cartãozinho e "toque para abrir".
  * 2. No toque, toca o vídeo (o laço cai e as abas abrem). Os nomes acompanham
@@ -91,13 +89,12 @@ function labelAt(track: TemplateArt['opening']['label'], fps: number, time: numb
  * 3. No fim, troca o vídeo pela mesma imagem em alta resolução (alinhada pixel
  *    a pixel) e aproxima até a região que é a própria capa do convite. Como a
  *    capa é recortada dessa mesma imagem, a passagem para o convite não aparece.
- *    Nos modelos com outra capa (`seamless` falso), dissolve para ela durante a
- *    aproximação.
  *
  * O vídeo é 9:16 e cobre a tela (como object-fit: cover); o "palco" tem o
  * tamanho do vídeo, e tudo dentro dele usa as medidas do quadro.
  */
-export function VideoOpening({ opening: o, seamless, label, ribbon = '', tapLabel, skipLabel, onReveal, onDone }: Props) {
+export function VideoOpening({ art, label, ribbon = '', tapLabel, skipLabel, onReveal, onDone }: Props) {
+  const o = art.opening
   const { width: FW, height: FH, fps } = o.frame
   const base = o.label[0]
   const root = useRef<HTMLDivElement>(null)
@@ -181,18 +178,14 @@ export function VideoOpening({ opening: o, seamless, label, ribbon = '', tapLabe
       onReveal()
       gsap.to(el, {
         opacity: 0,
-        duration: seamless ? 0.5 : 0.9,
-        delay: seamless ? 0.8 : 0,
+        duration: 0.5,
+        delay: 0.8,
         ease: 'none',
         onComplete: () => {
           step.current = 'done'
           onDone()
         },
       })
-    }
-    if (fast && !seamless) {
-      end()
-      return
     }
     if (fast || prefersReducedMotion()) {
       // pulando: mostra direto o fim (a capa), sem o filme
@@ -203,10 +196,9 @@ export function VideoOpening({ opening: o, seamless, label, ribbon = '', tapLabe
       return
     }
     tl.current = gsap
-      .timeline(seamless ? { onComplete: end } : {})
+      .timeline({ onComplete: end })
       .to(q('.vopen__hd'), { opacity: 1, duration: 0.5, ease: 'power1.inOut' }, 0)
       .to(stage.current, { scale: zoom.scale, duration: 2, ease: 'power2.inOut' }, 0)
-    if (!seamless) tl.current.call(end, undefined, 1)
   }
 
   const start = () => {
@@ -228,7 +220,7 @@ export function VideoOpening({ opening: o, seamless, label, ribbon = '', tapLabe
   }
 
   return (
-    <div ref={root} className={`vopen ${started ? 'is-started' : ''} ${tint === 'pending' ? 'is-tinting' : ''}`} data-tint={tint} style={{ '--vopen-poster': `url(${o.poster})`, '--vopen-ink': o.ink } as CSSProperties}>
+    <div ref={root} className={`vopen ${started ? 'is-started' : ''} ${tint === 'pending' ? 'is-tinting' : ''}`} data-tint={tint} style={{ '--vopen-poster': `url(${o.poster})` } as CSSProperties}>
       <div ref={stage} className="vopen__stage" style={{ transformOrigin: zoom.origin }}>
         <video
           ref={video}

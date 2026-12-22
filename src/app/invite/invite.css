@@ -268,7 +268,179 @@
   }
 }
 
-/* ---------- Abertura em vídeo (Laço de Cetim) ---------- */
+/* ---------- Envelope ---------- */
+.ienv {
+  --env: var(--cream);
+  --env-dark: color-mix(in srgb, var(--cream) 82%, var(--wine));
+  --env-mark: var(--wine);
+  --env-mark-ink: var(--cream);
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--iv-paper) 70%, #fff), var(--iv-backdrop));
+}
+.ienv--indigo {
+  --env: var(--indigo);
+  --env-dark: var(--indigo-700);
+  --env-mark: var(--cream);
+  --env-mark-ink: var(--indigo);
+}
+.ienv--wine {
+  --env: var(--wine);
+  --env-dark: var(--wine-700);
+  --env-mark: var(--cream);
+  --env-mark-ink: var(--wine);
+}
+.ienv__stage {
+  all: unset;
+  display: grid;
+  justify-items: center;
+  gap: 1.4rem;
+  cursor: pointer;
+  perspective: 900px;
+}
+.ienv__stage:focus-visible .ienv__body {
+  outline: 2px solid var(--iv-accent);
+  outline-offset: 6px;
+}
+.ienv__body {
+  position: relative;
+  width: min(78cqw, 340px);
+  aspect-ratio: 1.45;
+  transform-style: preserve-3d;
+  animation: ienv-float 3.6s ease-in-out infinite;
+}
+@keyframes ienv-float {
+  50% {
+    transform: translateY(-6px) rotate(-0.4deg);
+  }
+}
+.ienv__back,
+.ienv__pocket,
+.ienv__flap {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+.ienv__back {
+  background: var(--env-dark);
+  box-shadow: 0 30px 60px -24px rgba(20, 20, 40, 0.45);
+}
+.ienv__card {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 8%;
+  height: 84%;
+  z-index: 1;
+  background: var(--paper);
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  display: grid;
+  place-items: center;
+}
+.ienv__card-line {
+  width: 40%;
+  height: 1px;
+  background: var(--gold);
+  box-shadow:
+    0 -10px 0 var(--gold),
+    0 10px 0 var(--gold);
+  opacity: 0.6;
+}
+.ienv__pocket {
+  z-index: 2;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--env) 92%, #000), var(--env) 40%);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.ienv__flap {
+  z-index: 3;
+  height: 58%;
+  transform-origin: top center;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--env) 94%, #fff), var(--env));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+}
+.ienv__ribbon {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: calc(50% - 9px);
+  height: 18px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 90%, var(--gold)), var(--paper) 45%, color-mix(in srgb, var(--paper) 80%, var(--gold)));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+.ienv__mark {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  translate: -50% -42%;
+  display: grid;
+  place-items: center;
+  min-width: 4.2rem;
+  height: 4.2rem;
+  padding: 0 0.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--env-mark) 80%, #fff), var(--env-mark) 60%);
+  color: var(--env-mark-ink);
+  font: 400 1.7rem/1 var(--font-script);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--env-mark) 75%, #000) inset,
+    0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.ienv--ribbon .ienv__mark {
+  translate: -50% -50%;
+  border-radius: 46% / 50%;
+  background: var(--paper);
+  color: var(--wine);
+  box-shadow:
+    0 0 0 1px var(--gold) inset,
+    0 0 0 4px var(--paper) inset,
+    0 0 0 5px var(--gold) inset,
+    0 3px 8px rgba(0, 0, 0, 0.18);
+}
+.ienv__mark--names {
+  border-radius: 999px;
+  font-size: 1.15rem;
+  height: 3rem;
+}
+.ienv__mark--plain {
+  background: none;
+  box-shadow: none;
+  color: var(--env-mark-ink);
+  translate: -50% 30%;
+}
+.ienv__hint {
+  font: 500 0.74rem/1 var(--iv-sans);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--iv-ink);
+  opacity: 0.75;
+  animation: ienv-hint 2.2s ease-in-out infinite;
+}
+@keyframes ienv-hint {
+  50% {
+    opacity: 0.35;
+  }
+}
+.ienv__skip {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  background: color-mix(in srgb, var(--iv-ink) 70%, transparent);
+  color: var(--iv-paper);
+  font: 600 0.75rem/1 var(--iv-sans);
+  cursor: pointer;
+}
+
+/* ---------- Abertura em vídeo (modelos com arte própria, ex.: Laço de Cetim) ---------- */
 .vopen {
   position: absolute;
   inset: 0;
@@ -335,7 +507,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%) scale(var(--sx, 1), var(--sy, 1));
-  color: var(--vopen-ink);
+  color: var(--iv-accent);
   font-family: var(--iv-script);
   font-weight: 400;
   line-height: 1;
@@ -358,13 +530,8 @@
   font: 500 0.74rem/1 var(--iv-sans);
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--vopen-ink);
-  animation: vopen-hint 2.2s ease-in-out infinite;
-}
-@keyframes vopen-hint {
-  50% {
-    opacity: 0.35;
-  }
+  color: var(--iv-accent);
+  animation: ienv-hint 2.2s ease-in-out infinite;
 }
 .vopen__skip {
   position: absolute;
@@ -1421,7 +1588,7 @@
 }
 
 /* fonte e cor escolhidas pelo casal (vêm por variáveis no estilo do .iv) */
-.iv--tf-names :is(.iv-cover__names, .iv-menu__names, .vopen__label span) {
+.iv--tf-names :is(.iv-cover__names, .iv-menu__names, .vopen__label span, .ienv__mark--names) {
   font-family: var(--iv-names-font);
 }
 .iv--tc-names :is(.iv-cover__names, .iv-cover__amp, .iv-menu__names, .iv-foot__names) {
@@ -1671,8 +1838,9 @@
     inset 0 0 0 11px color-mix(in srgb, var(--iv-accent) 30%, transparent);
 }
 
-/* luz suave ao abrir o convite */
-.vopen::after {
+/* luz suave ao abrir o envelope */
+.vopen::after,
+.ienv::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1680,12 +1848,12 @@
   pointer-events: none;
   opacity: 0;
 }
-.iv--glow-warm .vopen.is-started::after {
+.iv--glow-warm :is(.vopen.is-started, .ienv.is-opening)::after {
   background: radial-gradient(circle at 50% 42%, rgb(255 214 150 / 0.75), rgb(255 190 120 / 0.2) 40%, transparent 70%);
   mix-blend-mode: screen;
   animation: iv-glow 2.6s ease-out forwards;
 }
-.iv--glow-cool .vopen.is-started::after {
+.iv--glow-cool :is(.vopen.is-started, .ienv.is-opening)::after {
   background: radial-gradient(circle at 50% 42%, rgb(205 225 255 / 0.75), rgb(170 200 255 / 0.2) 40%, transparent 70%);
   mix-blend-mode: screen;
   animation: iv-glow 2.6s ease-out forwards;
@@ -1702,8 +1870,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .iv--glow-warm .vopen.is-started::after,
-  .iv--glow-cool .vopen.is-started::after {
+  .iv--glow-warm :is(.vopen.is-started, .ienv.is-opening)::after,
+  .iv--glow-cool :is(.vopen.is-started, .ienv.is-opening)::after {
     animation: none;
   }
 }

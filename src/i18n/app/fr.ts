@@ -64,7 +64,7 @@ const dict: DeepPartial<DictApp> = {
     stepsNav: 'Étapes de l’invitation',
     music: {
       empty: 'Aucune musique choisie. Sans musique, l’invitation s’ouvre en silence.',
-      tip: 'La musique démarre avec le geste qui ouvre l’invitation. Une clé de sol s’affiche dans un coin : en la touchant, l’invité coupe le son et la clé apparaît barrée.',
+      tip: 'La musique démarre avec le geste qui ouvre l’enveloppe. Une clé de sol s’affiche dans un coin : en la touchant, l’invité coupe le son et la clé apparaît barrée.',
     },
     missing: 'Complétez l’étape « {step} » avant d’enregistrer.',
     style: {
@@ -108,6 +108,8 @@ const dict: DeepPartial<DictApp> = {
       event: 'Type de célébration',
       model: 'Modèle',
       modelHint: 'Vous pouvez le changer à tout moment depuis le tableau de bord.',
+      envelope: 'Enveloppe d’ouverture',
+      envelopeColor: 'Couleur de l’enveloppe',
       tip: 'Ce n’est que le début. Dans le tableau de bord, vous ajoutez photos, musique, textes de chaque section, programme, questions et bien plus.',
     },
     people: {
@@ -154,6 +156,8 @@ const dict: DeepPartial<DictApp> = {
   },
   opening: {
     choose: 'Choisissez l’ouverture',
+    envelope: 'Enveloppe',
+    envelopeText: 'L’enveloppe s’ouvre et la carte monte.',
     videoText: 'Le nœud tombe et les volets s’ouvrent.',
     wisteria: 'Rideau de glycines',
     wisteriaText: 'Des fleurs qui ondulent au toucher et s’écartent.',
@@ -166,6 +170,8 @@ const dict: DeepPartial<DictApp> = {
     textPh: 'Ex. : Notre grand jour',
   },
   envelope: {
+    style: { ribbon: 'Avec ruban', seal: 'Avec sceau de cire', plain: 'Unie', none: 'Sans ouverture' },
+    color: { cream: 'Crème', indigo: 'Indigo', wine: 'Bordeaux' },
     mark: { initials: 'Initiales', names: 'Prénoms', custom: 'Autre texte', none: 'Rien' },
   },
   palette: { creme: 'Crème', champanhe: 'Champagne', porcelana: 'Porcelaine', indigo: 'Indigo', vinho: 'Bordeaux', marfim: 'Ivoire' },

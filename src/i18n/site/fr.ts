@@ -147,7 +147,7 @@ const dict: DeepPartial<DictSite> = {
     featured: {
       eyebrow: 'Faire-part à la une',
       title: 'Un faire-part qui se dévoile',
-      lead: "Le nœud se défait, le papier apparaît et tous les détails de la célébration sont à portée de doigt.",
+      lead: "L'enveloppe s'ouvre, le papier apparaît et tous les détails de la célébration sont à portée de doigt.",
       replay: "Revoir l'ouverture",
       model: 'Modèle',
       palette: 'Palette',
