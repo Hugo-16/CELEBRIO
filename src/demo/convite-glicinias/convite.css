@@ -3,10 +3,10 @@
   --cg-tinta: #7a5828; /* dourado envelhecido */
   --cg-tinta-suave: #7a5828;
 
-  /* o cetim é o protagonista: as ondas da borda chegam à beira da tela no celular;
+  /* o cetim é o protagonista. No celular ele cabe inteiro, com uma margem verde em volta;
      nas telas largas, quem manda é a altura. A proporção do tecido nunca muda. */
   --cg-altura: max(100svh, 35rem); /* mínimo para celular deitado: aí a capa rola */
-  --cg-cetim: min(106vw, var(--cg-altura) * 0.665);
+  --cg-cetim: min(91vw, var(--cg-altura) * 0.665);
 
   --cg-suave: cubic-bezier(0.22, 0.61, 0.2, 1);
 
@@ -44,8 +44,6 @@ body {
 .cg-capa {
   position: relative;
   display: grid;
-  /* coluna fixa: o cetim passa um pouco da largura e continua centralizado */
-  grid-template: 100% / 100%;
   place-items: center;
   height: var(--cg-altura);
   overflow: hidden;
