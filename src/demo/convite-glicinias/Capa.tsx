@@ -1,18 +1,20 @@
 import { useCallback, useState, type CSSProperties } from 'react'
+import moldura from './assets/moldura.webp'
 import gliciniaDireita from './assets/glicinia-direita.webp'
 import gliciniaEsquerda from './assets/glicinia-esquerda.webp'
 import ramoDireitaPerto from './assets/ramo-direita-perto.webp'
 import ramoDireita from './assets/ramo-direita.webp'
 import ramoEsquerdaPerto from './assets/ramo-esquerda-perto.webp'
 import ramoEsquerda from './assets/ramo-esquerda.webp'
+import { Bordado } from './Bordado'
 import { Cetim } from './Cetim'
 import { convite } from './convite'
 import { Glicinia } from './Glicinia'
-import { FILETE, MOLDURA } from './moldura'
+import { MOLDURA } from './moldura'
 
 /**
  * Capa em camadas independentes, de trás para a frente:
- * pano, moldura, textos, ramos de baixo, glicínias de cima.
+ * pano, moldura, textos bordados, ramos de baixo, glicínias de cima.
  */
 export function Capa() {
   const [aberta, setAberta] = useState(false)
@@ -22,8 +24,6 @@ export function Capa() {
       <div className="cg-cetim">
         <Cetim aoAbrir={abrir} />
         <Moldura />
-        {/* a luz do relevo não pode ir junto do multiply, por isso o texto tem duas camadas */}
-        <Texto luz />
         <Texto />
       </div>
       <img className="cg-ramo cg-ramo--esquerda" src={ramoEsquerda} alt="" width={760} height={700} />
@@ -36,41 +36,48 @@ export function Capa() {
   )
 }
 
-/** arco dourado: um traço fino e um filete interno, cada um com seu brilho de relevo */
+/** fio dourado aplicado ao pano; a máscara o revela como se fosse sendo costurado */
 function Moldura() {
-  const tracos = (classe: string) => (
-    <g className={classe}>
-      {MOLDURA.map((d) => (
-        <path key={d} d={d} pathLength={1} />
-      ))}
-      <g className="cg-moldura__filete">
-        {FILETE.map((d) => (
-          <path key={d} d={d} pathLength={1} />
-        ))}
-      </g>
-    </g>
-  )
   return (
     <svg className="cg-moldura" viewBox="0 0 1248 1807" aria-hidden="true">
-      {tracos('cg-moldura__luz')}
-      {tracos('cg-moldura__ouro')}
+      <mask id="cg-costura" maskUnits="userSpaceOnUse" x="0" y="0" width="1248" height="1807">
+        {MOLDURA.map((d) => (
+          <path key={d} d={d} pathLength={1} />
+        ))}
+      </mask>
+      <image href={moldura} width="1248" height="1807" mask="url(#cg-costura)" />
     </svg>
   )
 }
 
-function Texto({ luz = false }: { luz?: boolean }) {
+function Texto() {
   const { frase, nomes, data, cidade } = convite
-  const Nomes = luz ? 'div' : 'h1'
   return (
-    <div className={`cg-texto ${luz ? 'cg-texto--luz' : ''}`} aria-hidden={luz || undefined}>
-      <p className="cg-frase">{frase}</p>
-      <Nomes className="cg-nomes" style={{ '--cg-letras': Math.max(...nomes.map((n) => n.length)) } as CSSProperties}>
-        <span className="cg-nomes__um">{nomes[0]}</span> <span className="cg-nomes__e">&amp;</span> <span className="cg-nomes__dois">{nomes[1]}</span>
-      </Nomes>
+    <div className="cg-texto">
+      <p className="cg-frase">
+        <Bordado reforco={0.1}>{frase}</Bordado>
+      </p>
+      <h1 className="cg-nomes" style={{ '--cg-letras': Math.max(...nomes.map((n) => n.length)) } as CSSProperties}>
+        <span className="cg-nomes__um">
+          <Bordado>{nomes[0]}</Bordado>
+        </span>{' '}
+        <span className="cg-nomes__e">
+          <Bordado reforco={0.08}>&amp;</Bordado>
+        </span>{' '}
+        <span className="cg-nomes__dois">
+          <Bordado>{nomes[1]}</Bordado>
+        </span>
+      </h1>
       <time className="cg-data" dateTime={data.iso}>
-        <span>{data.dia}</span> <span>{data.mes}</span> <span>{data.ano}</span>
+        {[data.dia, data.mes, data.ano].map((t) => (
+          <span key={t}>
+            <Bordado reforco={0.1}>{t}</Bordado>
+          </span>
+        ))}
       </time>
-      <p className="cg-cidade">{cidade}</p>
+      <p className="cg-cidade">
+        <Bordado reforco={0.1}>{cidade}</Bordado>
+      </p>
     </div>
   )
 }

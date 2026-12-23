@@ -2,7 +2,6 @@
 .cg {
   --cg-tinta: #38271a; /* marrom-café */
   --cg-tinta-suave: #54402f;
-  --cg-ouro: #b98f4e; /* ouro envelhecido */
 
   /* largura do cetim: quase a tela toda no celular, limitada pela altura nas telas largas */
   --cg-altura: max(100svh, 35rem); /* mínimo para celular deitado: aí a capa rola */
@@ -28,9 +27,6 @@
     --cg-esquerda: calc(var(--cg-altura) * 0.3);
     --cg-direita: calc(var(--cg-altura) * 0.41);
     --cg-ramo: calc(var(--cg-altura) * 0.6);
-  }
-  .cg-rever {
-    left: 27% !important;
   }
 }
 
@@ -99,59 +95,48 @@ body {
   width: 100%;
   height: 100%;
   overflow: visible;
-  mix-blend-mode: multiply;
 }
+/* máscara mais larga que o fio: só ela é animada */
 .cg-moldura path {
   fill: none;
-  stroke-width: 3;
+  stroke: #fff;
+  stroke-width: 54;
   stroke-dasharray: 1 1.01;
   stroke-dashoffset: 1.005;
 }
-.cg-moldura__filete path {
-  stroke-width: 1.5;
-  opacity: 0.6;
-}
-.cg-moldura__ouro {
-  stroke: var(--cg-ouro);
-}
-/* sulco: sombra macia logo abaixo do traço */
-.cg-moldura__luz {
-  stroke: rgb(120 92 58 / 0.28);
-  transform: translate(1.5px, 3px);
-}
 .is-aberta .cg-moldura path {
-  animation: cg-tracar 3.4s 2s cubic-bezier(0.5, 0.05, 0.25, 1) forwards;
-}
-.is-aberta .cg-moldura__filete path {
-  animation-delay: 2.4s;
+  animation: cg-tracar 3.6s 2s cubic-bezier(0.5, 0.05, 0.25, 1) forwards;
 }
 
 /* ── textos ── medidas em cqi = % da largura do cetim, então o texto acompanha o pano */
 .cg-texto {
   position: absolute;
-  inset: 22.5% 20% 24.7%;
+  inset: 21.5% 17% 24.7%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  mix-blend-mode: multiply;
-  opacity: 0.9;
 }
 .cg-texto > * {
   margin: 0;
 }
-/* relevo seco: um fio de luz na borda de baixo das letras */
-.cg-texto.cg-texto--luz {
-  mix-blend-mode: normal;
-  opacity: 0.55;
-  transform: translate(0.1cqi, 0.2cqi);
-  user-select: none;
+/* o texto do HTML dá o lugar; quem aparece é o bordado */
+.cg-bordado {
+  position: relative;
+  display: inline-block;
 }
-.cg-texto--luz,
-.cg-texto--luz * {
-  color: #fffaf0 !important;
-  border-color: rgb(255 250 240 / 0.7) !important;
+.cg-bordado.is-bordado {
+  color: transparent;
+}
+.cg-bordado canvas {
+  position: absolute;
+  pointer-events: none;
+}
+.cg-bordado__base {
+  display: inline-block;
+  width: 0;
+  height: 0;
 }
 .cg-frase {
   color: var(--cg-tinta-suave);
@@ -160,11 +145,11 @@ body {
   line-height: 1.2;
 }
 .cg-nomes {
-  margin-block: 5cqi 6cqi;
+  margin-block: 5.6cqi 6.8cqi;
   /* nomes longos diminuem para caber na área lisa */
-  font: 400 min(17.5cqi, 138cqi / var(--cg-letras)) / 0.86 'Allura', 'Segoe Script', cursive;
+  font: 400 min(19cqi, 150cqi / var(--cg-letras)) / 0.86 'Allura', 'Segoe Script', cursive;
 }
-.cg-nomes span {
+.cg-nomes > span {
   display: block;
 }
 .cg-nomes .cg-nomes__e {
@@ -178,10 +163,20 @@ body {
   font-size: 5.6cqi;
   line-height: 1;
 }
-.cg-data span + span {
-  margin-left: 3cqi;
-  padding-left: 3cqi;
-  border-left: 1px solid rgb(84 64 47 / 0.45);
+.cg-data > span + span {
+  position: relative;
+  margin-left: 3.4cqi;
+  padding-left: 3.4cqi;
+}
+/* divisória: um fio torcido, na mesma seda das letras */
+.cg-data > span + span::before {
+  content: '';
+  position: absolute;
+  inset: -0.06em auto -0.06em 0;
+  width: 0.34cqi;
+  border-radius: 1cqi;
+  background: repeating-linear-gradient(150deg, #3a2517 0 0.16cqi, #a07a58 0.26cqi, #5c3e29 0.42cqi);
+  box-shadow: 0.1cqi 0.2cqi 0.3cqi rgb(52 32 18 / 0.45);
 }
 .cg-cidade {
   margin-top: 3.6cqi;
@@ -191,7 +186,7 @@ body {
 
 /* entrada: sobe devagar, os nomes são revelados da esquerda para a direita */
 .cg-frase,
-.cg-nomes span,
+.cg-nomes > span,
 .cg-data,
 .cg-cidade {
   opacity: 0;
@@ -220,22 +215,6 @@ body {
 }
 .is-aberta .cg-nomes__dois {
   animation-delay: 4.6s;
-}
-
-/* provisório: só para testar a animação de novo */
-.cg-rever {
-  position: absolute;
-  bottom: max(10px, env(safe-area-inset-bottom));
-  left: 50%;
-  min-height: 44px;
-  padding: 0 16px;
-  transform: translateX(-50%);
-  border: 0;
-  border-radius: 22px;
-  background: rgb(62 65 43 / 0.45);
-  color: rgb(250 246 236 / 0.9);
-  font: italic 500 16px 'Cormorant Garamond', serif;
-  cursor: pointer;
 }
 
 /* ── ramos de baixo ── nascem fora da tela e pendem do próprio canto */
@@ -339,7 +318,7 @@ body {
   .cg-ramo {
     animation: none;
   }
-  .is-aberta :is(.cg-frase, .cg-nomes span, .cg-data, .cg-cidade) {
+  .is-aberta :is(.cg-frase, .cg-nomes > span, .cg-data, .cg-cidade) {
     animation: cg-esmaecer 600ms ease both;
     mask: none;
   }
