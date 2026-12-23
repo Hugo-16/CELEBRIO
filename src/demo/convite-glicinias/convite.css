@@ -45,6 +45,16 @@ body {
   background: url('./assets/fundo-verde.webp') center / cover;
 }
 
+/* ── cortina de abertura ── ajustes só desta página; o componente não muda */
+/* as flores somem no tempo da própria cortina: a transição de entrada atrasava isso e deixava um véu claro */
+.ifc-root[data-phase='opening'] .ifc__canvas {
+  transition: none;
+}
+/* iniciais largas, como o R, cabem dentro do medalhão */
+.ifc-monogram__letter {
+  font-size: 54px;
+}
+
 .cg-capa {
   position: relative;
   display: grid;

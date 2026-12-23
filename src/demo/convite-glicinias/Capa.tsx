@@ -15,14 +15,15 @@ import { MOLDURA } from './moldura'
 /**
  * Capa em camadas independentes, de trás para a frente:
  * pano, moldura, textos bordados, ramos de baixo, glicínias de cima.
+ * `viva`: a cortina de abertura começou a sair (liga a brisa). `revelada`: ela já saiu (o cetim se alisa).
  */
-export function Capa() {
+export function Capa({ viva, revelada }: { viva: boolean; revelada: boolean }) {
   const [aberta, setAberta] = useState(false)
   const abrir = useCallback(() => setAberta(true), [])
   return (
     <section className={`cg-capa ${aberta ? 'is-aberta' : ''}`}>
       <div className="cg-cetim">
-        <Cetim aoAbrir={abrir} />
+        <Cetim alisar={revelada} aoAbrir={abrir} />
         <Moldura />
         <Texto />
       </div>
@@ -30,8 +31,8 @@ export function Capa() {
       <img className="cg-ramo cg-ramo--direita" src={ramoDireita} alt="" width={760} height={700} />
       <img className="cg-ramo cg-ramo--esquerda cg-ramo--perto" src={ramoEsquerdaPerto} alt="" width={460} height={380} />
       <img className="cg-ramo cg-ramo--direita cg-ramo--perto" src={ramoDireitaPerto} alt="" width={460} height={460} />
-      <Glicinia src={gliciniaEsquerda} lado="esquerda" largura={563} altura={1606} fase={0.4} />
-      <Glicinia src={gliciniaDireita} lado="direita" largura={744} altura={1076} fase={2.9} />
+      <Glicinia src={gliciniaEsquerda} lado="esquerda" largura={563} altura={1606} fase={0.4} viva={viva} />
+      <Glicinia src={gliciniaDireita} lado="direita" largura={744} altura={1076} fase={2.9} viva={viva} />
     </section>
   )
 }

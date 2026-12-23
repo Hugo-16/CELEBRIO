@@ -30,12 +30,13 @@ void main() {
   cor = c + vec4(vec3(0.11, 0.12, 0.055) * s, s) * (1.0 - c.a);
 }`
 
-export function Glicinia({ src, lado, largura, altura, fase }: { src: string; lado: 'esquerda' | 'direita'; largura: number; altura: number; fase: number }) {
+export function Glicinia({ src, lado, largura, altura, fase, viva }: { src: string; lado: 'esquerda' | 'direita'; largura: number; altura: number; fase: number; viva: boolean }) {
   const caixa = useRef<HTMLDivElement>(null)
   const foto = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
-    if (semMovimento()) return
+    // atrás da cortina fechada a brisa fica parada, para não gastar o aparelho à toa
+    if (!viva || semMovimento()) return
     const c = document.createElement('canvas')
     const alvo = caixa.current!
     c.className = 'cg-flor__viva'
@@ -65,7 +66,7 @@ export function Glicinia({ src, lado, largura, altura, fase }: { src: string; la
       c.remove()
       alvo.classList.remove('is-viva')
     }
-  }, [altura, fase, lado, largura])
+  }, [altura, fase, lado, largura, viva])
 
   return (
     <div ref={caixa} className={`cg-flor cg-flor--${lado}`} aria-hidden="true">

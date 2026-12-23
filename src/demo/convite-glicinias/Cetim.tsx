@@ -6,8 +6,8 @@ import { criarMalha, semMovimento } from './gl'
 
 /** tempo para o pano se alisar, em segundos */
 const ALISAR = 3
-/** pausa com o pano ainda franzido */
-const ESPERA = 0.6
+/** pausa com o pano ainda franzido, depois que a cortina de flores sai */
+const ESPERA = 0.25
 /** folga do canvas em volta do pano (fração da largura), para sombra e perspectiva */
 const FOLGA = 0.16
 const PROP = 1807 / 1248
@@ -154,10 +154,15 @@ const suave = (t: number) => {
   return u * u * (3 - 2 * u)
 }
 
-/** O pano. `aoAbrir` avisa quando ele começa a se mover: moldura e textos seguem esse relógio. */
-export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
+/**
+ * O pano. Fica franzido, já desenhado, até `alisar` ser verdadeiro.
+ * `aoAbrir` avisa quando ele começa a se mover: moldura e textos seguem esse relógio.
+ */
+export function Cetim({ alisar, aoAbrir }: { alisar: boolean; aoAbrir: () => void }) {
   const caixa = useRef<HTMLDivElement>(null)
   const foto = useRef<HTMLImageElement>(null)
+  const liberado = useRef(false)
+  const iniciar = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const el = caixa.current!
@@ -170,11 +175,16 @@ export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
     const relevo = new Image()
     relevo.src = amassado
 
+    /** guarda o começo da animação; se a cortina já saiu, começa na hora */
+    const aguardar = (f: () => void) => {
+      iniciar.current = f
+      if (liberado.current) f()
+    }
     const soFoto = () => {
-      // sem WebGL ou com movimento reduzido: o pano só esmaece
+      // sem WebGL ou com movimento reduzido: o pano já aparece liso
       c.remove()
       el.classList.add('is-pronto')
-      aoAbrir()
+      aguardar(aoAbrir)
     }
     const comecar = () => {
       if (!vivo) return
@@ -185,12 +195,7 @@ export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
 
       const quadros = lerQuadros(relevo)
       const agora = new Float32Array(L * A * 4)
-      let inicio = 0
-      let avisou = false
-      const quadro = (ms: number) => {
-        inicio ||= ms
-        const t = (ms - inicio) / 1000 - ESPERA
-        const p = suave(Math.min(1, Math.max(0, t / ALISAR)))
+      const desenhar = (p: number) => {
         entre(quadros, p, agora)
         malha!.limpar()
         malha!.dados(agora, L, A)
@@ -198,6 +203,13 @@ export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
         malha!.desenhar({ u_escala, u_passe: 0 })
         malha!.desenhar({ u_escala, u_passe: 1 }, true)
         el.classList.add('is-franzido')
+      }
+      let inicio = 0
+      let avisou = false
+      const quadro = (ms: number) => {
+        inicio ||= ms
+        const t = (ms - inicio) / 1000 - ESPERA
+        desenhar(suave(Math.min(1, Math.max(0, t / ALISAR))))
         if (t >= 0 && !avisou) {
           avisou = true
           aoAbrir()
@@ -214,17 +226,26 @@ export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
           c.classList.add('is-saindo')
         }
       }
-      raf = requestAnimationFrame(quadro)
+      desenhar(0)
+      aguardar(() => {
+        raf = requestAnimationFrame(quadro)
+      })
     }
     void Promise.all([img.decode(), relevo.decode()]).then(comecar, () => vivo && soFoto())
     return () => {
       vivo = false
+      iniciar.current = null
       cancelAnimationFrame(raf)
       malha?.destruir()
       c.remove()
       el.classList.remove('is-pronto', 'is-franzido')
     }
   }, [aoAbrir])
+
+  useEffect(() => {
+    liberado.current = alisar
+    if (alisar) iniciar.current?.()
+  }, [alisar])
 
   return (
     <div className="cg-pano" ref={caixa}>
