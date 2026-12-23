@@ -3,15 +3,10 @@
   --cg-tinta: #7a5828; /* dourado envelhecido */
   --cg-tinta-suave: #7a5828;
 
-  /* largura do cetim: quase a tela toda no celular, limitada pela altura nas telas largas */
+  /* o cetim é o protagonista: as ondas da borda chegam à beira da tela no celular;
+     nas telas largas, quem manda é a altura. A proporção do tecido nunca muda. */
   --cg-altura: max(100svh, 35rem); /* mínimo para celular deitado: aí a capa rola */
-  --cg-cetim: min(98vw, var(--cg-altura) * 0.6);
-  --cg-cetim-desce: 5svh;
-  /* largura de cada glicínia: no celular, a mesma proporção da arte original */
-  --cg-esquerda: min(37.4vw, var(--cg-altura) * 0.209);
-  --cg-direita: min(49vw, var(--cg-altura) * 0.286);
-  /* largura dos ramos de baixo (a mesma escala vale para as peças de perto) */
-  --cg-ramo: min(80vw, var(--cg-altura) * 0.4);
+  --cg-cetim: min(106vw, var(--cg-altura) * 0.665);
 
   --cg-suave: cubic-bezier(0.22, 0.61, 0.2, 1);
 
@@ -19,15 +14,6 @@
   color: var(--cg-tinta);
   font-family: 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
   font-weight: 500;
-}
-
-/* telas largas: as flores crescem para ocupar os cantos */
-@media (min-aspect-ratio: 1 / 1) {
-  .cg {
-    --cg-esquerda: calc(var(--cg-altura) * 0.3);
-    --cg-direita: calc(var(--cg-altura) * 0.41);
-    --cg-ramo: calc(var(--cg-altura) * 0.6);
-  }
 }
 
 html,
@@ -58,6 +44,8 @@ body {
 .cg-capa {
   position: relative;
   display: grid;
+  /* coluna fixa: o cetim passa um pouco da largura e continua centralizado */
+  grid-template: 100% / 100%;
   place-items: center;
   height: var(--cg-altura);
   overflow: hidden;
@@ -68,7 +56,6 @@ body {
   width: var(--cg-cetim);
   aspect-ratio: 1248 / 1807;
   container-type: inline-size;
-  transform: translateY(var(--cg-cetim-desce));
 }
 /* ── pano ── */
 .cg-pano img {
@@ -227,62 +214,6 @@ body {
   animation-delay: 4.9s;
 }
 
-/* ── ramos de baixo ── nascem fora da tela e pendem do próprio canto */
-.cg-ramo {
-  position: absolute;
-  bottom: -1.5%;
-  width: var(--cg-ramo);
-  height: auto;
-  pointer-events: none;
-  filter: drop-shadow(0 7px 7px rgb(28 30 14 / 0.32));
-}
-.cg-ramo--esquerda {
-  left: -2%;
-  transform-origin: 0 100%;
-  animation: cg-brisa 9s ease-in-out infinite alternate;
-}
-.cg-ramo--direita {
-  right: -2%;
-  transform-origin: 100% 100%;
-  animation: cg-brisa 11s -4s ease-in-out infinite alternate-reverse;
-}
-/* mais perto da câmera: fora de foco e um pouco mais solto */
-.cg-ramo--perto {
-  width: calc(var(--cg-ramo) * 0.605);
-  filter: none;
-  animation-duration: 7s;
-}
-
-/* ── glicínias de cima ── */
-.cg-flor {
-  position: absolute;
-  top: 0;
-  pointer-events: none;
-}
-.cg-flor img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 10px 9px rgb(28 30 14 / 0.3));
-}
-.cg-flor.is-viva img {
-  visibility: hidden;
-}
-.cg-flor__viva {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.cg-flor--esquerda {
-  left: 0;
-  width: var(--cg-esquerda);
-}
-.cg-flor--direita {
-  right: 0;
-  width: var(--cg-direita);
-}
-
 @keyframes cg-tracar {
   to {
     stroke-dashoffset: 0;
@@ -311,23 +242,8 @@ body {
     mask-position: 0 0;
   }
 }
-@keyframes cg-brisa {
-  from {
-    transform: rotate(-0.55deg) translate(-1px, 1px);
-  }
-  55% {
-    transform: rotate(0.25deg) translate(1px, 0);
-  }
-  to {
-    transform: rotate(0.7deg) translate(2px, -1px);
-  }
-}
-
 /* movimento reduzido: tudo no lugar, só um esmaecer curto */
 @media (prefers-reduced-motion: reduce) {
-  .cg-ramo {
-    animation: none;
-  }
   .is-aberta :is(.cg-frase, .cg-nomes > span, .cg-data, .cg-cidade) {
     animation: cg-esmaecer 600ms ease both;
     mask: none;

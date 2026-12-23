@@ -1,126 +1,25 @@
 """
-Prepara as peças da capa do convite das glicínias a partir dos originais.
+Prepara a moldura da capa do convite das glicínias a partir do cetim (assets/cetim.webp).
 
-    python3 scripts/convite-glicinias/pecas.py <pasta dos originais> <pasta com sheet1.png e sheet2.png>
+    python3 scripts/convite-glicinias/pecas.py
 
-- glicínias de cima: desfoque leve só na borda de fora (profundidade) e folga para o balanço e a sombra;
-- ramos de baixo: montados com ramos e folhas das MESMAS artes da cortina de abertura;
-- moldura: retângulo em fio dourado torcido, deslocado pela luz do cetim para acompanhar as
-  dobras (moldura.webp), e o caminho usado para revelá-lo (moldura.ts).
+Retângulo em fio dourado torcido, deslocado pela luz do cetim para acompanhar as dobras
+(moldura.webp), e o caminho usado para revelá-lo (moldura.ts).
 """
 import math
-import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-ORIG, SHEETS = Path(sys.argv[1]), Path(sys.argv[2])
 DEST = Path(__file__).resolve().parents[2] / 'src/demo/convite-glicinias'
 ASSETS = DEST / 'assets'
-
-
-def blur(im, r):
-    """desfoque com alfa pré-multiplicado (sem halo escuro)"""
-    return im.convert('RGBa').filter(ImageFilter.GaussianBlur(r)).convert('RGBA')
-
-
-def clean(im):
-    im.putalpha(im.getchannel('A').point(lambda v: 0 if v < 4 else v))
-    return im
 
 
 def save(im, name, q=84):
     im.save(ASSETS / f'{name}.webp', quality=q, method=6)
     print(name, im.size, (ASSETS / f'{name}.webp').stat().st_size // 1024, 'KB')
 
-
-# ── glicínias de cima ────────────────────────────────────────────────
-def top_flower(name, box, side):
-    im = clean(Image.open(ORIG / f'{name}.png').convert('RGBA').crop(box))
-    w, h = im.size
-    ramp = np.linspace(0, 1, w)
-    if side == 'esquerda':
-        ramp = ramp[::-1]
-    # 0 até 62% da largura, depois sobe até a borda da tela
-    m = np.clip((ramp - 0.62) / 0.38, 0, 1) ** 1.4
-    mask = Image.fromarray(np.tile((m * 255).astype('uint8'), (h, 1)))
-    im = Image.composite(blur(im, 4), im, mask)
-    # folga do lado de dentro e embaixo
-    px, py = round(w * 0.1), round(h * 0.05)
-    out = Image.new('RGBA', (w + px, h + py))
-    out.paste(im, (0 if side == 'esquerda' else px, 0))
-    save(out, name)
-
-
-top_flower('glicinia-direita', (836, 0, 1512, 1025), 'direita')
-top_flower('glicinia-esquerda', (0, 0, 512, 1530), 'esquerda')
-
-# ── ramos de baixo ───────────────────────────────────────────────────
-S1 = Image.open(SHEETS / 'sheet1.png').convert('RGBA')
-S2 = Image.open(SHEETS / 'sheet2.png').convert('RGBA')
-K = 2048 / 1600
-
-
-def cut(sheet, poly):
-    """recorta um polígono (medido na folha reduzida a 1600 px)"""
-    pts = [(x * K, y * K) for x, y in poly]
-    m = Image.new('L', sheet.size, 0)
-    ImageDraw.Draw(m).polygon(pts, fill=255)
-    out = sheet.copy()
-    a = np.minimum(np.asarray(sheet.getchannel('A')), np.asarray(m))
-    out.putalpha(Image.fromarray(a))
-    return clean(out.crop(out.getbbox()))
-
-
-# folhas: a ponta de onde o raminho nasce vai anotada em fração do recorte
-LEAF_A = (cut(S2, [(404, 300), (404, 205), (480, 180), (615, 180), (615, 300), (545, 292), (480, 300), (430, 312)]), (0.0, 1.0))
-LEAF_B = (cut(S2, [(1165, 268), (1165, 190), (1365, 190), (1365, 290), (1290, 292), (1225, 292), (1190, 292)]), (0.02, 0.95))
-LEAF_C = (cut(S1, [(800, 270), (945, 270), (945, 330), (900, 345), (800, 345)]), (1.0, 0.95))
-RACEME_BUDS = (cut(S2, [(1330, 345), (1560, 345), (1560, 1180), (1330, 1180)]), (0.5, 0.0))
-RACEME_LONG = (cut(S2, [(45, 330), (270, 330), (270, 1520), (45, 1520)]), (0.5, 0.0))
-RACEME_SHORT = (cut(S2, [(560, 340), (795, 340), (795, 845), (560, 845)]), (0.5, 0.0))
-
-
-def place(canvas, piece, at, scale, angle, soft=0.0, flip=False):
-    """coloca a peça com a base em `at`; ângulo em graus, sentido anti-horário"""
-    im, (ax, ay) = piece
-    if flip:
-        im, ax = im.transpose(Image.FLIP_LEFT_RIGHT), 1 - ax
-    im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
-    r = math.ceil(math.hypot(*im.size)) + 4
-    big = Image.new('RGBA', (2 * r, 2 * r))
-    big.paste(im, (round(r - ax * im.width), round(r - ay * im.height)))
-    big = big.convert('RGBa').rotate(angle, Image.BICUBIC).convert('RGBA')
-    if soft:
-        big = blur(big, soft)
-    layer = Image.new('RGBA', canvas.size)
-    layer.paste(big, (round(at[0] - r), round(at[1] - r)))
-    canvas.alpha_composite(layer)
-
-
-# as peças pendem para baixo na arte; o ângulo gira a ponta para dentro da tela
-# (os talos nascem fora da tela, no canto de cada arte)
-W, H = 760, 700
-left = Image.new('RGBA', (W, H))
-place(left, LEAF_A, (-45, H - 175), 1.0, 26, 1.2)
-place(left, RACEME_BUDS, (-190, H - 30), 0.66, 121)
-place(left, LEAF_B, (40, H + 45), 1.15, 14)
-save(left, 'ramo-esquerda')
-
-left_front = Image.new('RGBA', (460, 380))
-place(left_front, RACEME_SHORT, (-330, 420), 0.95, 104, 5)
-save(left_front, 'ramo-esquerda-perto', 70)
-
-right = Image.new('RGBA', (W, H))
-place(right, LEAF_B, (W + 40, H - 330), 1.0, -34, 1.2, flip=True)
-place(right, RACEME_LONG, (W + 330, H - 90), 0.56, -116)
-place(right, LEAF_A, (W + 10, H + 20), 1.05, -12, flip=True)
-save(right, 'ramo-direita')
-
-right_front = Image.new('RGBA', (460, 460))
-place(right_front, LEAF_A, (500, 500), 1.25, -36, 5, flip=True)
-save(right_front, 'ramo-direita-perto', 70)
 
 # ── moldura ──────────────────────────────────────────────────────────
 satin = Image.open(ASSETS / 'cetim.webp').convert('RGB')

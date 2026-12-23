@@ -12,11 +12,11 @@ const iniciais: [string, string] = [um[0], dois[0]]
  * cena, o cetim se desamassa. Depois de aberta, a cortina sai da página.
  */
 export function Convite() {
-  const [momento, setMomento] = useState<'fechado' | 'abrindo' | 'aberto'>('fechado')
+  const [revelada, setRevelada] = useState(false)
   return (
-    <InteractiveFloralCurtain initials={iniciais} onOpenStart={() => setMomento('abrindo')} onOpened={() => setMomento('aberto')}>
+    <InteractiveFloralCurtain initials={iniciais} onOpened={() => setRevelada(true)}>
       <main className="cg">
-        <Capa viva={momento !== 'fechado'} revelada={momento === 'aberto'} />
+        <Capa revelada={revelada} />
       </main>
     </InteractiveFloralCurtain>
   )
