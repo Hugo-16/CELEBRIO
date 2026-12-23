@@ -1,20 +1,37 @@
 /* Convite das glicínias. Tamanhos e posições da capa ficam nestas variáveis. */
 .cg {
-  --cg-tinta: #34361f; /* oliva bem escuro, tirado do fundo */
-  --cg-tinta-suave: #56583a;
+  --cg-tinta: #38271a; /* marrom-café */
+  --cg-tinta-suave: #54402f;
+  --cg-ouro: #b98f4e; /* ouro envelhecido */
 
   /* largura do cetim: quase a tela toda no celular, limitada pela altura nas telas largas */
   --cg-altura: max(100svh, 35rem); /* mínimo para celular deitado: aí a capa rola */
   --cg-cetim: min(98vw, var(--cg-altura) * 0.6);
   --cg-cetim-desce: 5svh;
   /* largura de cada glicínia: no celular, a mesma proporção da arte original */
-  --cg-esquerda: min(34vw, var(--cg-altura) * 0.19);
-  --cg-direita: min(44.5vw, var(--cg-altura) * 0.26);
+  --cg-esquerda: min(37.4vw, var(--cg-altura) * 0.209);
+  --cg-direita: min(49vw, var(--cg-altura) * 0.286);
+  /* largura dos ramos de baixo (a mesma escala vale para as peças de perto) */
+  --cg-ramo: min(80vw, var(--cg-altura) * 0.4);
+
+  --cg-suave: cubic-bezier(0.22, 0.61, 0.2, 1);
 
   position: relative;
   color: var(--cg-tinta);
   font-family: 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
   font-weight: 500;
+}
+
+/* telas largas: as flores crescem para ocupar os cantos */
+@media (min-aspect-ratio: 1 / 1) {
+  .cg {
+    --cg-esquerda: calc(var(--cg-altura) * 0.3);
+    --cg-direita: calc(var(--cg-altura) * 0.41);
+    --cg-ramo: calc(var(--cg-altura) * 0.6);
+  }
+  .cg-rever {
+    left: 27% !important;
+  }
 }
 
 html,
@@ -47,25 +64,94 @@ body {
   container-type: inline-size;
   transform: translateY(var(--cg-cetim-desce));
 }
-.cg-cetim__pano {
+/* ── pano ── */
+.cg-pano img {
   display: block;
   width: 100%;
   height: 100%;
+  opacity: 0;
   filter: drop-shadow(0 6px 5px rgb(28 30 14 / 0.28)) drop-shadow(0 22px 26px rgb(28 30 14 / 0.38));
 }
-
-/* área lisa do pano; medidas em cqi = % da largura do cetim, então o texto acompanha o pano */
-.cg-cetim__texto {
+.cg-pano.is-pronto img {
+  opacity: 1;
+}
+/* folga de 16% da largura em volta (FOLGA, em Cetim.tsx) */
+.cg-pano__malha {
   position: absolute;
-  inset: 24% 20% 23%;
+  left: -16cqi;
+  top: -16cqi;
+  width: 132cqi;
+  height: calc(100% + 32cqi);
+  opacity: 0;
+}
+.is-dobrado .cg-pano__malha {
+  opacity: 1;
+  transition: opacity 700ms ease;
+}
+.is-dobrado .cg-pano__malha.is-saindo {
+  opacity: 0;
+}
+
+/* ── moldura ── */
+.cg-moldura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  mix-blend-mode: multiply;
+}
+.cg-moldura path {
+  fill: none;
+  stroke-width: 3;
+  stroke-dasharray: 1 1.01;
+  stroke-dashoffset: 1.005;
+}
+.cg-moldura__filete path {
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.cg-moldura__ouro {
+  stroke: var(--cg-ouro);
+}
+/* sulco: sombra macia logo abaixo do traço */
+.cg-moldura__luz {
+  stroke: rgb(120 92 58 / 0.28);
+  transform: translate(1.5px, 3px);
+}
+.is-aberta .cg-moldura path {
+  animation: cg-tracar 3.4s 2s cubic-bezier(0.5, 0.05, 0.25, 1) forwards;
+}
+.is-aberta .cg-moldura__filete path {
+  animation-delay: 2.4s;
+}
+
+/* ── textos ── medidas em cqi = % da largura do cetim, então o texto acompanha o pano */
+.cg-texto {
+  position: absolute;
+  inset: 22.5% 20% 24.7%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
 }
-.cg-cetim__texto > * {
+.cg-texto > * {
   margin: 0;
+}
+/* relevo seco: um fio de luz na borda de baixo das letras */
+.cg-texto.cg-texto--luz {
+  mix-blend-mode: normal;
+  opacity: 0.55;
+  transform: translate(0.1cqi, 0.2cqi);
+  user-select: none;
+}
+.cg-texto--luz,
+.cg-texto--luz * {
+  color: #fffaf0 !important;
+  border-color: rgb(255 250 240 / 0.7) !important;
 }
 .cg-frase {
   color: var(--cg-tinta-suave);
@@ -95,7 +181,7 @@ body {
 .cg-data span + span {
   margin-left: 3cqi;
   padding-left: 3cqi;
-  border-left: 1px solid rgb(52 54 31 / 0.4);
+  border-left: 1px solid rgb(84 64 47 / 0.45);
 }
 .cg-cidade {
   margin-top: 3.6cqi;
@@ -103,12 +189,101 @@ body {
   font-size: 4.7cqi;
 }
 
+/* entrada: sobe devagar, os nomes são revelados da esquerda para a direita */
+.cg-frase,
+.cg-nomes span,
+.cg-data,
+.cg-cidade {
+  opacity: 0;
+}
+.is-aberta :is(.cg-frase, .cg-nomes__e, .cg-data, .cg-cidade) {
+  animation: cg-subir 1.8s var(--cg-suave) both;
+}
+.is-aberta .cg-frase {
+  animation-delay: 2.9s;
+}
+.is-aberta .cg-nomes__e {
+  animation-delay: 4.4s;
+}
+.is-aberta .cg-data {
+  animation-delay: 6s;
+}
+.is-aberta .cg-cidade {
+  animation-delay: 6.4s;
+}
+.is-aberta :is(.cg-nomes__um, .cg-nomes__dois) {
+  /* folga para os traços da caligrafia que passam da caixa da letra */
+  padding: 0.3em 0.35em;
+  margin: -0.3em -0.35em;
+  mask: linear-gradient(100deg, #000 40%, transparent 60%) 100% 0 / 260% 100% no-repeat;
+  animation: cg-escrever 2.6s 3.4s cubic-bezier(0.4, 0.1, 0.3, 1) both;
+}
+.is-aberta .cg-nomes__dois {
+  animation-delay: 4.6s;
+}
+
+/* provisório: só para testar a animação de novo */
+.cg-rever {
+  position: absolute;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 50%;
+  min-height: 44px;
+  padding: 0 16px;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 22px;
+  background: rgb(62 65 43 / 0.45);
+  color: rgb(250 246 236 / 0.9);
+  font: italic 500 16px 'Cormorant Garamond', serif;
+  cursor: pointer;
+}
+
+/* ── ramos de baixo ── nascem fora da tela e pendem do próprio canto */
+.cg-ramo {
+  position: absolute;
+  bottom: -1.5%;
+  width: var(--cg-ramo);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 7px rgb(28 30 14 / 0.32));
+}
+.cg-ramo--esquerda {
+  left: -2%;
+  transform-origin: 0 100%;
+  animation: cg-brisa 9s ease-in-out infinite alternate;
+}
+.cg-ramo--direita {
+  right: -2%;
+  transform-origin: 100% 100%;
+  animation: cg-brisa 11s -4s ease-in-out infinite alternate-reverse;
+}
+/* mais perto da câmera: fora de foco e um pouco mais solto */
+.cg-ramo--perto {
+  width: calc(var(--cg-ramo) * 0.605);
+  filter: none;
+  animation-duration: 7s;
+}
+
+/* ── glicínias de cima ── */
 .cg-flor {
   position: absolute;
   top: 0;
-  height: auto;
   pointer-events: none;
+}
+.cg-flor img {
+  display: block;
+  width: 100%;
+  height: auto;
   filter: drop-shadow(0 10px 9px rgb(28 30 14 / 0.3));
+}
+.cg-flor.is-viva img {
+  visibility: hidden;
+}
+.cg-flor__viva {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .cg-flor--esquerda {
   left: 0;
@@ -117,4 +292,67 @@ body {
 .cg-flor--direita {
   right: 0;
   width: var(--cg-direita);
+}
+
+@keyframes cg-tracar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes cg-subir {
+  from {
+    opacity: 0;
+    transform: translateY(3cqi);
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cg-escrever {
+  from {
+    opacity: 0;
+    transform: translateY(1.6cqi);
+    mask-position: 100% 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    mask-position: 0 0;
+  }
+}
+@keyframes cg-brisa {
+  from {
+    transform: rotate(-0.55deg) translate(-1px, 1px);
+  }
+  55% {
+    transform: rotate(0.25deg) translate(1px, 0);
+  }
+  to {
+    transform: rotate(0.7deg) translate(2px, -1px);
+  }
+}
+
+/* movimento reduzido: tudo no lugar, só um esmaecer curto */
+@media (prefers-reduced-motion: reduce) {
+  .cg-ramo {
+    animation: none;
+  }
+  .is-aberta :is(.cg-frase, .cg-nomes span, .cg-data, .cg-cidade) {
+    animation: cg-esmaecer 600ms ease both;
+    mask: none;
+  }
+  .is-aberta .cg-moldura path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes cg-esmaecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
