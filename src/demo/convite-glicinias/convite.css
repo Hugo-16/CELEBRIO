@@ -1,7 +1,7 @@
 /* Convite das glicínias. Tamanhos e posições da capa ficam nestas variáveis. */
 .cg {
-  --cg-tinta: #38271a; /* marrom-café */
-  --cg-tinta-suave: #54402f;
+  --cg-tinta: #7a5828; /* dourado envelhecido */
+  --cg-tinta-suave: #7a5828;
 
   /* largura do cetim: quase a tela toda no celular, limitada pela altura nas telas largas */
   --cg-altura: max(100svh, 35rem); /* mínimo para celular deitado: aí a capa rola */
@@ -80,11 +80,11 @@ body {
   height: calc(100% + 32cqi);
   opacity: 0;
 }
-.is-dobrado .cg-pano__malha {
+.is-franzido .cg-pano__malha {
   opacity: 1;
   transition: opacity 700ms ease;
 }
-.is-dobrado .cg-pano__malha.is-saindo {
+.is-franzido .cg-pano__malha.is-saindo {
   opacity: 0;
 }
 
@@ -105,7 +105,7 @@ body {
   stroke-dashoffset: 1.005;
 }
 .is-aberta .cg-moldura path {
-  animation: cg-tracar 3.6s 2s cubic-bezier(0.5, 0.05, 0.25, 1) forwards;
+  animation: cg-tracar 3.6s 2.6s cubic-bezier(0.5, 0.05, 0.25, 1) forwards;
 }
 
 /* ── textos ── medidas em cqi = % da largura do cetim, então o texto acompanha o pano */
@@ -168,14 +168,14 @@ body {
   margin-left: 3.4cqi;
   padding-left: 3.4cqi;
 }
-/* divisória: um fio torcido, na mesma seda das letras */
+/* divisória: um fio torcido, no mesmo ouro das letras */
 .cg-data > span + span::before {
   content: '';
   position: absolute;
   inset: -0.06em auto -0.06em 0;
   width: 0.34cqi;
   border-radius: 1cqi;
-  background: repeating-linear-gradient(150deg, #3a2517 0 0.16cqi, #a07a58 0.26cqi, #5c3e29 0.42cqi);
+  background: repeating-linear-gradient(150deg, #6a4a28 0 0.16cqi, #d6b985 0.26cqi, #a07b4d 0.42cqi);
   box-shadow: 0.1cqi 0.2cqi 0.3cqi rgb(52 32 18 / 0.45);
 }
 .cg-cidade {
@@ -195,26 +195,26 @@ body {
   animation: cg-subir 1.8s var(--cg-suave) both;
 }
 .is-aberta .cg-frase {
-  animation-delay: 2.9s;
+  animation-delay: 3.2s;
 }
 .is-aberta .cg-nomes__e {
-  animation-delay: 4.4s;
+  animation-delay: 4.7s;
 }
 .is-aberta .cg-data {
-  animation-delay: 6s;
+  animation-delay: 6.2s;
 }
 .is-aberta .cg-cidade {
-  animation-delay: 6.4s;
+  animation-delay: 6.6s;
 }
 .is-aberta :is(.cg-nomes__um, .cg-nomes__dois) {
   /* folga para os traços da caligrafia que passam da caixa da letra */
   padding: 0.3em 0.35em;
   margin: -0.3em -0.35em;
   mask: linear-gradient(100deg, #000 40%, transparent 60%) 100% 0 / 260% 100% no-repeat;
-  animation: cg-escrever 2.6s 3.4s cubic-bezier(0.4, 0.1, 0.3, 1) both;
+  animation: cg-escrever 2.6s 3.7s cubic-bezier(0.4, 0.1, 0.3, 1) both;
 }
 .is-aberta .cg-nomes__dois {
-  animation-delay: 4.6s;
+  animation-delay: 4.9s;
 }
 
 /* ── ramos de baixo ── nascem fora da tela e pendem do próprio canto */

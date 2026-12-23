@@ -187,7 +187,7 @@ def cord(canvas, loop, width, pitch):
     ang = np.arctan2(y2 - y, x2 - x)
     rnd = np.random.default_rng(5)
     dr = ImageDraw.Draw(canvas)
-    dark, mid, light = np.array([122, 88, 42]), np.array([196, 156, 92]), np.array([255, 236, 190])
+    dark, mid, light = np.array([104, 75, 41]), np.array([176, 139, 89]), np.array([243, 222, 182])
     for i in range(n):
         # o ponto atravessa o fio em diagonal; a luz vem do alto, à esquerda
         a = ang[i] + 0.62

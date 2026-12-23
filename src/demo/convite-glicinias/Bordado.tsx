@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { bordar, SEDA_CAFE } from './bordado'
+import { bordar, OURO_VELHO } from './bordado'
 
 /** espessura da linha em % da largura do cetim */
 const FIO = 0.26
@@ -52,7 +52,7 @@ export function Bordado({ children, reforco = 0 }: { children: string; reforco?:
           }
         },
         (reforco ? FIO_MIUDO : FIO) * unidade * escala,
-        SEDA_CAFE,
+        OURO_VELHO,
       )
       if (!c.parentNode) el.append(c)
       el.classList.add('is-bordado')

@@ -1,105 +1,158 @@
 import { useEffect, useRef } from 'react'
+import { AMASSADO } from './amassado'
+import amassado from './assets/amassado.webp'
 import cetim from './assets/cetim.webp'
 import { criarMalha, semMovimento } from './gl'
 
-/** duração da abertura do pano, em segundos (o CSS usa o mesmo tempo em --cg-t) */
-const ABRIR = 4.6
-/** pausa com o pano ainda dobrado */
-const ESPERA = 0.5
+/** tempo para o pano se alisar, em segundos */
+const ALISAR = 3
+/** pausa com o pano ainda franzido */
+const ESPERA = 0.6
 /** folga do canvas em volta do pano (fração da largura), para sombra e perspectiva */
 const FOLGA = 0.16
 const PROP = 1807 / 1248
+const { largura: L, altura: A, quadros: Q, franzido, faixa } = AMASSADO
 
 /**
- * O pano começa dobrado em dois, com as bordas encontrando no centro. Cada
- * dobra corre do centro para fora: o que passa dela enrola num cilindro macio
- * e volta por cima, mostrando o avesso. Com u_p = 1 a malha é a foto, sem
- * nenhuma alteração, e por isso a troca pela <img> não aparece.
+ * O pano começa franzido e se alisa por inteiro, sem abrir ao meio. As rugas vêm
+ * de uma simulação de tecido (scripts/convite-glicinias/amassado.py): aqui cada
+ * quadro diz onde está cada ponto do pano, e a luz é calculada sobre esse relevo.
+ * No fim o relevo é zero e a malha é a própria foto, por isso a troca pela <img>
+ * não aparece: as dobras naturais do cetim já estão nela.
  */
 const VS = `
 in vec2 a_uv;
-out vec2 v_uv; out float v_volta; out float v_z; out float v_mexe; out float v_lado;
-uniform float u_p, u_passe;
-const float PI = 3.14159265;
+out vec2 v_uv; out vec3 v_normal; out float v_vale; out float v_sombra;
+uniform highp sampler2D u_dados;
+uniform float u_passe, u_escala;
 const float PROP = ${PROP.toFixed(5)};
-void main() {
-  // as sombras usam o pano um pouco maior, para terminarem num esfumado
-  bool sombra = u_passe < 0.5 || (u_passe > 1.5 && u_passe < 2.5);
-  v_uv = sombra ? (a_uv - 0.5) * 1.12 + 0.5 : a_uv;
-  float lado = a_uv.x < 0.5 ? -1.0 : 1.0;
-  v_lado = lado;
-  float d = abs(v_uv.x - 0.5);
-  float y = (v_uv.y - 0.5) * PROP;
+const vec2 N = vec2(${L}.0, ${A}.0);
 
-  // cada ponta sai no seu tempo: a esquerda começa por cima, a direita por baixo
-  float atraso = 0.5 + 0.5 * sin(lado * a_uv.y * 2.2 + (lado > 0.0 ? 2.4 : -0.4)) * 0.8 + (lado > 0.0 ? 0.12 : 0.0);
-  float p = clamp(u_p * 1.4 - atraso * 0.4, 0.0, 1.0);
-  p = 0.5 - 0.5 * cos(p * PI);
-  float mexe = sin(p * PI);
-  v_mexe = mexe;
-
-  float r = mix(0.03, 0.018, p) + 0.045 * mexe;
-  float f0 = 0.25 - PI * 0.03 * 0.5 - 0.004;
-  // dobrado, o vinco não é reto: tem o caimento do tecido
-  f0 += 0.007 * sin(a_uv.y * 8.0 + lado * 2.0) + 0.0035 * sin(a_uv.y * 19.0 - lado);
-  float f = mix(f0, 0.5 + PI * 0.018 + 0.06, p) + mexe * 0.016 * sin(a_uv.y * 7.0 + lado * 1.3 + u_p * 3.0);
-
-  float x = d, z = 0.0, volta = 0.0;
-  if (d > f) {
-    float a = (d - f) / r;
-    if (a < PI) { x = f + r * sin(a); z = r * (1.0 - cos(a)); volta = a / PI; }
-    else { x = f - (d - f - PI * r); z = 2.0 * r; volta = 1.0; }
-    // ondas largas do tecido enquanto anda
-    float solta = min(1.0, (d - f) * 5.0) * mexe;
-    z += solta * 0.022 * (1.0 + sin(a_uv.y * 11.0 - u_p * 7.0 + d * 9.0 * lado));
-    x += solta * 0.01 * sin(a_uv.y * 9.0 + u_p * 5.0);
-    y += solta * 0.008 * sin(d * 16.0 + u_p * 4.0);
+// B-spline cúbica: a superfície sai lisa mesmo com poucos pontos gravados
+vec4 pesos(float t) {
+  float s = 1.0 - t;
+  return vec4(s * s * s, 4.0 - 6.0 * t * t + 3.0 * t * t * t, 4.0 - 6.0 * s * s + 3.0 * s * s * s, t * t * t) / 6.0;
+}
+vec4 derivada(float t) {
+  float s = 1.0 - t;
+  return vec4(-s * s, 3.0 * t * t - 4.0 * t, -3.0 * s * s + 4.0 * s, t * t) * 0.5;
+}
+void pano(vec2 uv, out vec3 p, out vec3 du, out vec3 dv) {
+  vec2 q = clamp(uv, 0.0, 1.0) * (N - 1.0);
+  vec2 c = min(floor(q), N - 2.0);
+  vec2 f = q - c;
+  vec4 px = pesos(f.x), py = pesos(f.y), dx = derivada(f.x), dy = derivada(f.y);
+  p = du = dv = vec3(0.0);
+  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
+    vec3 d = texelFetch(u_dados, ivec2(clamp(c + vec2(i - 1, j - 1), vec2(0.0), N - 1.0)), 0).xyz;
+    p += d * px[i] * py[j];
+    du += d * dx[i] * py[j];
+    dv += d * px[i] * dy[j];
   }
-  v_volta = volta; v_z = z;
+  p.xy += (uv - 0.5) * vec2(1.0, PROP) * u_escala;
+  du = du * (N.x - 1.0) + vec3(u_escala, 0.0, 0.0);
+  dv = dv * (N.y - 1.0) / PROP + vec3(0.0, u_escala, 0.0);
+}
+float altura(vec2 uv) {
+  vec2 q = clamp(uv, 0.0, 1.0) * (N - 1.0);
+  vec2 c = min(floor(q), N - 2.0), f = q - c;
+  ivec2 i = ivec2(c);
+  return mix(mix(texelFetch(u_dados, i, 0).z, texelFetch(u_dados, i + ivec2(1, 0), 0).z, f.x),
+             mix(texelFetch(u_dados, i + ivec2(0, 1), 0).z, texelFetch(u_dados, i + ivec2(1, 1), 0).z, f.x), f.y);
+}
+void main() {
+  // a sombra no fundo usa o pano um pouco maior, para terminar num esfumado
+  v_uv = u_passe < 0.5 ? (a_uv - 0.5) * 1.12 + 0.5 : a_uv;
+  vec3 p, du, dv;
+  pano(v_uv, p, du, dv);
+  v_normal = cross(du, dv);
 
-  vec2 q = vec2(x * lado, y) * (1.0 + z * 0.32);
-  if (u_passe < 0.5) q += vec2(0.006, 0.02);                    // sombra no fundo
-  else if (u_passe > 1.5 && u_passe < 2.5) q += vec2(-lado * (0.006 + z * 0.12), 0.006 + z * 0.1); // sombra da dobra no pano
-  float largura = 1.0 + 2.0 * ${FOLGA.toFixed(3)};
-  float alt = PROP + 2.0 * ${FOLGA.toFixed(3)};
-  gl_Position = vec4(q.x / largura * 2.0, -q.y / alt * 2.0, 0.0, 1.0);
+  // sombra das rugas vizinhas (a luz vem do alto, à esquerda) e fundo dos vales
+  float s = 0.0, media = 0.0;
+  if (u_passe > 0.5) {
+    for (int k = 1; k <= 6; k++) {
+      float r = float(k) * 0.016;
+      s = max(s, altura(v_uv + vec2(-0.55, -0.835 / PROP) * r) - p.z - r * 0.75);
+      float a = float(k) * 1.0472;
+      media += altura(v_uv + vec2(cos(a), sin(a) / PROP) * 0.045) / 6.0;
+    }
+  }
+  v_sombra = s;
+  v_vale = media - p.z;
+
+  vec2 q = p.xy * (1.0 + p.z * 0.3);
+  if (u_passe < 0.5) q += vec2(0.006, 0.02);
+  float w = 1.0 + 2.0 * ${FOLGA.toFixed(3)};
+  float h = PROP + 2.0 * ${FOLGA.toFixed(3)};
+  gl_Position = vec4(q.x / w * 2.0, -q.y / h * 2.0, -p.z, 1.0);
 }`
 const FS = `
-in vec2 v_uv; in float v_volta; in float v_z; in float v_mexe; in float v_lado;
+in vec2 v_uv; in vec3 v_normal; in float v_vale; in float v_sombra;
 out vec4 cor;
 uniform sampler2D u_img;
 uniform float u_passe;
-const float PI = 3.14159265;
+const vec3 LUZ = vec3(-0.44, -0.60, 0.67);
 void main() {
-  vec2 b = min(v_uv, 1.0 - v_uv);
-  float borda = smoothstep(-0.055, 0.03, b.x) * smoothstep(-0.055, 0.02, b.y);
-  float rolando = sin(v_volta * PI);
   if (u_passe < 0.5) {
-    float s = textureLod(u_img, v_uv, 5.0).a * 0.46 * borda * (1.0 - rolando);
+    vec2 b = min(v_uv, 1.0 - v_uv);
+    float borda = smoothstep(-0.055, 0.03, b.x) * smoothstep(-0.055, 0.02, b.y);
+    float s = textureLod(u_img, v_uv, 5.0).a * 0.46 * borda;
     cor = vec4(vec3(0.11, 0.12, 0.055) * s, s);
     return;
   }
-  // a metade de baixo do rolo pertence ao pano aberto; a de cima, à dobra
-  bool dobra = v_volta > 0.45;
-  if (dobra == (u_passe < 1.5)) discard;
-  if (u_passe > 1.5 && u_passe < 2.5) {
-    float s = textureLod(u_img, v_uv, 5.0).a * 0.38 * borda * smoothstep(0.55, 1.0, v_volta);
-    cor = vec4(vec3(0.2, 0.14, 0.08) * s, s);
-    return;
-  }
   vec4 c = texture(u_img, v_uv);
-  // luz vinda do alto, à esquerda, correndo pelo rolo
-  float a = v_volta * PI;
-  float rolo = sin(a);
-  float luz = 1.0 + rolo * (v_lado < 0.0 ? 0.1 : -0.16);
-  float brilho = pow(max(0.0, sin(a * 0.9 + (v_lado < 0.0 ? 0.35 : -0.25))), 10.0) * 0.16 * smoothstep(0.0, 0.25, rolo);
-  // avesso do cetim: mais fosco, com as dobras macias do caimento
-  float avesso = smoothstep(0.45, 0.75, v_volta);
-  vec3 fosco = vec3(0.80, 0.745, 0.675) * c.a;
-  float queda = sin(v_uv.x * 44.0 + sin(v_uv.y * 5.0) * 1.8) * 0.5 + sin(v_uv.x * 23.0 - v_uv.y * 6.0) * 0.5;
-  vec3 k = mix(c.rgb, mix(c.rgb, fosco, 0.42) * (0.95 + queda * 0.035), avesso);
-  cor = vec4(min(k * luz + brilho * c.a, vec3(c.a)), c.a);
+  if (c.a < 0.03) discard;
+  vec3 n = normalize(v_normal);
+  // tudo é medido em relação ao pano plano: sem relevo, a cor é a da foto
+  float plano = LUZ.z;
+  float difusa = dot(n, LUZ) - plano;
+  // cetim: um brilho largo e outro mais fechado, na crista das rugas
+  vec3 meio = normalize(LUZ + vec3(0.0, 0.0, 1.0));
+  float e = max(0.0, dot(n, meio)), e0 = meio.z;
+  float brilho = (pow(e, 9.0) - pow(e0, 9.0)) * 0.13 + (pow(e, 46.0) - pow(e0, 46.0)) * 0.10;
+  float x = difusa * 0.55 - clamp(v_vale * 5.0, -0.06, 0.16) - smoothstep(0.0, 0.05, v_sombra) * 0.12;
+  // o marfim nunca escurece além das sombras da própria foto
+  float luz = x < 0.0 ? 1.0 - 0.38 * (1.0 - exp(x / 0.34)) : 1.0 + 0.09 * (1.0 - exp(-x / 0.09));
+  // e a sombra dele é quente, não cinza
+  vec3 k = c.rgb * pow(vec3(luz), vec3(0.84, 1.0, 1.26));
+  // o brilho clareia sem estourar
+  k += max(vec3(0.0), vec3(0.985, 0.965, 0.93) * c.a - k) * clamp(brilho * 3.2, -0.12, 0.85);
+  cor = vec4(clamp(k, 0.0, c.a), c.a);
 }`
+
+/** lê os quadros gravados: x, y e altura de cada ponto */
+function lerQuadros(img: HTMLImageElement) {
+  const c = document.createElement('canvas')
+  c.width = L
+  c.height = A * Q
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  g.drawImage(img, 0, 0)
+  const px = g.getImageData(0, 0, L, A * Q).data
+  const v = new Float32Array(L * A * Q * 4)
+  for (let i = 0; i < v.length; i += 4) {
+    v[i] = (px[i] / 127 - 1) * faixa[0]
+    v[i + 1] = (px[i + 1] / 127 - 1) * faixa[1]
+    v[i + 2] = (px[i + 2] / 254) * faixa[2]
+  }
+  return v
+}
+
+/** posição do pano entre dois quadros (Catmull-Rom, para não haver tranco) */
+function entre(quadros: Float32Array, p: number, saida: Float32Array) {
+  const n = saida.length
+  const x = p * (Q - 1)
+  const i = Math.min(Q - 2, Math.floor(x))
+  const t = x - i
+  const de = [i - 1, i, i + 1, i + 2].map((k) => Math.min(Q - 1, Math.max(0, k)) * n)
+  const w = [((2 - t) * t - 1) * t, (3 * t - 5) * t * t + 2, ((4 - 3 * t) * t + 1) * t, (t - 1) * t * t].map((k) => k / 2)
+  for (let k = 0; k < n; k++) saida[k] = quadros[de[0] + k] * w[0] + quadros[de[1] + k] * w[1] + quadros[de[2] + k] * w[2] + quadros[de[3] + k] * w[3]
+}
+
+/** ease-in-out com chegada mais longa: o pano se acomoda, não para de repente */
+const suave = (t: number) => {
+  const u = 1 - (1 - t) ** 1.2
+  return u * u * (3 - 2 * u)
+}
 
 /** O pano. `aoAbrir` avisa quando ele começa a se mover: moldura e textos seguem esse relógio. */
 export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
@@ -114,37 +167,44 @@ export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
     let malha: ReturnType<typeof criarMalha> = null
     const c = document.createElement('canvas')
     c.className = 'cg-pano__malha'
+    const relevo = new Image()
+    relevo.src = amassado
 
-    void img.decode().then(() => {
+    const soFoto = () => {
+      // sem WebGL ou com movimento reduzido: o pano só esmaece
+      c.remove()
+      el.classList.add('is-pronto')
+      aoAbrir()
+    }
+    const comecar = () => {
       if (!vivo) return
-      const parado = semMovimento()
-      if (!parado) {
-        el.append(c)
-        // de dentro para fora: a parte dobrada é pintada por cima
-        malha = criarMalha(c, img, VS, FS, 120, 56, (i) => Math.abs(i + 0.5 - 60))
-      }
-      if (!malha) {
-        // sem WebGL ou com movimento reduzido: o pano só esmaece
-        c.remove()
-        el.classList.add('is-pronto')
-        return aoAbrir()
-      }
+      if (semMovimento()) return soFoto()
+      el.append(c)
+      malha = criarMalha(c, img, VS, FS, 128, 184)
+      if (!malha) return soFoto()
+
+      const quadros = lerQuadros(relevo)
+      const agora = new Float32Array(L * A * 4)
       let inicio = 0
       let avisou = false
       const quadro = (ms: number) => {
         inicio ||= ms
         const t = (ms - inicio) / 1000 - ESPERA
-        const p = Math.min(1, Math.max(0, t / ABRIR))
+        const p = suave(Math.min(1, Math.max(0, t / ALISAR)))
+        entre(quadros, p, agora)
         malha!.limpar()
-        for (let passe = 0; passe < 4; passe++) malha!.desenhar({ u_p: p, u_passe: passe })
-        el.classList.add('is-dobrado')
+        malha!.dados(agora, L, A)
+        const u_escala = franzido + (1 - franzido) * p
+        malha!.desenhar({ u_escala, u_passe: 0 })
+        malha!.desenhar({ u_escala, u_passe: 1 }, true)
+        el.classList.add('is-franzido')
         if (t >= 0 && !avisou) {
           avisou = true
           aoAbrir()
         }
-        if (p < 1) raf = requestAnimationFrame(quadro)
+        if (t < ALISAR) raf = requestAnimationFrame(quadro)
         else {
-          // aberto: a foto assume e o WebGL é liberado
+          // liso: a foto assume e o WebGL é liberado
           el.classList.add('is-pronto')
           c.addEventListener('transitionend', () => {
             malha?.destruir()
@@ -155,13 +215,14 @@ export function Cetim({ aoAbrir }: { aoAbrir: () => void }) {
         }
       }
       raf = requestAnimationFrame(quadro)
-    })
+    }
+    void Promise.all([img.decode(), relevo.decode()]).then(comecar, () => vivo && soFoto())
     return () => {
       vivo = false
       cancelAnimationFrame(raf)
       malha?.destruir()
       c.remove()
-      el.classList.remove('is-pronto', 'is-dobrado')
+      el.classList.remove('is-pronto', 'is-franzido')
     }
   }, [aoAbrir])
 

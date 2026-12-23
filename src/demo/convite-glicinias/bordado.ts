@@ -15,8 +15,8 @@ export interface Linha {
   brilho: [number, number, number]
 }
 
-/** seda marrom-café */
-export const SEDA_CAFE: Linha = { escuro: [38, 23, 14], corpo: [96, 65, 44], brilho: [214, 176, 138] }
+/** fio metálico em dourado envelhecido: bronze no fundo, champanhe na luz */
+export const OURO_VELHO: Linha = { escuro: [86, 60, 32], corpo: [160, 123, 77], brilho: [243, 222, 182] }
 
 /** luz do alto, à esquerda (a mesma do cetim) */
 const LUZ = [-0.55, -0.835]
