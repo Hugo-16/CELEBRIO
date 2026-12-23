@@ -60,6 +60,8 @@ export default defineConfig(({ mode }) => {
           glicinias: fileURLToPath(new URL('./glicinias.html', import.meta.url)),
           // ceu-dos-sonhos.html: convite de chá de bebê "O Céu dos Sonhos" (ursinho na nuvem)
           'ceu-dos-sonhos': fileURLToPath(new URL('./ceu-dos-sonhos.html', import.meta.url)),
+          // convite-glicinias.html: convite das glicínias, em construção por etapas
+          'convite-glicinias': fileURLToPath(new URL('./convite-glicinias.html', import.meta.url)),
         },
       },
     },
