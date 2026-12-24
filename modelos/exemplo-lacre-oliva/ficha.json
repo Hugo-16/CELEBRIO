@@ -1,0 +1,97 @@
+{
+  "id": "exemplo-lacre-oliva",
+  "nome": "Lacre e Oliveira",
+  "versao": "A",
+  "resumo": "Portas de papel algodão fechadas por um lacre oliva. Dentro, ramos de oliveira e flores brancas em aquarela.",
+  "inspiracao": {
+    "fontes": [
+      "Laço de Cetim (estrutura e ritmo da abertura)"
+    ],
+    "aproveitar": [
+      "portas de papel com relevo",
+      "cartão com os nomes sobre a abertura"
+    ],
+    "naoCopiar": [
+      "arte, textos e nomes de modelos de outros sites"
+    ]
+  },
+  "cores": {
+    "papel": "#EFE8DA",
+    "tinta": "#3F4530",
+    "destaque": "#5E6B3E",
+    "faixa": "#DAD6C2",
+    "folha": "#7C8A5C",
+    "flor": "#FBF7EE",
+    "metal": "#A88B55"
+  },
+  "abertura": {
+    "tipo": "portas",
+    "fecho": "lacre",
+    "corFecho": "#5E6B3E",
+    "fundo": "#D5CDBB",
+    "segundos": 6,
+    "descricao": "O lacre se solta, as duas portas viram para os lados e o convite cresce até ocupar a tela.",
+    "tecnica": "vídeo curto feito a partir das duas imagens (convite fechado e convite aberto), como no Laço de Cetim.",
+    "passos": [
+      "Fechado, com os nomes no cartão",
+      "O lacre cai",
+      "As portas viram para os lados",
+      "O interior cresce e vira a capa"
+    ],
+    "fechado": {
+      "descricao": "Portas de papel algodão com relevo de ramos de oliveira e lacre oliva no centro, sem cartão de nomes.",
+      "prompt": "Photorealistic product still, top-down, vertical 9:16, filling the whole frame. A closed gatefold wedding invitation of thick handmade cotton paper in warm ivory (#EFE8DA) with softly torn deckled edges, lying on a textured beige paper surface (#D5CDBB). Two front panels meet exactly in the vertical center with a thin seam. Both panels carry blind-embossed olive branches, tone-on-tone, no ink. One round olive green wax seal (#5E6B3E) with an embossed olive sprig closes the panels exactly in the center of the image. The area above the seal, at about 30% of the height, is plain and calm. Soft diffused daylight from the upper left, gentle realistic shadows, editorial wedding stationery photography, high detail. No text, no letters, no logos, no hands, no watermark."
+    },
+    "aberto": {
+      "cantos": [
+        "sup-dir",
+        "inf-esq"
+      ],
+      "descricao": "As mesmas portas abertas. No centro, papel claro com oliveira e flores brancas em aquarela em dois cantos e o meio vazio.",
+      "prompt": "Same paper, same light and same color palette as the reference image. The same invitation, same camera, same position, now fully opened: the two panels are folded flat to the left and right edges and the wax seal is gone. The inner ivory card (#EFE8DA) fills the center, with watercolor olive branches and small white flowers (#FBF7EE, leaves #7C8A5C) only in the top right and bottom left corners. The central 60% of the card is empty and calm. Vertical 9:16, photorealistic, soft diffused daylight. No text, no letters, no logos, no hands, no watermark."
+    },
+    "promptVideo": "Use the first image as the first frame and the second image as the last frame. Locked camera, no zoom, no cuts. The olive wax seal loosens and slides down out of the frame, then the two paper panels turn slowly outwards on their outer edges like doors, with real paper weight and soft moving shadows, revealing the inner card exactly as in the last frame. Calm, elegant, continuous movement. No new objects, no hands, no text, no sound."
+  },
+  "pecas": {
+    "papel": {
+      "desenho": "papel",
+      "descricao": "Papel algodão marfim, liso e claro.",
+      "prompt": "Seamless tileable texture, square 1:1. Flat close-up of warm ivory handmade cotton paper (#EFE8DA), very subtle grain, even lighting, no shadows, no folds, no stains, no vignette. Must tile on all four sides. No text, no letters, no logos, no hands, no watermark."
+    },
+    "linho": {
+      "desenho": "linho",
+      "descricao": "Linho natural esverdeado, trama fina.",
+      "prompt": "Flat textile scan, vertical 9:16, of fine natural linen in pale sage beige (#DAD6C2), visible soft weave, laid perfectly flat, fills the whole frame, even light, no wrinkles, no shadows, no vignette. No text, no letters, no logos, no hands, no watermark."
+    },
+    "papel-rasgado": {
+      "desenho": "papel-rasgado",
+      "descricao": "Borda rasgada à mão, no mesmo marfim do papel.",
+      "prompt": "Same paper, same light and same color palette as the reference image. Wide horizontal strip, 8:1. The torn top edge of a sheet of thick ivory cotton paper (#EFE8DA): the paper fills the lower half, the upper edge is an irregular hand-torn line with soft fibers. Everything above the tear is fully transparent (PNG with alpha). No text, no letters, no logos, no hands, no watermark."
+    },
+    "divisor": {
+      "desenho": "folhas",
+      "descricao": "Ramo de oliveira simétrico em aquarela.",
+      "prompt": "Same paper, same light and same color palette as the reference image. One horizontal symmetrical garland, 4:1, of two thin watercolor olive branches meeting in the center with one small white flower. Leaves #7C8A5C. Isolated on a fully transparent background (PNG with alpha), no shadow, no backdrop. No text, no letters, no logos, no hands, no watermark."
+    },
+    "arabesco": {
+      "desenho": "canto-folhas",
+      "descricao": "Ramos de oliveira abraçando o canto esquerdo.",
+      "prompt": "Same paper, same light and same color palette as the reference image. Square. A corner ornament for the TOP LEFT corner: watercolor olive branches that hug the top and left edges and fade toward the center, a few small olives. Isolated on a fully transparent background (PNG with alpha), no shadow, no backdrop. No text, no letters, no logos, no hands, no watermark."
+    },
+    "aliancas": {
+      "desenho": "aliancas",
+      "descricao": "Alianças douradas com um raminho.",
+      "prompt": "Same paper, same light and same color palette as the reference image. Horizontal 3:2. Two interlocked wedding rings in soft aged gold (#A88B55) with a tiny olive sprig, delicate watercolor and fine ink line. Isolated on a fully transparent background (PNG with alpha), no shadow, no backdrop. No text, no letters, no logos, no hands, no watermark."
+    },
+    "casal": {
+      "desenho": "casal",
+      "descricao": "Casal dançando em traço fino verde-oliva.",
+      "prompt": "Vertical 4:5. Elegant fine-line ink drawing of a bride and groom dancing, full body, no facial details. Single thin line in dark olive (#3F4530), light hatching only in the dress folds. Isolated on a fully transparent background (PNG with alpha), no shadow, no backdrop. No text, no letters, no logos, no hands, no watermark."
+    },
+    "buque": {
+      "desenho": "buque",
+      "descricao": "Buquê de flores brancas e oliveira.",
+      "prompt": "Same paper, same light and same color palette as the reference image. Vertical 4:5. Watercolor bouquet of white flowers (#FBF7EE) and olive branches (#7C8A5C) tied with an olive satin ribbon (#5E6B3E), complete, nothing cropped, on a flat pure white background (#FFFFFF), no shadow. No text, no letters, no logos, no hands, no watermark."
+    }
+  }
+}

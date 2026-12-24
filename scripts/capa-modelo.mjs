@@ -15,7 +15,7 @@ await screen.getByRole('button', { name: 'Pular' }).click()
 await screen.locator('.vopen').waitFor({ state: 'detached' })
 await screen.locator('.iv__scroll.is-open').waitFor()
 // só a capa: sem os botões por cima dela
-await page.addStyleTag({ content: '.phone__screen { border-radius: 0 !important } .phone__island, .iv__top, .iv-nav, .iv-cover__cue { visibility: hidden !important }' })
+await page.addStyleTag({ content: '.phone__screen { border-radius: 0 !important } .phone__island, .iv__top, .iv-nav, .iv-cover__cue, .pbar { visibility: hidden !important }' })
 await page.waitForTimeout(2500)
 await screen.screenshot({ path: out })
 await browser.close()
