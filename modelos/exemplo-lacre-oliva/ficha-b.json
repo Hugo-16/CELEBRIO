@@ -1,0 +1,97 @@
+{
+  "id": "exemplo-lacre-oliva",
+  "nome": "Lacre e Oliveira",
+  "versao": "B",
+  "resumo": "As mesmas flores e o mesmo papel, com envelope no lugar das portas e um laço fino no lugar do lacre.",
+  "inspiracao": {
+    "fontes": [
+      "Laço de Cetim (estrutura e ritmo da abertura)"
+    ],
+    "aproveitar": [
+      "portas de papel com relevo",
+      "cartão com os nomes sobre a abertura"
+    ],
+    "naoCopiar": [
+      "arte, textos e nomes de modelos de outros sites"
+    ]
+  },
+  "cores": {
+    "papel": "#EFE8DA",
+    "tinta": "#3F4530",
+    "destaque": "#5E6B3E",
+    "faixa": "#DAD6C2",
+    "folha": "#7C8A5C",
+    "flor": "#FBF7EE",
+    "metal": "#A88B55"
+  },
+  "abertura": {
+    "tipo": "envelope",
+    "fecho": "cordao",
+    "corFecho": "#A88B55",
+    "fundo": "#D5CDBB",
+    "segundos": 6,
+    "descricao": "O cordão se solta, a aba do envelope sobe e o convite sai de dentro até ocupar a tela.",
+    "tecnica": "vídeo curto feito a partir das duas imagens (convite fechado e convite aberto), como no Laço de Cetim.",
+    "passos": [
+      "Envelope fechado com cordão",
+      "O cordão cai e a aba abre",
+      "O convite sobe",
+      "O convite cresce e vira a capa"
+    ],
+    "fechado": {
+      "descricao": "Envelope oliva fechado por um cordão dourado fino."
+    },
+    "aberto": {
+      "cantos": [
+        "sup-esq",
+        "sup-dir",
+        "inf-esq",
+        "inf-dir"
+      ],
+      "descricao": "O convite fora do envelope, com flores nos quatro cantos."
+    },
+    "cor": "#7C8A5C"
+  },
+  "pecas": {
+    "papel": {
+      "desenho": "papel",
+      "descricao": "Papel algodão marfim, liso e claro."
+    },
+    "linho": {
+      "desenho": "linho",
+      "descricao": "Linho natural esverdeado, trama fina."
+    },
+    "papel-rasgado": {
+      "desenho": "papel-rasgado",
+      "descricao": "Borda rasgada à mão, no mesmo marfim do papel."
+    },
+    "divisor": {
+      "desenho": "flores",
+      "descricao": "Guirlanda de flores brancas."
+    },
+    "arabesco": {
+      "desenho": "arabesco",
+      "descricao": "Arabesco dourado fino."
+    },
+    "aliancas": {
+      "desenho": "aliancas",
+      "descricao": "Alianças douradas com um raminho."
+    },
+    "casal": {
+      "desenho": "casal",
+      "descricao": "Casal dançando em traço fino verde-oliva."
+    },
+    "buque": {
+      "desenho": "buque",
+      "descricao": "Buquê de flores brancas e oliveira."
+    }
+  },
+  "secoes": {
+    "abertura": "Envelope fechado por cordão: o primeiro gesto do convite.",
+    "capa": "O convite fora do envelope, com flores nos quatro cantos.",
+    "geral": "Papel, tecido, guirlanda e arabesco dourado que dão unidade a todas as seções.",
+    "programacao": "Alianças douradas abrindo a programação do dia.",
+    "traje": "Casal em traço fino acima do traje indicado e das cores.",
+    "confirmacao": "Buquê inteiro acima do formulário de confirmação."
+  }
+}
