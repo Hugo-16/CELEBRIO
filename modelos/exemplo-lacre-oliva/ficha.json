@@ -93,5 +93,13 @@
       "descricao": "Buquê de flores brancas e oliveira.",
       "prompt": "Same paper, same light and same color palette as the reference image. Vertical 4:5. Watercolor bouquet of white flowers (#FBF7EE) and olive branches (#7C8A5C) tied with an olive satin ribbon (#5E6B3E), complete, nothing cropped, on a flat pure white background (#FFFFFF), no shadow. No text, no letters, no logos, no hands, no watermark."
     }
+  },
+  "secoes": {
+    "abertura": "Portas de papel com lacre: o primeiro gesto do convite.",
+    "capa": "O interior do convite, com os nomes no meio e flores em dois cantos.",
+    "geral": "Papel, tecido e folhagem que dão unidade a todas as seções.",
+    "programacao": "Alianças douradas abrindo a programação do dia.",
+    "traje": "Casal em traço fino acima do traje indicado e das cores.",
+    "confirmacao": "Buquê inteiro acima do formulário de confirmação."
   }
 }

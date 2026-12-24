@@ -3,9 +3,9 @@
 Prepara a abertura em vídeo de um modelo (precisa de ffmpeg, ffprobe e pillow).
 
   python3 .agents/skills/convites-casamento/scripts/abertura.py <id> preparar
-      modelos/<id>/originais/abertura.mp4 -> src/assets/convites/<id>/abertura.mp4
+      modelos/<id>/originais/abertura/abertura.mp4 -> src/assets/convites/<id>/abertura.mp4
       (720x1280, 24 quadros/s, sem som) e abertura-inicio.jpg (primeiro quadro).
-      Se houver originais/aberto.(png|jpg), grava abertura-fim.jpg com ela e mede a
+      Se houver originais/capa/aberto.(png|jpg), grava abertura-fim.jpg com ela e mede a
       diferença para o último quadro; senão usa o próprio último quadro.
 
   python3 .../abertura.py <id> medir [quadro_inicial quadro_final passo]
@@ -38,9 +38,9 @@ def info(video):
 def preparar(modelo):
     orig = Path('modelos') / modelo / 'originais'
     dest = Path('src/assets/convites') / modelo
-    entrada = orig / 'abertura.mp4'
-    if not entrada.exists():
-        raise SystemExit(f'Não achei {entrada}.')
+    entrada = next(iter(sorted(orig.rglob('abertura.mp4'))), None)
+    if not entrada:
+        raise SystemExit(f'Não achei {orig}/abertura/abertura.mp4.')
     dest.mkdir(parents=True, exist_ok=True)
     antes = info(entrada)
     if abs(antes['width'] / antes['height'] - W / H) > 0.02:
@@ -54,16 +54,16 @@ def preparar(modelo):
         ultimo = Path(tmp) / 'ultimo.png'
         ff('-i', video, '-vf', f'select=eq(n\\,{total - 1})', '-frames:v', 1, ultimo)
         quadro = Image.open(ultimo).convert('RGB')
-        alta = next((p for e in ('png', 'jpg', 'jpeg', 'webp') if (p := orig / f'aberto.{e}').exists()), None)
+        alta = next((p for e in ('png', 'jpg', 'jpeg', 'webp') for p in sorted(orig.rglob(f'aberto.{e}'))), None)
         fim = ImageOps.fit(ImageOps.exif_transpose(Image.open(alta)).convert('RGB'), (1512, 2688), Image.LANCZOS) if alta else quadro
         fim.save(dest / 'abertura-fim.jpg', quality=86, progressive=True, optimize=True)
         if alta:
             dif = sum(ImageStat.Stat(ImageChops.difference(fim.resize((W, H), Image.LANCZOS), quadro)).mean) / 3
             print(f'  diferença entre o fim do vídeo e a imagem aberta: {dif:.1f} (até 6 a troca quase não aparece)')
             if dif > 6:
-                print('  ATENÇÃO: vai dar um pulo na troca. Refaça o vídeo com a imagem aberta como último quadro, ou apague originais/aberto.*')
+                print('  ATENÇÃO: vai dar um pulo na troca. Refaça o vídeo com a imagem aberta como último quadro, ou apague originais/capa/aberto.*')
         else:
-            print('  ATENÇÃO: sem originais/aberto.*, a capa usa o último quadro do vídeo e fica menos nítida')
+            print('  ATENÇÃO: sem originais/capa/aberto.*, a capa usa o último quadro do vídeo e fica menos nítida')
     print(f'{video}: {total} quadros, {total / FPS:.1f} s, {video.stat().st_size / 1024:.0f} KB')
 
 

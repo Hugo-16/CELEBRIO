@@ -17,15 +17,17 @@ explique como testar e pare nos pontos marcados com **ESPERE O OK**.
 ## Etapas
 
 ### 1. Entender a inspiração
-Leia `references/inspiracao.md`. Olhe as imagens, vídeos ou links que a pessoa mandou (vídeo: vários quadros,
+Leia `references/inspiracao.md` e `references/secoes.md`. Olhe as imagens, vídeos ou links que a pessoa mandou (vídeo: vários quadros,
 do começo ao fim). Se faltar algo que muda o resultado, pergunte no máximo três coisas de uma vez; o resto
 você decide e avisa. Responda curto:
 - o que a inspiração tem de essencial (materiais, cores, luz, ritmo da abertura);
 - o que aproveitar e o que não copiar;
+- a **divisão por seção** (abertura, capa, programação, traje, confirmação de presença...): o que veio para cada uma;
 - **duas direções** de convite, com a sua recomendação e o motivo. Traga também uma ideia que a pessoa não pediu.
 
 ### 2. Escolher a abertura e dividir as peças
-Leia `references/aberturas.md` e `references/pecas.md`. Escolha a abertura e a lista mínima de peças que a ideia pede.
+Leia `references/aberturas.md` e `references/pecas.md`. Escolha a abertura e a lista mínima de peças que a ideia pede,
+sempre **dentro da seção a que pertencem**. O que se repete pelo convite fica em peças gerais e é gerado uma vez só.
 Peça que não acrescenta fica de fora: o site tem um desenho padrão para ela.
 
 ### 3. Fazer o rascunho (sem gerar imagem)
@@ -38,21 +40,22 @@ npm run dev      # abra http://localhost:5173/rascunho.html?ficha=<id>
 node .agents/skills/convites-casamento/scripts/fotografar-rascunho.mjs <id>
 ```
 
-A página mostra a abertura quadro a quadro e em movimento, seis telas do convite com **números em cima de cada peça**
-e a lista de imagens a gerar. Olhe as fotos antes de mostrar: texto legível, nada cortado, cores combinando,
+A página mostra a abertura quadro a quadro e em movimento, todas as seções do convite com **números em cima de cada peça**
+e a lista de imagens separada por seção. Olhe as fotos antes de mostrar: texto legível, nada cortado, cores combinando,
 assunto dos desenhos igual ao combinado. Se o desenho pronto não representa a ideia, desenhe um SVG próprio no campo `svg`.
 
 **ESPERE O OK.** Mostre as fotos e pergunte se aprova, se muda algo ou se quer outro rascunho. Para mudar, crie
 `ficha-c.json`, `ficha-d.json`... sem apagar as anteriores. A escolhida vira a `ficha.json`.
 
-### 4. Gerar as imagens, uma por vez
+### 4. Gerar as imagens, seção por seção
 Leia `references/prompts.md`. Escreva os prompts na ficha escolhida. Diga quantas imagens são e em que ordem.
 Quem gera é a pessoa, no Nano Banana 3, ou você com a ferramenta de imagem do Antigravity **se ela pedir**.
 1. Primeiro só o **convite fechado**. **ESPERE O OK**: ele define papel, luz e cores de todo o resto.
 2. Depois o **convite aberto**, usando o fechado como referência. **ESPERE O OK.**
-3. Depois as outras peças, com a imagem aberta como referência.
+3. Depois as peças gerais e, em seguida, as de cada seção, na ordem da lista e com a imagem aberta como referência.
+   Diga sempre em que seção está e feche uma antes de abrir a próxima.
 
-Salve cada original em `modelos/<id>/originais/<peca>.png` (nomes em `references/pecas.md`) e prepare:
+Salve cada original na pasta da sua seção, `modelos/<id>/originais/<secao>/<peca>.png` (ex.: `originais/traje/casal.png`), e prepare:
 
 ```bash
 python3 .agents/skills/convites-casamento/scripts/preparar-pecas.py <id>

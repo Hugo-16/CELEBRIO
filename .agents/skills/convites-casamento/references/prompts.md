@@ -1,7 +1,7 @@
 # Prompts para o Nano Banana 3
 
 Prompts em **inglês** (o modelo segue melhor os detalhes de foto); a explicação para a pessoa em português.
-Entregue um por vez, em bloco de código, com o nome do arquivo para salvar. Ferramentas mudam: se um limite importar
+Entregue um por vez, em bloco de código, com a seção no título e o caminho para salvar: **Traje: casal**, `originais/traje/casal.png`. Ferramentas mudam: se um limite importar
 (resolução, transparência, cota), confira na documentação atual antes de afirmar.
 
 ## Receita

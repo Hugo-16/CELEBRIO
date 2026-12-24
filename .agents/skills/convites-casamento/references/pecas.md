@@ -1,6 +1,7 @@
 # Peças de um modelo
 
-O nome do arquivo é a chave: use exatamente estes, na ficha e em `modelos/<id>/originais/`.
+O nome do arquivo é a chave: use exatamente estes. O original vai na pasta da sua seção (`secoes.md`):
+`modelos/<id>/originais/<secao>/<arquivo>.png`, por exemplo `originais/traje/casal.png`.
 
 ## Abertura e capa
 | Arquivo | O que é | Formato |

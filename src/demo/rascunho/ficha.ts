@@ -65,6 +65,8 @@ export type Ficha = {
   nomes?: [string, string]
   abertura: AberturaFicha
   pecas: Partial<Record<PecaId, PecaFicha>>
+  /** o que cada seção leva da inspiração, em uma frase */
+  secoes?: Partial<Record<SecaoId, string>>
 }
 
 /** peça da ficha (nome do arquivo) → campo do modelo, onde aparece e formato pedido */
@@ -83,6 +85,40 @@ export const PECAS = {
 
 export type PecaId = keyof typeof PECAS
 export const PECA_IDS = Object.keys(PECAS) as PecaId[]
+
+/** imagem que se gera: as duas da abertura e as peças */
+export type ImagemId = 'fechado' | 'aberto' | PecaId
+
+type Secao = {
+  nome: string
+  /** seção do convite mostrada no celular (data-sec em InviteView.tsx) */
+  tela?: string
+  /** imagens que nascem nesta seção; a chave da seção é a pasta dos originais */
+  proprias: ImagemId[]
+  /** peças gerais que também aparecem aqui: não são geradas de novo */
+  usa: PecaId[]
+}
+
+/** seções na ordem do convite; cada imagem pertence a uma só */
+export const SECOES = {
+  abertura: { nome: 'Abertura', proprias: ['fechado'], usa: [] },
+  capa: { nome: 'Capa', tela: 'inicio', proprias: ['aberto'], usa: [] },
+  geral: { nome: 'Peças gerais', proprias: ['papel', 'linho', 'papel-rasgado', 'divisor', 'arabesco'], usa: [] },
+  contagem: { nome: 'Contagem regressiva', tela: 'countdown', proprias: [], usa: ['linho', 'papel-rasgado', 'divisor', 'arabesco'] },
+  historia: { nome: 'Nossa história', tela: 'story', proprias: [], usa: ['papel'] },
+  local: { nome: 'Data e local', tela: 'venues', proprias: [], usa: ['papel', 'divisor'] },
+  hospedagem: { nome: 'Hospedagem', tela: 'stays', proprias: [], usa: ['papel', 'divisor'] },
+  programacao: { nome: 'Programação', tela: 'program', proprias: ['aliancas'], usa: ['papel', 'divisor'] },
+  traje: { nome: 'Traje', tela: 'dress', proprias: ['casal', 'casal-noivas', 'casal-noivos'], usa: ['linho', 'papel-rasgado', 'divisor'] },
+  presentes: { nome: 'Presentes', tela: 'gifts', proprias: [], usa: ['papel', 'divisor'] },
+  confirmacao: { nome: 'Confirmação de presença', tela: 'rsvp', proprias: ['buque'], usa: ['papel', 'divisor', 'arabesco'] },
+  perguntas: { nome: 'Perguntas', tela: 'faq', proprias: [], usa: ['papel', 'divisor'] },
+  fotos: { nome: 'Fotos dos convidados', tela: 'photos', proprias: [], usa: ['linho', 'papel-rasgado', 'divisor'] },
+  final: { nome: 'Encerramento', tela: 'footer', proprias: [], usa: [] },
+} as const satisfies Record<string, Secao>
+
+export type SecaoId = keyof typeof SECOES
+export const listaDeSecoes = Object.entries(SECOES) as [SecaoId, Secao][]
 
 const fichas = import.meta.glob<Ficha>('/modelos/*/ficha*.json', { eager: true, import: 'default' })
 const imagens = import.meta.glob<string>('/src/assets/convites/*/{pecas/*.webp,abertura-*.jpg}', { eager: true, import: 'default', query: '?url' })

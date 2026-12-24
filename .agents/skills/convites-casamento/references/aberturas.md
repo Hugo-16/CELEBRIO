@@ -22,7 +22,7 @@ depois escolha glicínias: a capa sai de lá.
 - Nada começa sozinho: espera o toque, que também libera a música. Com "reduzir movimento", vai direto à capa.
 
 ## Técnica A: vídeo (a do Laço de Cetim)
-1. Com `fechado` e `aberto` aprovados, gere o vídeo (prompt em `prompts.md`) e salve em `modelos/<id>/originais/abertura.mp4`.
+1. Com `fechado` e `aberto` aprovados, gere o vídeo (prompt em `prompts.md`) e salve em `modelos/<id>/originais/abertura/abertura.mp4`.
    Se ficar confuso, faça em duas partes: `fechado` → `fechado-sem-fecho` → `aberto`, e junte com ffmpeg.
 2. `python3 .agents/skills/convites-casamento/scripts/abertura.py <id> preparar`
    grava `abertura.mp4`, `abertura-inicio.jpg` e `abertura-fim.jpg`, e mede se a imagem final casa com o vídeo.

@@ -10,6 +10,7 @@ Tipos completos em `src/demo/rascunho/ficha.ts`; exemplo inteiro em `modelos/exe
 | `inspiracao` | `fontes`, `aproveitar`, `naoCopiar` (listas) |
 | `cores` | `papel`, `tinta` (texto), `destaque`, `faixa`, `folha`, `flor`, `metal`, em HEX |
 | `nomes` | opcional: dois nomes de exemplo |
+| `secoes` | uma frase por seção sobre o que ela leva da inspiração; chaves em `secoes.md` (`"traje": "Casal em traço fino"`) |
 | `abertura` | ver abaixo |
 | `pecas` | só as peças que serão geradas; as que não estão aqui usam o padrão do site |
 

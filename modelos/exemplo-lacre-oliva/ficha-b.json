@@ -85,5 +85,13 @@
       "desenho": "buque",
       "descricao": "Buquê de flores brancas e oliveira."
     }
+  },
+  "secoes": {
+    "abertura": "Envelope fechado por cordão: o primeiro gesto do convite.",
+    "capa": "O convite fora do envelope, com flores nos quatro cantos.",
+    "geral": "Papel, tecido, guirlanda e arabesco dourado que dão unidade a todas as seções.",
+    "programacao": "Alianças douradas abrindo a programação do dia.",
+    "traje": "Casal em traço fino acima do traje indicado e das cores.",
+    "confirmacao": "Buquê inteiro acima do formulário de confirmação."
   }
 }

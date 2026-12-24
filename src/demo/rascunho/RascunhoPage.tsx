@@ -5,14 +5,14 @@ import { InviteView } from '../../app/invite/InviteView'
 import { PhoneFrame } from '../../components/PhoneFrame'
 import { findTemplate, templates, type ArtPieces, type InviteTemplate } from '../../content/templates'
 import { dataUrl, esbocoDaAbertura, esbocoDaCapa, esbocoDaPeca, H, W } from './esbocos'
-import { PECA_IDS, PECAS, imagemPronta, listaDeFichas, type Ficha } from './ficha'
+import { PECA_IDS, PECAS, imagemPronta, listaDeFichas, listaDeSecoes, type Ficha, type ImagemId, type SecaoId } from './ficha'
 
-type Linha = { num: number; id: string; nome: string; onde: string; formato: string; descricao: string; prompt?: string; pronta: boolean; previa: string }
+type Linha = { num: number; id: ImagemId; secao: SecaoId; nome: string; onde: string; formato: string; descricao: string; prompt?: string; pronta: boolean; previa: string }
 
 /** tudo o que precisa ser gerado, na ordem de gerar; o número é o mesmo das etiquetas nos celulares */
 function linhasDe(f: Ficha): Linha[] {
   const a = f.abertura
-  const linhas: Omit<Linha, 'num'>[] = []
+  const linhas: Omit<Linha, 'num' | 'secao'>[] = []
   const inicio = imagemPronta(f.id, 'abertura-inicio.jpg')
   const fim = imagemPronta(f.id, 'abertura-fim.jpg')
   if (a.fechado) linhas.push({ id: 'fechado', nome: 'Convite fechado', onde: 'Primeira tela, antes do toque', formato: 'Vertical 9:16', ...a.fechado, pronta: !!inicio, previa: inicio ?? dataUrl(esbocoDaAbertura(f, 0)) })
@@ -23,7 +23,10 @@ function linhasDe(f: Ficha): Linha[] {
     const img = imagemPronta(f.id, `pecas/${id}.webp`)
     linhas.push({ id, nome: PECAS[id].nome, onde: PECAS[id].onde, formato: PECAS[id].formato, ...p, pronta: !!img, previa: img ?? dataUrl(esbocoDaPeca(f, id)) })
   }
-  return linhas.map((l, i) => ({ ...l, num: i + 1 }))
+  // agrupa por seção, na ordem do convite
+  return listaDeSecoes
+    .flatMap(([secao, s]) => s.proprias.flatMap((id) => linhas.filter((l) => l.id === id).map((l) => ({ ...l, secao }))))
+    .map((l, i) => ({ ...l, num: i + 1 }))
 }
 
 /** modelo provisório: o convite de verdade, com os desenhos no lugar das imagens que faltam */
@@ -31,7 +34,7 @@ function modeloDe(chave: string, f: Ficha, linhas: Linha[]): InviteTemplate {
   const id = `rascunho:${chave}`
   const pronto = findTemplate(id)
   if (pronto) return pronto
-  const imagem = (peca: string) => linhas.find((l) => l.id === peca)?.previa
+  const imagem = (peca: ImagemId) => linhas.find((l) => l.id === peca)?.previa
   const pieces: ArtPieces = {}
   for (const p of PECA_IDS) {
     const src = imagem(p)
@@ -71,6 +74,9 @@ function conviteDe(f: Ficha, modelo: InviteTemplate): PublicInvite['invite'] {
   c.city = 'Belo Horizonte'
   c.venues.ceremony = { name: 'Igreja de Santa Clara', time: '16h', address: 'Rua das Flores, 120', maps: '' }
   c.venues.reception = { name: 'Casa Marfim', time: '18h', address: 'Alameda dos Ipês, 45', maps: '', enabled: true }
+  c.story.text = 'Nos conhecemos numa tarde de chuva e nunca mais nos despedimos.'
+  c.stays = [{ name: 'Pousada do Vale', description: 'A dez minutos da festa.', link: '' }]
+  c.faq = [{ q: 'Posso levar acompanhante?', a: 'O nome de cada convidado está no convite.' }]
   c.program.items = [
     { time: '16h', kind: 'ceremony', title: '', description: '' },
     { time: '18h', kind: 'dinner', title: '', description: '' },
@@ -85,12 +91,12 @@ function conviteDe(f: Ficha, modelo: InviteTemplate): PublicInvite['invite'] {
 /* ---------- etiquetas numeradas por cima do celular ---------- */
 type Marca = { chave: string; num: number; x: number; y: number }
 /** onde cada peça aparece no convite; x/y = ponto da caixa em que vai a etiqueta */
-const ALVOS: { peca: string; seletor: string; x: number; y: number }[] = [
+const ALVOS: { peca: ImagemId; seletor: string; x: number; y: number }[] = [
   { peca: 'aberto', seletor: '.iv-cover__art', x: 0.13, y: 0.17 },
   { peca: 'papel', seletor: '.iv-sec:not(.iv-sec--tinted)', x: 0.94, y: 0.4 },
   { peca: 'linho', seletor: '.iv-sec--tinted', x: 0.94, y: 0.6 },
   { peca: 'papel-rasgado', seletor: '.iv-sec--tinted', x: 0.2, y: 0 },
-  { peca: 'papel-rasgado', seletor: '.iv-sec--tinted', x: 0.2, y: 1 },
+  { peca: 'papel-rasgado', seletor: '.iv-sec--tinted:not(:has(+ .iv-foot))', x: 0.2, y: 1 },
   { peca: 'divisor', seletor: '.iv-divider--art', x: 0.5, y: 0.5 },
   { peca: 'arabesco', seletor: '.iv-corner--art', x: 0.5, y: 0.5 },
   { peca: 'aliancas', seletor: '.iv-rings--art', x: 0.5, y: 0.5 },
@@ -98,7 +104,7 @@ const ALVOS: { peca: string; seletor: string; x: number; y: number }[] = [
   { peca: 'buque', seletor: '.iv-bouquet', x: 0.5, y: 0.5 },
 ]
 
-function Celular({ convite, secao, titulo, linhas, numeros }: { convite: PublicInvite['invite']; secao: string; titulo: string; linhas: Linha[]; numeros: boolean }) {
+function Celular({ convite, secao, titulo, nota, linhas, numeros }: { convite: PublicInvite['invite']; secao: string; titulo: string; nota: string; linhas: Linha[]; numeros: boolean }) {
   const caixa = useRef<HTMLDivElement>(null)
   const [marcas, setMarcas] = useState<Marca[]>([])
   const foco = useMemo(() => ({ sec: secao, n: 1 }), [secao])
@@ -139,7 +145,10 @@ function Celular({ convite, secao, titulo, linhas, numeros }: { convite: PublicI
           </div>
         )}
       </div>
-      <figcaption>{titulo}</figcaption>
+      <figcaption>
+        <b>{titulo}</b>
+        <span>{nota}</span>
+      </figcaption>
     </figure>
   )
 }
@@ -173,15 +182,6 @@ function AberturaViva({ ficha }: { ficha: Ficha }) {
   )
 }
 
-const TELAS: [string, string][] = [
-  ['inicio', 'Capa'],
-  ['countdown', 'Contagem'],
-  ['venues', 'Data e local'],
-  ['program', 'Programação'],
-  ['dress', 'Traje'],
-  ['rsvp', 'Confirmar presença'],
-]
-
 function Rascunho({ chave, ficha }: { chave: string; ficha: Ficha }) {
   const linhas = useMemo(() => linhasDe(ficha), [ficha])
   const convite = useMemo(() => conviteDe(ficha, modeloDe(chave, ficha, linhas)), [chave, ficha, linhas])
@@ -190,6 +190,15 @@ function Rascunho({ chave, ficha }: { chave: string; ficha: Ficha }) {
   const a = ficha.abertura
   const faltam = linhas.filter((l) => !l.pronta).length
   const momentos = a.passos.map((texto, i) => ({ texto, p: a.passos.length > 1 ? i / (a.passos.length - 1) : 0 }))
+  const secoes = listaDeSecoes.map(([id, s]) => ({
+    id,
+    nome: s.nome,
+    tela: s.tela,
+    ideia: ficha.secoes?.[id],
+    proprias: linhas.filter((l) => l.secao === id),
+    usadas: linhas.filter((l) => (s.usa as ImagemId[]).includes(l.id)),
+  }))
+  const citar = (ls: Linha[]) => ls.map((l) => `${l.num} ${l.nome}`).join(', ')
   const copiar = (id: string, texto: string) => void navigator.clipboard?.writeText(texto).then(() => setCopiado(id))
   const botao = (id: string, texto: string) => (
     <button type="button" className="ras-botao" onClick={() => copiar(id, texto)}>
@@ -240,52 +249,82 @@ function Rascunho({ chave, ficha }: { chave: string; ficha: Ficha }) {
 
       <section id="mapa">
         <div className="ras-linha">
-          <h2>Onde fica cada peça</h2>
+          <h2>Cada seção do convite e suas peças</h2>
           <button type="button" className="ras-botao" aria-pressed={numeros} onClick={() => setNumeros(!numeros)}>
             {numeros ? 'Esconder números' : 'Mostrar números'}
           </button>
         </div>
         <p className="ras-nota">É o convite de verdade da Celebrio, com desenhos no lugar das imagens. Dá para rolar dentro de cada celular.</p>
         <div className="ras-celulares">
-          {TELAS.map(([sec, titulo]) => (
-            <Celular key={sec} convite={convite} secao={sec} titulo={titulo} linhas={linhas} numeros={numeros} />
-          ))}
+          {secoes.map(
+            (s) =>
+              s.tela && (
+                <Celular
+                  key={s.id}
+                  convite={convite}
+                  secao={s.tela}
+                  titulo={s.nome}
+                  nota={s.proprias.length ? `Imagem própria: ${citar(s.proprias)}` : 'Sem imagem própria'}
+                  linhas={linhas}
+                  numeros={numeros}
+                />
+              ),
+          )}
         </div>
       </section>
 
       <section id="lista">
-        <h2>Imagens para gerar, nesta ordem</h2>
-        <ol className="ras-lista">
-          {linhas.map((l) => (
-            <li key={l.id}>
-              <span className="ras-num">{l.num}</span>
-              <span className="ras-lista__previa">
-                <img src={l.previa} alt="" />
-              </span>
-              <div>
-                <h3>
-                  {l.nome} <em className={l.pronta ? 'is-pronta' : ''}>{l.pronta ? 'imagem pronta' : 'desenho de rascunho'}</em>
-                </h3>
-                <p>{l.descricao}</p>
-                <p className="ras-lista__onde">
-                  {l.onde}. {l.formato}.
-                </p>
-              </div>
-              {l.prompt && botao(l.id, l.prompt)}
-            </li>
-          ))}
-          {a.promptVideo && (
-            <li>
-              <span className="ras-num">V</span>
-              <span className="ras-lista__previa" />
-              <div>
-                <h3>Vídeo da abertura</h3>
-                <p>Feito por último, a partir das imagens do convite fechado e do convite aberto já aprovadas.</p>
-              </div>
-              {botao('video', a.promptVideo)}
-            </li>
-          )}
-        </ol>
+        <h2>Imagens para gerar, por seção</h2>
+        <p className="ras-nota">Siga os números. Cada imagem é gerada uma vez só, mesmo quando aparece em várias seções.</p>
+        {secoes.map((s) => (
+          <article key={s.id} className="ras-secao">
+            <h3>{s.nome}</h3>
+            {s.ideia && <p>{s.ideia}</p>}
+            {s.usadas.length > 0 && (
+              <p className="ras-lista__onde">
+                {s.proprias.length ? 'Também usa' : 'Nada a gerar aqui. Usa'} das peças gerais: {citar(s.usadas)}.
+              </p>
+            )}
+            {!s.proprias.length && !s.usadas.length && <p className="ras-lista__onde">Nada a gerar aqui.</p>}
+            <ol className="ras-lista">
+              {s.proprias.map((l) => (
+                <li key={l.id}>
+                  <span className="ras-num">{l.num}</span>
+                  <span className="ras-lista__previa">
+                    <img src={l.previa} alt="" />
+                  </span>
+                  <div>
+                    <h4>
+                      {l.nome} <em className={l.pronta ? 'is-pronta' : ''}>{l.pronta ? 'imagem pronta' : 'desenho de rascunho'}</em>
+                    </h4>
+                    <p>{l.descricao}</p>
+                    <p className="ras-lista__onde">
+                      {l.onde}. {l.formato}. Salvar como{' '}
+                      <code>
+                        {s.id}/{l.id}.png
+                      </code>
+                    </p>
+                  </div>
+                  {l.prompt && botao(l.id, l.prompt)}
+                </li>
+              ))}
+              {s.id === 'abertura' && a.promptVideo && (
+                <li>
+                  <span className="ras-num">V</span>
+                  <span className="ras-lista__previa" />
+                  <div>
+                    <h4>Vídeo da abertura</h4>
+                    <p>Feito por último, a partir das imagens do convite fechado e do convite aberto já aprovadas.</p>
+                    <p className="ras-lista__onde">
+                      Salvar como <code>abertura/abertura.mp4</code>
+                    </p>
+                  </div>
+                  {botao('video', a.promptVideo)}
+                </li>
+              )}
+            </ol>
+          </article>
+        ))}
       </section>
     </main>
   )

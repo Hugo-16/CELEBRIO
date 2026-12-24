@@ -2,7 +2,7 @@
 """
 Prepara as imagens geradas para o convite: recorta o fundo, apara, reduz e grava em WebP.
 
-Entrada: modelos/<id>/originais/<peca>.(png|jpg|jpeg|webp)
+Entrada: modelos/<id>/originais/<secao>/<peca>.(png|jpg|jpeg|webp), por exemplo traje/casal.png
 Saída:   src/assets/convites/<id>/pecas/<peca>.webp
 Uso, na raiz do repositório:
   python3 .agents/skills/convites-casamento/scripts/preparar-pecas.py <id> [peca ...]
@@ -193,7 +193,9 @@ def main():
         raise SystemExit(f'Peça desconhecida: {", ".join(estranhas)}. Use: {", ".join(PECAS)}')
     feitas = 0
     for nome in pedidas or PECAS:
-        achados = [p for ext in ('png', 'webp', 'jpg', 'jpeg') if (p := pasta / f'{nome}.{ext}').exists()]
+        achados = [p for ext in ('png', 'webp', 'jpg', 'jpeg') for p in sorted(pasta.rglob(f'{nome}.{ext}'))]
+        if len(achados) > 1:
+            print(f'{nome}: ATENÇÃO, há {len(achados)} originais com este nome; usei {achados[0]}. Deixe só um.')
         if achados:
             preparar(achados[0], Path('src/assets/convites') / modelo / 'pecas' / f'{nome}.webp', nome)
             feitas += 1

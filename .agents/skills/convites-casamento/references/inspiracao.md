@@ -3,6 +3,7 @@
 ## Como ler uma inspiração
 Anote, nesta ordem: **material** (papel, tecido, flor), **cores** (4 a 6, com HEX), **luz**, **gesto da abertura**
 (o que solta, o que se move, o que aparece), **ritmo** (segundos de cada momento), **letras** e **o que se repete** pelo convite.
+**Divida por seção** com a tabela de `secoes.md`: de um vídeo, anote de que segundo a que segundo vai cada seção.
 Separe o que é ideia (pode usar) do que é arte de alguém (não pode).
 
 Depois procure no que já temos algo que resolva. Reaproveitar uma abertura pronta sai mais barato que criar outra.
