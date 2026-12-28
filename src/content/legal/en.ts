@@ -25,7 +25,7 @@ const texts: LegalTexts = {
         body: [
           '**Host account:** name, e-mail, profile picture and Google account identifier (when you sign in with Google), or just your e-mail (when you sign in with the link sent by e-mail).',
           '**Invitation content:** names of those celebrating, date, city, venues, texts, photos, music, gift details (such as a Pix key and account holder name) and the name and e-mail of anyone you invite to edit the invitation with you.',
-          '**Guests:** names, whether the person is a child and their age range, the RSVP answer, dietary restrictions and notes, transport needs, arrival and departure dates, where they are staying and booking number, menu choice, answers to the hosts’ questions, message to the hosts, table, and photos sent to the album with the sender’s name. If the hosts provide it, also the WhatsApp number for each invitation, used only to open the chat in the hosts’ own WhatsApp with the invitation link (Celebrio does not send messages to guests) and to mark who has already received it.',
+          '**Guests:** names, the RSVP answer, transport needs, arrival and departure dates, where they are staying and booking number, menu choice, answers to the hosts’ questions, message to the hosts/couple, table, and photos sent to the album with the sender’s name. If the hosts provide it, also the WhatsApp number for each invitation, used only to open the chat in the hosts’ own WhatsApp with the invitation link (Celebrio does not send messages to guests) and to mark who has already received it.',
           '**Payment:** payment is made on Mercado Pago. We only receive the outcome (approved, pending or declined), the amount and the transaction number. We never receive or store card details.',
           '**WhatsApp:** the number you choose to give at checkout, and whether or not you agreed to receive news from Celebrio, with the date and wording of that consent.',
           '**Technical data:** IP address, date and time of access and browser information logged by our hosting providers, plus what is kept in your own browser (see the cookies section).',
@@ -38,7 +38,7 @@ const texts: LegalTexts = {
           '- Creating and keeping your account, building, publishing and displaying the invitation, receiving RSVPs and the photo album: **performance of a contract** (LGPD art. 7, V).',
           '- Processing payments, issuing tax documents and complying with legal and regulatory duties, including keeping access logs for 6 months (Brazilian Internet Civil Framework, art. 15): **legal obligation** (art. 7, II).',
           '- Keeping the service secure, preventing fraud and abuse and improving how it works: **legitimate interest** (art. 7, IX), always in line with what you would expect.',
-          '- Dietary restrictions and notes that may reveal health data (such as allergies or intolerances): **specific, highlighted consent** from the person answering (art. 11, I), requested in the RSVP form itself.',
+          '',
           '- Sending updates about your order to the WhatsApp number given at checkout: **performance of a contract** (art. 7, V).',
           '- Sending Celebrio’s own news and offers on WhatsApp (for example, for your next celebration): **consent** (art. 7, I), only if you tick the box, which starts unticked. You can opt out at any time by replying STOP to any message or unticking the option in [My data](#/minha-conta), free of charge and without affecting your invitation.',
           'We do not sell personal data, we do not run third-party targeted advertising and we do not use guest data for any other purpose. News messages only go to hosts who asked for them.',
@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'preco',
         title: '3. Price and payment',
         body: [
-          'Creating and editing the invitation is free. To publish it, there is a one-time payment of {price} per invitation, with no subscription. RSVPs through Celebrio are an optional service charged separately: {rsvpPrice} more per invitation, also a one-time payment, which can be added when publishing or later. Payment is made through Mercado Pago (Pix, card or boleto), and the invitation is published as soon as Mercado Pago confirms approval. The price that applies is the one shown on the site at the time of purchase.',
+          'Creating and editing the invitation is free. To publish it, there is a one-time payment of {price} per invitation (including RSVPs), with no subscription. The guest photo album is an optional service charged separately: {photosPrice} more per invitation, also a one-time payment, which can be added when publishing or later. Payment is made through Mercado Pago (Pix, card or boleto), and the invitation is published as soon as Mercado Pago confirms approval. The price that applies is the one shown on the site at the time of purchase.',
         ],
       },
       {

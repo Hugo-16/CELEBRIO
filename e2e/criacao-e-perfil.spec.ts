@@ -29,6 +29,10 @@ test('criação com menu lateral: fontes, seletor de cor, música, e depois o pe
   await expect(page.locator('.header a', { hasText: 'Escolher meu convite' }).first()).toBeAttached()
 
   await page.goto('#/criar?modelo=laco-cetim&evento=casamento')
+  await expect(page).toHaveURL(/#\/entrar/)
+  await page.getByRole('textbox', { name: 'Seu e-mail' }).fill('perfil@exemplo.com')
+  await page.getByRole('button', { name: 'Receber link de acesso' }).click()
+  await expect(page).toHaveURL(/#\/criar/)
   const steps = page.getByRole('navigation', { name: 'Etapas do convite' })
 
   // Toques finais: tudo opcional, em seções que abrem com um toque

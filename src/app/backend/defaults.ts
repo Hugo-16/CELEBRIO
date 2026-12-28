@@ -133,6 +133,7 @@ export function newInvite(input: {
     paid: false,
     paidAt: null,
     rsvpPaid: false,
+    photosPaid: false,
     createdAt: now,
     updatedAt: now,
     ...input,

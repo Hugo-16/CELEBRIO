@@ -52,7 +52,8 @@ const inviteFromRow = (r: Row): Invite => ({
   showTables: Boolean(r.show_tables),
   paid: Boolean(r.paid),
   paidAt: (r.paid_at as string) ?? null,
-  rsvpPaid: rsvpPaidOf(r),
+  rsvpPaid: Boolean(r.paid),
+  photosPaid: Boolean(r.photos_paid),
   createdAt: r.created_at as string,
   updatedAt: r.updated_at as string,
 })
@@ -290,9 +291,9 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       },
     },
     payments: {
-      async startCheckout(inviteId, { rsvp }) {
+      async startCheckout(inviteId, { photos }) {
         const back = window.location.origin + window.location.pathname
-        const { data, error } = await sb.functions.invoke('create-checkout', { body: { inviteId, rsvp, backUrl: back } })
+        const { data, error } = await sb.functions.invoke('create-checkout', { body: { inviteId, photos: Boolean(photos), backUrl: back } })
         if (error) throw new Error(error.message)
         return { url: (data as { url: string }).url, approved: false }
       },

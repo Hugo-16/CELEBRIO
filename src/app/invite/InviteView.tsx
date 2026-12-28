@@ -568,7 +568,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         </section>
       ) : null,
     photos: () =>
-      mode === 'preview' || c.photos.enabled ? (
+      mode === 'preview' || (c.photos.enabled && (mode === 'editor' || !invite.paid || invite.photosPaid)) ? (
         <section key="photos" className="iv-sec iv-sec--tinted" data-nav="fotos">
           <Heading num={num()} title={t('invite.photos.title')} />
           <GuestPhotos

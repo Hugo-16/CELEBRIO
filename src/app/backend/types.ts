@@ -188,8 +188,10 @@ export type Invite = {
   showTables: boolean
   paid: boolean
   paidAt: string | null
-  /** adicional de confirmação de presença pago (só o servidor marca) */
+  /** confirmação de presença já é nativa; mantido por compatibilidade */
   rsvpPaid: boolean
+  /** adicional de fotos dos convidados pago (só o servidor marca) */
+  photosPaid?: boolean
   createdAt: string
   updatedAt: string
 }
@@ -248,7 +250,7 @@ export type User = { id: string; email: string; name: string; avatar: string }
 
 /** Convite como o convidado recebe (sem dados de outros convidados) */
 export type PublicInvite = {
-  invite: Pick<Invite, 'id' | 'slug' | 'category' | 'templateId' | 'baseLang' | 'languages' | 'content' | 'translations' | 'openLink' | 'paid' | 'rsvpPaid' | 'showTables' | 'tables'>
+  invite: Pick<Invite, 'id' | 'slug' | 'category' | 'templateId' | 'baseLang' | 'languages' | 'content' | 'translations' | 'openLink' | 'paid' | 'rsvpPaid' | 'photosPaid' | 'showTables' | 'tables'>
   guest: Guest | null
 }
 

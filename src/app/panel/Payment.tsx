@@ -2,9 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { INVITE_TRANSLATION, siteConfig } from '../../config/site'
 import { absoluteUrl, paths } from '../../lib/router'
 import { formatMoney, useLang, useT } from '../../i18n'
-import { formatRsvpPrice } from '../../lib/price'
+import { formatPhotosPrice } from '../../lib/price'
 import { backend, isDemo, type Invite } from '../backend'
-import { amountDue, owesRsvp, withRsvpMode } from '../rsvpAddon'
+import { amountDue, owesPhotos, withPhotosEnabled } from '../rsvpAddon'
 import type { PanelCtx } from './PanelLayout'
 import { FUNNEL, track } from '../../lib/analytics'
 import { Field } from '../ui'
@@ -28,11 +28,11 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   const { invite } = ctx
   const [state, setState] = useState<'idle' | 'busy' | 'error' | 'waiting'>('idle')
   const returned = window.location.hash.includes('status=')
-  // adicional de confirmação de presença: vale o que está marcado aqui
-  const [rsvp, setRsvp] = useState(invite.content.rsvp.mode === 'celebrio')
-  // voltou do pagamento só do adicional (o convite já estava publicado)
-  const returnedRsvp = returned && window.location.hash.includes('item=confirmacao')
-  const settled = (i: Invite) => i.paid && (!returnedRsvp || i.rsvpPaid)
+  // adicional de fotos dos convidados: vale o que está marcado aqui
+  const [photos, setPhotos] = useState(Boolean(invite.content.photos.enabled))
+  // voltou do pagamento só do adicional de fotos (o convite já estava publicado)
+  const returnedPhotos = returned && window.location.hash.includes('item=fotos')
+  const settled = (i: Invite) => i.paid && (!returnedPhotos || Boolean(i.photosPaid))
   const { lang } = useLang()
   // WhatsApp (opcional) para avisos do pedido e, à parte, o consentimento de novidades
   const [phone, setPhone] = useState('')
@@ -112,12 +112,12 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
     if (!invite.paid && !(await saveContact())) return
     setState('busy')
     if (!invite.paid) track(FUNNEL.paymentStart)
-    // convite já publicado: aqui só se compra o adicional
-    const want = invite.paid || rsvp
+    // convite já publicado: aqui só se compra o adicional de fotos dos convidados
+    const want = invite.paid || photos
     try {
       // o convite precisa estar com a mesma escolha que vai ser cobrada
-      if ((invite.content.rsvp.mode === 'celebrio') !== want) await ctx.update({ content: withRsvpMode(invite.content, want) })
-      const r = await backend.payments.startCheckout(invite.id, { rsvp: want && !invite.rsvpPaid })
+      if (Boolean(invite.content.photos.enabled) !== want) await ctx.update({ content: withPhotosEnabled(invite.content, want) })
+      const r = await backend.payments.startCheckout(invite.id, { photos: want && !invite.photosPaid })
       if (r.url) window.location.href = r.url
       else if (r.approved) {
         const fresh = await backend.invites.get(invite.id)
@@ -132,28 +132,28 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
 
   const money = (v: number) => formatMoney(v, siteConfig.pricing.currency)
   const price = money(amountDue(invite, false))
-  const total = money(amountDue(invite, rsvp))
-  const rsvpPrice = formatRsvpPrice()
+  const total = money(amountDue(invite, photos))
+  const photosPrice = formatPhotosPrice()
   // a tradução automática do convite está desligada: não prometer o que não entregamos
   const features = [INVITE_TRANSLATION ? 'languages' : 'online', 'gifts', 'guests', 'support'] as const
 
-  const hasRsvpAddon = siteConfig.pricing.rsvpPrice > 0
+  const hasPhotosAddon = siteConfig.pricing.photosPrice > 0
 
   if (invite.paid) {
-    const addon = hasRsvpAddon && !invite.rsvpPaid && (
+    const addon = hasPhotosAddon && !invite.photosPaid && (
       <div className="pay__card pay__card--addon">
         <div className="pay__top">
           <div>
-            <h2>{t('rsvpAddon.title')}</h2>
-            <p>{t('rsvpAddon.text')}</p>
+            <h2>{t('invite.photos.title')}</h2>
+            <p>{t('editor.photos.enableHint', { price: photosPrice })}</p>
           </div>
           <div className="pay__price">
-            <strong>{rsvpPrice}</strong>
+            <strong>{photosPrice}</strong>
             <span>{t('payment.once')}</span>
           </div>
         </div>
         <button type="button" className="btn btn--primary" onClick={pay} disabled={state === 'busy' || state === 'waiting'}>
-          {state === 'busy' ? t('common.loading') : state === 'waiting' ? t('payment.waiting') : t('rsvpAddon.cta', { price: rsvpPrice })}
+          {state === 'busy' ? t('common.loading') : state === 'waiting' ? t('payment.waiting') : t('rsvpAddon.cta', { price: photosPrice })}
         </button>
         <p className="pay__secure">{t('payment.secure')}</p>
         {isDemo && <p className="wiz__demo">{t('payment.demo')}</p>}
@@ -188,22 +188,21 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
             <li key={f}>{t(`payment.features.${f}`)}</li>
           ))}
         </ul>
-        {hasRsvpAddon && !invite.rsvpPaid && (
-          <label className={`pay__addon ${rsvp ? 'is-on' : ''}`}>
+        {hasPhotosAddon && !invite.photosPaid && (
+          <label className={`pay__addon ${photos ? 'is-on' : ''}`}>
             <input
               type="checkbox"
-              checked={rsvp}
+              checked={photos}
               onChange={(e) => {
-                setRsvp(e.target.checked)
-                // guarda a escolha; se falhar aqui, ela é gravada de novo antes de cobrar
-                void ctx.update({ content: withRsvpMode(invite.content, e.target.checked) }).catch(() => {})
+                setPhotos(e.target.checked)
+                void ctx.update({ content: withPhotosEnabled(invite.content, e.target.checked) }).catch(() => {})
               }}
             />
             <span>
-              <strong>{t('rsvpAddon.add')}</strong>
-              <small>{t('rsvpAddon.text')}</small>
+              <strong>{t('invite.photos.title')}</strong>
+              <small>{t('editor.photos.enableHint', { price: photosPrice })}</small>
             </span>
-            <span className="pay__addon-price">+ {rsvpPrice}</span>
+            <span className="pay__addon-price">+ {photosPrice}</span>
           </label>
         )}
         <p className="pay__total" aria-live="polite">
@@ -267,8 +266,8 @@ function Share({ ctx, addon }: { ctx: PanelCtx; addon: ReactNode }) {
     <div className="pg share">
       <h1 className="pnl__h1">{t('payment.doneTitle')}</h1>
       <p className="pg__lead">{t('payment.doneText')}</p>
-      {/* quem já escolheu a confirmação e ainda não pagou vê o adicional primeiro */}
-      {owesRsvp(invite) && addon}
+      {/* quem já escolheu o adicional de fotos e ainda não pagou vê o adicional primeiro */}
+      {owesPhotos(invite) && addon}
       <div className="pg__grid2">
         <div className="pg__card share__card">
           <h2 className="pg__h2">{t('payment.share.open')}</h2>
@@ -312,7 +311,7 @@ function Share({ ctx, addon }: { ctx: PanelCtx; addon: ReactNode }) {
           </div>
         </div>
       </div>
-      {!owesRsvp(invite) && addon}
+      {!owesPhotos(invite) && addon}
     </div>
   )
 }

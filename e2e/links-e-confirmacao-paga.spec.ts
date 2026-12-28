@@ -32,9 +32,9 @@ test('links de fora: listas de presentes e confirmação em outro site, sem cust
   await page.getByLabel('Link para confirmar presença').fill('https://forms.example/abc')
   await save(page)
 
-  // o total não muda e o adicional vem desmarcado
+  // o total continua R$ 57,90 e fotos dos convidados vem desmarcado
   await page.goto(`#/painel/${id}/pagamento`)
-  await expect(page.getByRole('checkbox', { name: /Adicionar confirmação/ })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: /Fotos dos convidados/ })).not.toBeChecked()
   await expect(page.locator('.pay__total')).toContainText('57,90')
   await payInvite(page, id)
 
@@ -49,57 +49,45 @@ test('links de fora: listas de presentes e confirmação em outro site, sem cust
   expect(errors).toEqual([])
 })
 
-test('confirmação de presença: R$ 17,90 a mais ao publicar', async ({ page }) => {
-  const id = await createInviteThroughWizard(page, { email: 'mais@exemplo.com' })
-  const add = page.getByRole('checkbox', { name: /Adicionar confirmação de presença/ })
+test('fotos dos convidados: R$ 25,30 a mais ao publicar (e confirmação já incluída)', async ({ page }) => {
+  await createInviteThroughWizard(page, { email: 'mais@exemplo.com' })
+  const add = page.getByRole('checkbox', { name: /Fotos dos convidados/ })
   await expect(page.getByRole('button', { name: /Publicar o convite · R\$\s57,90/ })).toBeVisible()
   await add.check()
-  await expect(page.locator('.pay__total')).toContainText('75,80')
-  await expect(page.getByRole('button', { name: /Publicar o convite · R\$\s75,80/ })).toBeVisible()
-  await add.uncheck()
-  await expect(page.locator('.pay__total')).toContainText('57,90')
-  await payInvite(page, id, { rsvp: true })
-  const inv = (await readDb(page)).invites[0]
-  expect([inv.paid, inv.rsvpPaid, inv.content.rsvp.mode]).toEqual([true, true, 'celebrio'])
+  await expect(page.locator('.pay__total')).toContainText('83,20')
+  await expect(page.getByRole('button', { name: /Publicar o convite · R\$\s83,20/ })).toBeVisible()
+  await page.getByRole('button', { name: /Publicar o convite/ }).click()
+  await expect(page.getByRole('heading', { name: 'Convite publicado!' })).toBeVisible()
+  const inv = (await readDb(page)).invites[0] as unknown as { paid: boolean; rsvpPaid: boolean; photosPaid: boolean; content: { rsvp: { mode: string } } }
+  expect([inv.paid, inv.rsvpPaid, inv.photosPaid, inv.content.rsvp.mode]).toEqual([true, true, true, 'celebrio'])
   // nada mais a vender
   await expect(page.getByRole('button', { name: /Ativar por/ })).toHaveCount(0)
 })
 
-test('sem o adicional o convidado não vê a confirmação; dá para ativar depois', async ({ page }) => {
+test('sem o adicional de fotos o convidado não vê o álbum; dá para ativar depois', async ({ page }) => {
   const errors = collectErrors(page)
   const id = await createInviteThroughWizard(page, { email: 'depois@exemplo.com' })
   await payInvite(page, id)
   await page.goto(`#/painel/${id}/convidados`)
   await page.getByText('Ativar o link aberto').click()
   await asGuest(page)
-  await expect(page.locator('form.iv-form')).toHaveCount(0)
-  await expect(page.locator('.iv-nav').getByRole('button', { name: 'Confirmar' })).toHaveCount(0)
-
-  // escolher no editor sem pagar avisa e não libera para o convidado
-  await page.goto(`#/painel/${id}/convite`)
-  await openEditorPanel(page, 'Confirmação de presença')
-  await page.getByRole('radio', { name: /No convite, pela Celebrio/ }).check({ force: true })
-  await expect(page.getByText('Os convidados ainda não veem o formulário')).toBeVisible()
-  await save(page)
-  await asGuest(page)
-  await expect(page.locator('form.iv-form')).toHaveCount(0)
-
-  // aba Respostas leva ao pagamento só do adicional
-  await page.goto(`#/painel/${id}/confirmacoes`)
-  await page.getByRole('link', { name: /Ativar por R\$\s17,90/ }).click()
-  await page.getByRole('button', { name: /Ativar por R\$\s17,90/ }).click()
-  await expect(page.getByRole('button', { name: /Ativar por/ })).toHaveCount(0)
-  await expect.poll(async () => (await readDb(page)).invites[0].rsvpPaid).toBe(true)
-  await expect(page.getByText('Pagamento confirmado.')).toBeVisible()
-  await asGuest(page)
+  // confirmação nativa já aparece sem pagar extra; álbum de fotos não aparece sem o adicional
   await expect(page.locator('form.iv-form')).toBeVisible()
+  await expect(page.locator('[data-nav="fotos"]')).toHaveCount(0)
+
+  // ativar depois na tela de pagamento libera o álbum de fotos
+  await page.goto(`#/painel/${id}/pagamento`)
+  await page.getByRole('button', { name: /Ativar por R\$\s25,30/ }).click()
+  await expect.poll(async () => (await readDb(page)).invites[0].photosPaid).toBe(true)
+  await expect(page.getByRole('button', { name: /Ativar por/ })).toHaveCount(0)
+  await asGuest(page)
+  await expect(page.locator('[data-nav="fotos"]')).toBeVisible()
   expect(errors).toEqual([])
 })
 
 test('convite antigo: já publicado continua com a confirmação e com o link de presentes', async ({ page }) => {
   const id = await createInviteThroughWizard(page, { email: 'antigo@exemplo.com' })
   await payInvite(page, id)
-  // como era salvo antes desta mudança
   await page.evaluate(() => {
     const db = JSON.parse(localStorage.getItem('celebrio:demo')!)
     const i = db.invites[0]
@@ -114,7 +102,4 @@ test('convite antigo: já publicado continua com a confirmação e com o link de
   await asGuest(page)
   await expect(page.locator('form.iv-form')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ver a lista' })).toHaveAttribute('href', 'https://loja.example/antiga')
-  await page.goto(`#/painel/${id}/pagamento`)
-  await expect(page.getByRole('heading', { name: 'Convite publicado!' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Ativar por/ })).toHaveCount(0)
 })

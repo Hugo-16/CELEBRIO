@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 /** Dados do modo demonstração guardados no localStorage */
 export type DemoDB = {
-  invites: { id: string; slug: string; paid: boolean; rsvpPaid: boolean; openLink: boolean; content: { city: string; names: string[]; rsvp: { mode: string; link: string }; gifts: { links: { label: string; url: string }[] } } }[]
+  invites: { id: string; slug: string; paid: boolean; rsvpPaid: boolean; photosPaid?: boolean; openLink: boolean; content: { city: string; names: string[]; rsvp: { mode: string; link: string }; gifts: { links: { label: string; url: string }[] } } }[]
   guests: { id: string; token: string; label: string; people: { name: string }[]; response?: { people: { name: string; attending: boolean | null }[] } }[]
 }
 
