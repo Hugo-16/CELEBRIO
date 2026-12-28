@@ -1,7 +1,6 @@
 import { useT, formatDate } from '../../i18n'
 import { ageBandsOf } from '../rsvpOptions'
 import type { ExtraAnswers } from '../backend'
-import { formatRsvpPrice } from '../../lib/price'
 import { paths } from '../../lib/router'
 import { usesRsvp } from '../rsvpAddon'
 import type { PanelCtx } from './PanelLayout'
@@ -209,20 +208,14 @@ function RsvpGate({ ctx }: { ctx: PanelCtx }) {
   const t = useT()
   const { invite } = ctx
   const external = invite.content.rsvp.mode === 'link'
-  const price = formatRsvpPrice()
   return (
     <div className="pg">
       <h1 className="pnl__h1">{t('panel.nav.confirmacoes')}</h1>
       <div className="pg__card rsvp-gate">
-        <h2 className="pg__h2">{t(external ? 'rsvpAddon.gate.linkTitle' : invite.rsvpPaid ? 'rsvpAddon.gate.offTitle' : 'rsvpAddon.gate.title')}</h2>
-        <p>{external ? t('rsvpAddon.gate.linkText') : invite.rsvpPaid ? t('rsvpAddon.gate.offText') : t('rsvpAddon.gate.text', { price })}</p>
+        <h2 className="pg__h2">{t(external ? 'rsvpAddon.gate.linkTitle' : 'rsvpAddon.gate.offTitle')}</h2>
+        <p>{t(external ? 'rsvpAddon.gate.linkText' : 'rsvpAddon.gate.offText')}</p>
         <div className="share__actions">
-          {!invite.rsvpPaid && (
-            <a href={paths.panel(invite.id, 'pagamento')} className="btn btn--primary">
-              {t('rsvpAddon.cta', { price })}
-            </a>
-          )}
-          <a href={paths.panel(invite.id, 'convite')} className="btn">
+          <a href={paths.panel(invite.id, 'convite')} className="btn btn--primary">
             {t('rsvpAddon.gate.edit')}
           </a>
         </div>

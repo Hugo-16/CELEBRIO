@@ -44,7 +44,7 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     photoTone: 'natural',
     gifts: { title: '', text: '', pixKey: '', holder: '', links: [] },
     rsvp: {
-      mode: 'none',
+      mode: 'celebrio',
       link: '',
       deadline: '',
       title: '',

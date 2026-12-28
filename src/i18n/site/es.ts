@@ -86,7 +86,7 @@ const dict: DeepPartial<DictSite> = {
       eyebrow: 'Cómo funciona',
       title: 'Fácil de elegir',
       lead: 'Esta es la experiencia que creamos para ti.',
-      price: '{price} por invitación, pago único. Sin mensualidades. Confirmación de asistencia opcional por {rsvpPrice} más.',
+      price: '{price} por invitación, pago único (confirmación de asistencia incluida). Sin mensualidades. Fotos de los invitados opcional por {photosPrice} más.',
       steps: {
         choose: {
           title: 'Elige el evento y el modelo',
