@@ -20,7 +20,8 @@ export function ColorsEditor({ value, onChange }: { value: Colors; onChange: (v:
   const fromColor = (hex: string) => {
     setSeed(hex)
     const p = hex && paletteFromColor(hex)
-    if (p) onChange(p)
+    // mantém a cor das letras independente ao trocar a cor do convite
+    if (p) onChange({ ...p, ink: value.ink })
   }
   return (
     <div className="ed-colors">
@@ -50,7 +51,7 @@ export function ColorsEditor({ value, onChange }: { value: Colors; onChange: (v:
                 const p = hex && paletteFromColor(hex)
                 if (p) {
                   setSeed(p.accent)
-                  onChange(p)
+                  onChange({ ...p, ink: value.ink })
                 } else setErr(true)
               } catch {
                 setErr(true)

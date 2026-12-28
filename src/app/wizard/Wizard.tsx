@@ -388,6 +388,14 @@ export function Wizard({ template, category }: { template?: string; category?: s
               checked={c.venues.reception.enabled}
               onChange={(enabled) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, enabled } } })}
             />
+            {!c.venues.reception.enabled && (
+              <Field
+                label={`${t('wizard.places.time')} (${t('invite.venues.reception')})`}
+                type="time"
+                value={c.venues.reception.time}
+                onChange={(time) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, time } } })}
+              />
+            )}
             {c.venues.reception.enabled && (
               <>
                 <Field label={t('wizard.places.venue')} value={c.venues.reception.name} onChange={(name) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, name } } })} />

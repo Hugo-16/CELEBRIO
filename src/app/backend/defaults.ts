@@ -21,7 +21,7 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     typography: { names: { font: '', color: '' }, titles: { font: '', color: '' }, body: { font: '', color: '' } },
     decor: { cover: '', divider: '', corners: '', rings: '', footer: '' },
     logo: { mode: 'initials', image: '' },
-    layout: { numbered: true, coverScale: 1 },
+    layout: { numbered: false, coverScale: 1 },
     venuesTitle: '',
     music: { track: '', custom: '', loop: true },
     cover: { photo: '', frame: '', phrase: '', parents: '', celebrating: '', quote: '', show: 'names' },

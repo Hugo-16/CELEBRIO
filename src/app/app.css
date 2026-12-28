@@ -2068,17 +2068,21 @@
   background-image: linear-gradient(135deg, transparent 46%, var(--line-strong) 47% 53%, transparent 54%) !important;
 }
 .ed-color__pop {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 0.3rem);
-  left: 0;
-  width: min(300px, calc(100vw - 2rem));
+  position: relative;
+  z-index: 5;
+  margin-top: 0.45rem;
+  width: 100%;
+  max-width: 320px;
   padding: 0.9rem;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
   box-shadow: var(--shadow-lift);
   animation: wiz-in 180ms;
+}
+.ed-colors__grid .ed-color:has(.ed-color__pop),
+.wiz__row .ed-color:has(.ed-color__pop) {
+  grid-column: 1 / -1;
 }
 .cpk {
   display: grid;
