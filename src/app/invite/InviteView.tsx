@@ -349,8 +349,16 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     ...(art?.pieces?.countdownPaper && { '--iv-count-tex': `url(${art.pieces.countdownPaper})` }),
   } as CSSProperties
 
-  // casal da ilustração: só mostra se o modelo tiver o desenho do casal escolhido
-  const coupleArt = c.couple === 'brides' ? art?.pieces?.coupleBrides : c.couple === 'grooms' ? art?.pieces?.coupleGrooms : art?.pieces?.couple
+  // casal da ilustração: escolhe a variação disponível para o modelo
+  const coupleMap = {
+    mixed: art?.pieces?.couple,
+    mixedCurly: art?.pieces?.coupleMixedCurly,
+    mixedAfroStraight: art?.pieces?.coupleMixedAfroStraight,
+    mixedStraightCurly: art?.pieces?.coupleMixedStraightCurly,
+    brides: art?.pieces?.coupleBrides,
+    grooms: art?.pieces?.coupleGrooms,
+  }
+  const coupleArt = coupleMap[c.couple] ?? art?.pieces?.couple
 
   // confirmação: formulário da Celebrio (só para os convidados se o adicional foi
   // pago; no editor e no rascunho aparece como prévia), botão para um site de fora ou nada

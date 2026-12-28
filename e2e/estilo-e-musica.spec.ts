@@ -295,8 +295,10 @@ test('acabamento do papel, faixas, luz ao abrir e casal da ilustração', async 
   await expect(iv).toHaveClass(/iv--paper-relief/)
   await expect(iv).toHaveClass(/iv--bands-dark/)
   await expect(iv).toHaveClass(/iv--glow-warm/)
-  // casal: o Laço de Cetim só tem o desenho de noiva e noivo por enquanto
-  await expect(page.getByRole('radio', { name: /Noiva e noivo/ })).toBeChecked()
+  // casal: o Laço de Cetim agora oferece variações de diversidade (cabelo crespo/cacheado/liso e dois noivos)
+  await expect(page.getByRole('radio', { name: /Noiva \(liso\) e noivo \(liso\)/ })).toBeChecked()
+  await expect(page.getByRole('radio', { name: /Noivo \(crespo\) e noiva \(cacheado\)/ })).toBeEnabled()
+  await expect(page.getByRole('radio', { name: /Dois noivos/ })).toBeEnabled()
   await expect(page.getByRole('radio', { name: /Duas noivas/ })).toBeDisabled()
   await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
