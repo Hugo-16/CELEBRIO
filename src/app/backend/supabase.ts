@@ -160,6 +160,20 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         if (error) throw new Error(error.message)
         return { signedIn: false }
       },
+      async signInWithPassword(email, password) {
+        const { error } = await sb.auth.signInWithPassword({ email, password })
+        if (error) throw new Error(error.message)
+        return { signedIn: true }
+      },
+      async signUpWithPassword(email, password, returnTo) {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl(returnTo) } })
+        if (error) throw new Error(error.message)
+        return { signedIn: Boolean(data.session) }
+      },
+      async resetPassword(email, returnTo) {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl(returnTo) })
+        if (error) throw new Error(error.message)
+      },
       async signOut() {
         await sb.auth.signOut()
       },

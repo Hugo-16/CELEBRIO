@@ -20,6 +20,12 @@ export interface Backend {
     signInWithGoogle(returnTo: string): Promise<void>
     /** envia link mágico por e-mail (no modo demonstração, entra direto) */
     signInWithEmail(email: string, returnTo: string): Promise<{ signedIn: boolean }>
+    /** entra com e-mail e senha */
+    signInWithPassword(email: string, password: string): Promise<{ signedIn: boolean }>
+    /** cria conta com e-mail e senha */
+    signUpWithPassword(email: string, password: string, returnTo: string): Promise<{ signedIn: boolean }>
+    /** envia link de redefinição de senha por e-mail */
+    resetPassword(email: string, returnTo: string): Promise<void>
     signOut(): Promise<void>
   }
   invites: {
