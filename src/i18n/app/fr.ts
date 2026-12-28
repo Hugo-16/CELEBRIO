@@ -174,7 +174,7 @@ const dict: DeepPartial<DictApp> = {
     color: { cream: 'Crème', indigo: 'Indigo', wine: 'Bordeaux' },
     mark: { initials: 'Initiales', names: 'Prénoms', custom: 'Autre texte', none: 'Rien' },
   },
-  palette: { creme: 'Crème', champanhe: 'Champagne', porcelana: 'Porcelaine', indigo: 'Indigo', vinho: 'Bordeaux', marfim: 'Ivoire' },
+  palette: { creme: 'Crème', champanhe: 'Champagne', porcelana: 'Porcelaine', indigo: 'Indigo', vinho: 'Bordeaux', marfim: 'Ivoire', oliva: 'Olive' },
   fonts: { classic: 'Classique', modern: 'Moderne', romantic: 'Romantique' },
   auth: {
     title: 'Se connecter à Celebrio',
@@ -346,7 +346,10 @@ const dict: DeepPartial<DictApp> = {
     },
     footer: { media: 'Photo ou vidéo de fond (facultatif)', upload: 'Importer une photo ou une vidéo', mediaHint: 'Affichée en douceur derrière le message final. Les vidéos sont muettes, 10 premières secondes seulement.' },
     faq: { add: 'Ajouter une question', q: 'Question', a: 'Réponse' },
-    photos: { hint: 'L’album ouvre à la date de l’événement et devient actif après la publication.', before: 'Phrase avant le jour J', after: 'Phrase à partir du jour J' },
+    photos: {
+      enable: 'Activer les photos des invités (+ {price})',
+      enableHint: 'Option supplémentaire de {price} permettant aux invités d’envoyer leurs photos.',
+      hint: 'L’album ouvre à la date de l’événement et devient actif après la publication.', before: 'Phrase avant le jour J', after: 'Phrase à partir du jour J' },
     fullscreen: 'Ouvrir en plein écran',
     preview: 'Aperçu',
     translated: '{n} textes traduits automatiquement.',
@@ -649,6 +652,7 @@ const dict: DeepPartial<DictApp> = {
       addKid: 'Ajouter un enfant',
       transport: 'J’ai besoin d’un transport',
       message: 'Laissez un message aux hôtes',
+      messageWedding: 'Laissez un message aux mariés',
       privacy: 'Vos données sont utilisées uniquement par les hôtes pour organiser l’événement.',
       send: 'Envoyer ma réponse',
       sending: 'Envoi…',

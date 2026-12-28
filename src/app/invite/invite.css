@@ -568,6 +568,118 @@
   width: 100%;
   height: 100%;
 }
+.artcover__img--day {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+.artcover__img--day.is-active {
+  opacity: 1;
+}
+/* capa interativa Dia / Noite: alterna cor dos textos e exibe pílula discreta Sol / Lua */
+.iv-cover[data-scene] :is(.iv-cover__parents, .iv-cover__phrase, .iv-cover__names, .iv-cover__amp, .iv-cover__name, .iv-cover__celebrating, .iv-cover__date, .iv-cover__city, .iv-cover__quote, .iv-cover__cue) {
+  color: var(--iv-cover-ink);
+  transition: color 0.5s ease;
+}
+.iv-cover[data-scene] .iv-cover__sep {
+  background: var(--iv-cover-ink);
+  opacity: 0.45;
+  transition: background-color 0.5s ease;
+}
+.iv-cover--night .iv-cover__content {
+  text-shadow: 0 2px 14px rgba(10, 18, 36, 0.48);
+}
+/* posiciona o texto e a pílula Sol/Lua 100% no amplo céu limpo superior, sem encostar no topo nem na ilustração */
+.iv-cover[data-scene] {
+  align-content: start;
+  padding-top: clamp(4.8rem, 10.5vh, 5.8rem);
+}
+.tscreen .iv-cover[data-scene],
+.hero__phoneframe .iv-cover[data-scene],
+.livephone .iv-cover[data-scene] {
+  padding-top: 5.6rem;
+}
+.iv-cover[data-scene] .iv-cover__content {
+  padding-bottom: 0;
+  gap: 0.28rem;
+}
+.iv-cover[data-scene] .iv-cover__phrase {
+  font-size: 0.82rem;
+  line-height: 1.3;
+  margin: 0;
+}
+.iv-cover[data-scene] .iv-cover__names {
+  font-size: clamp(2.45rem, 12.5cqw, 3.35rem);
+  line-height: 0.94;
+  margin: 0.14rem 0;
+}
+.iv-cover[data-scene] .iv-cover__date {
+  margin: 0.2rem 0 0;
+  font-size: 0.96rem;
+}
+.iv-cover[data-scene] .iv-cover__city {
+  margin: 0.08rem 0 0;
+  font-size: 0.9rem;
+}
+.iv-cover[data-scene] .iv-cover__cue {
+  color: #f4f1ea;
+  text-shadow: 0 1px 10px rgba(15, 24, 16, 0.72);
+}
+.iv-daynight {
+  position: relative;
+  z-index: 4;
+  margin-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(244, 241, 234, 0.82);
+  border: 1px solid rgba(63, 70, 50, 0.22);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px -6px rgba(17, 30, 56, 0.22);
+  transition: background-color 0.45s ease, border-color 0.45s ease;
+}
+.iv-cover--night .iv-daynight {
+  background: rgba(17, 30, 56, 0.62);
+  border-color: rgba(244, 241, 234, 0.28);
+}
+.iv-daynight__btn {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(63, 70, 50, 0.68);
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.iv-cover--night .iv-daynight__btn {
+  color: rgba(244, 241, 234, 0.68);
+}
+.iv-daynight__btn.is-active {
+  background: rgba(63, 70, 50, 0.14);
+  color: #3f4632;
+}
+.iv-cover--night .iv-daynight__btn.is-active {
+  background: rgba(242, 210, 122, 0.22);
+  color: #f2d27a;
+}
+.iv-daynight__btn:focus-visible {
+  outline: 2px solid var(--iv-cover-ink, currentColor);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .artcover__img--day,
+  .iv-cover[data-scene] :is(.iv-cover__parents, .iv-cover__phrase, .iv-cover__names, .iv-cover__amp, .iv-cover__name, .iv-cover__celebrating, .iv-cover__date, .iv-cover__city, .iv-cover__quote, .iv-cover__cue),
+  .iv-daynight,
+  .iv-daynight__btn {
+    transition: none;
+  }
+}
 .iv--art .iv-cover__content {
   position: relative;
   max-width: 74%;
@@ -1386,11 +1498,21 @@
   opacity: 0.8;
 }
 .iv-foot__brand {
+  display: inline-block;
   margin: 1.4rem 0 0;
   font: 600 0.62rem/1 var(--iv-sans);
-  letter-spacing: 0.4em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  opacity: 0.5;
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.58;
+  transition: opacity 0.25s ease;
+}
+.iv-foot__brand:hover,
+.iv-foot__brand:focus-visible {
+  opacity: 0.9;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* navegação inferior */
@@ -1983,4 +2105,512 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
+}
+
+/* ---------- Abertura 3D realista de envelope (lacre + aba + cartão) ---------- */
+.env3d__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #dfd8cb;
+}
+.env3d__table {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 22% 14%, #ece6da 0%, #dfd8cb 55%, #d4ccbd 100%);
+}
+.env3d__body {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+}
+.env3d__inside {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 30.4%;
+  bottom: 17.5%;
+  background: linear-gradient(180deg, #434e35 0%, #535f43 100%);
+  box-shadow: 0 18px 34px -16px rgba(24, 30, 18, 0.42);
+}
+.env3d__card-slot {
+  position: absolute;
+  left: 18.8%;
+  right: 18.8%;
+  top: 6%;
+  bottom: 18.2%;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.env3d__card-wrap {
+  width: 100%;
+  height: 64%;
+  opacity: 0;
+  box-shadow: 0 8px 22px -10px rgba(20, 26, 16, 0.35);
+  border-radius: 3px;
+  overflow: hidden;
+  background: #f4f1ea;
+}
+.env3d__card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.env3d__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* Bolso inferior e laterais do envelope real (recortado abaixo do lacre para não duplicar quando o lacre sai) */
+.env3d__pocket {
+  clip-path: polygon(16.6% 30.2%, 41.5% 52%, 50% 64.5%, 58.5% 52%, 83.4% 30.2%, 84% 83.2%, 16% 83.2%);
+}
+/* Aba triangular superior do envelope real que gira em 3D para cima (sem o pedaço do lacre) */
+.env3d__flap-wrap {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+.env3d__flap {
+  clip-path: polygon(16.6% 30.1%, 83.4% 30.1%, 57% 53.5%, 43% 53.5%);
+  transform-origin: 50% 30.2%;
+  will-change: transform;
+  filter: drop-shadow(0 6px 10px rgba(22, 28, 16, 0.22));
+}
+/* Lacre dourado real que se solta primeiro e cai por baixo */
+.env3d__seal {
+  clip-path: circle(9.2% at 50% 58.2%);
+  transform-origin: 50% 58.2%;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 5px 8px rgba(28, 22, 10, 0.32));
+}
+/* Cartão crescendo até 100% da tela para se fundir sem corte à capa Dia */
+.env3d__full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(0.72);
+  transform-origin: 50% 44%;
+  pointer-events: none;
+}
+.env3d__names {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 13%;
+  text-align: center;
+  font-family: var(--iv-script, 'Allura', cursive);
+  font-size: clamp(2rem, 10cqw, 3rem);
+  color: #3f4632;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* ---------- Personalidade visual própria por modelo (look) ---------- */
+/* Moldura oval de renda branca para a foto importada pelo casal */
+.iv-pic--lace {
+  position: relative;
+  width: min(74%, 250px);
+  aspect-ratio: 4 / 5;
+  padding: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 12px 28px -16px rgba(34, 42, 28, 0.35);
+}
+.iv-pic--lace .iv-pic__lace {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 6px dotted rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 0 0 2px rgba(182, 149, 83, 0.28), 0 0 0 1px rgba(182, 149, 83, 0.22);
+  pointer-events: none;
+}
+.iv-pic--lace .iv-pic__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid rgba(182, 149, 83, 0.28);
+}
+
+.iv-pic--lace-art {
+  background: transparent;
+  padding: 28px 34px;
+  box-shadow: none;
+}
+.iv-pic--lace-art .iv-pic__img {
+  border: 0;
+}
+.iv-pic__lace-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+/* Contagem regressiva em bloco sólido com monograma no topo (estilo editorial) */
+.iv-count--solid {
+  background-color: var(--iv-accent);
+  background-image: var(--iv-count-tex, none);
+  background-size: 360px 360px;
+  background-repeat: repeat;
+  color: #f4f1ea;
+  padding-block: 4rem 3.8rem;
+}
+.iv-count--solid :is(.iv-eyebrow, .iv-count__title, .iv-count__date, .iv-note, h2, strong, span) {
+  color: #f4f1ea;
+}
+.iv-count--solid .iv-eyebrow {
+  opacity: 0.78;
+}
+.iv-count__mono {
+  margin: 0 0 0.6rem;
+  font-family: var(--iv-script, 'Allura', cursive);
+  font-size: clamp(2.2rem, 11cqw, 3.1rem);
+  line-height: 1;
+  color: #f2d27a;
+  letter-spacing: 0.04em;
+}
+.iv-count--solid .iv-count__grid {
+  margin-block: 1.5rem 1.4rem;
+  --cd-paper: transparent;
+  --cd-ink: #f4f1ea;
+  --cd-accent: #f2d27a;
+  --cd-size: 2.05rem;
+}
+/* contagem sem quadros (estilo editorial limpo sobre bloco sólido) */
+.iv-count--solid .cd__tile {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  aspect-ratio: auto;
+  min-height: 2.6rem;
+  padding-block: 0.25rem;
+}
+.iv-count--solid .cd__tile--wide .cd__num {
+  font-size: var(--cd-size);
+}
+.iv-count--solid .cd__tile::after {
+  display: none;
+}
+.iv-count--solid .cd__unit {
+  position: relative;
+}
+.iv-count--solid .cd__unit:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--cd-gap, 0.6rem) / -2);
+  top: 22%;
+  height: 52%;
+  width: 1px;
+  background: rgba(244, 241, 234, 0.24);
+}
+.iv-count--solid .iv-count__date {
+  opacity: 0.88;
+  font-size: 0.92rem;
+}
+
+/* Ilustração do local em moldura exclusiva (ex.: moldura barroca verde-oliva) */
+.iv-venue-frame {
+  display: block;
+  width: min(88%, 310px);
+  height: auto;
+  margin: 0.4rem auto 1.3rem;
+  object-fit: contain;
+}
+
+/* Confirmação de presença limpa (fundo bege-oliva suave com textura de linho, sem buquê repetido) */
+.iv-rsvp--clean {
+  background-color: var(--iv-soft);
+  background-image: var(--iv-linen-tex, none);
+  background-size: cover;
+  background-position: center;
+}
+
+/* Acabamento bordado em relevo sutil para monograma e títulos caligráficos (sem atrapalhar leitura) */
+.iv--titles-embroidered .iv-count__mono {
+  color: #f4d98c;
+  text-shadow:
+    0 -1px 0 rgba(255, 250, 232, 0.55),
+    0 1px 1px rgba(32, 39, 22, 0.55),
+    1px 2px 3px rgba(24, 30, 16, 0.32);
+}
+.iv--titles-embroidered :is(.iv-heading h2, .iv-count__title, .iv-foot__names) {
+  text-shadow:
+    0 -1px 0 rgba(255, 253, 248, 0.72),
+    0 1px 0.8px rgba(47, 54, 36, 0.24),
+    0 2px 3px rgba(47, 54, 36, 0.12);
+  letter-spacing: 0.015em;
+}
+.iv--titles-embroidered .iv-count--solid .iv-count__title {
+  text-shadow:
+    0 -1px 0 rgba(255, 252, 242, 0.34),
+    0 1px 1.2px rgba(20, 26, 14, 0.5),
+    0 2px 3px rgba(20, 26, 14, 0.25);
+}
+
+/* Encerramento claro com paisagem panorâmica em aquarela */
+.iv-foot--scenic {
+  position: relative;
+  overflow: hidden;
+  background: var(--iv-paper);
+  color: var(--iv-ink);
+  padding-block: 3.6rem 7.5rem;
+}
+.iv-foot--scenic :is(.iv-foot__message, .iv-foot__names, .iv-foot__date, .iv-foot__contact, .iv-foot__brand) {
+  position: relative;
+  z-index: 1;
+  color: var(--iv-ink);
+  transition: color 0.5s ease;
+}
+.iv-foot--scenic {
+  transition: background-color 0.5s ease;
+}
+.iv-foot--night {
+  background: #13233f;
+  color: #f4f1ea;
+}
+.iv-foot--night :is(.iv-foot__message, .iv-foot__names, .iv-foot__date, .iv-foot__contact, .iv-foot__brand) {
+  color: #f4f1ea;
+}
+.iv-foot--night .iv-foot__scenic {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 32%);
+}
+.iv-foot__rings {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 0 auto 0.7rem;
+  color: #b69553;
+}
+.iv-foot__rings-art {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(6.4rem, 30cqw);
+  height: auto;
+  margin: 0 auto 0.55rem;
+  object-fit: contain;
+}
+.iv-foot__date {
+  position: relative;
+  z-index: 1;
+  margin: 0.3rem 0 0;
+  font: 500 0.78rem/1.3 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.iv-foot__scenic {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 54%;
+  object-fit: cover;
+  object-position: bottom center;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+/* Transições limpas entre seções (sem papel rasgado) */
+.iv--bands-clean .iv-sec--tinted {
+  background-image: none;
+  background-color: var(--iv-soft);
+}
+.iv--bands-clean .iv-sec--tinted::before,
+.iv--bands-clean .iv-sec--tinted::after {
+  display: none;
+}
+.iv--bands-clean .iv-rings--art {
+  width: min(14.5rem, 66cqw);
+  margin-bottom: 0.4rem;
+}
+.iv--bands-clean .vopen__tap {
+  padding-bottom: max(4.5%, 1.8rem);
+}
+
+/* Cartões claros elevados (Traje, Hospedagem, Presentes) */
+.iv--cards-elevated .iv-card,
+.iv--cards-elevated .iv-gifts__box {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(47, 54, 36, 0.12);
+  border-radius: 18px;
+  padding: 1.4rem 1.25rem;
+  box-shadow: 0 10px 26px -18px rgba(34, 42, 28, 0.26);
+}
+.iv--cards-elevated .iv-gifts__box {
+  width: min(100%, 340px);
+  margin-inline: auto;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
+/* Ícones próprios por seção */
+.iv-sec-icon {
+  display: block;
+  width: auto;
+  max-width: 112px;
+  max-height: 78px;
+  margin: 0 auto 0.75rem;
+  object-fit: contain;
+}
+.iv-gifts-florals {
+  display: block;
+  width: min(82%, 230px);
+  height: auto;
+  margin: 0.35rem auto -0.25rem;
+  object-fit: contain;
+}
+
+/* Linha do tempo botânica (ramo de oliveira que cresce conforme a rolagem) */
+.iv-vine {
+  position: relative;
+  list-style: none;
+  margin: 1.4rem auto 0;
+  padding: 0.4rem 0 0.6rem;
+  width: min(100%, 310px);
+  display: grid;
+  gap: 2.1rem;
+}
+.iv-vine__stem {
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.iv-vine__art-wrap {
+  position: absolute;
+  left: -6px;
+  top: -8px;
+  bottom: -8px;
+  width: 62px;
+  pointer-events: none;
+}
+.iv-vine__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.iv-vine__art--grow {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 var(--vine-p, 100%), transparent var(--vine-fade, 100%));
+  mask-image: linear-gradient(to bottom, #000 0%, #000 var(--vine-p, 100%), transparent var(--vine-fade, 100%));
+  transition: opacity 0.45s ease;
+}
+.iv-vine__track {
+  fill: none;
+  stroke: var(--iv-accent);
+  stroke-opacity: 0.16;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.iv-vine__grow {
+  fill: none;
+  stroke: var(--iv-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: clip-path 0.18s linear;
+}
+.iv-vine__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+}
+.iv-vine__node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+}
+.iv-vine__leaf {
+  fill: var(--iv-accent);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.25);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+.iv-vine__leaf--r {
+  transition-delay: 0.1s;
+}
+.iv-vine__bud {
+  fill: #b69553;
+  stroke: var(--iv-paper);
+  stroke-width: 1.8;
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+.iv-vine__item.is-grown .iv-vine__leaf {
+  opacity: 0.88;
+  transform: scale(1);
+}
+.iv-vine__item.is-grown .iv-vine__bud {
+  opacity: 1;
+  transform: scale(1);
+}
+.iv-vine__body {
+  display: grid;
+  gap: 0.18rem;
+  opacity: 0.18;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.iv-vine__item.is-grown .iv-vine__body {
+  opacity: 1;
+  transform: none;
+}
+.iv-vine__time {
+  font: 600 0.72rem/1.2 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9b7d42;
+}
+.iv-vine__title {
+  font: 500 1.28rem/1.2 var(--iv-serif);
+  color: var(--iv-ink);
+}
+.iv-vine__desc {
+  font: 400 0.88rem/1.45 var(--font-sans);
+  color: var(--iv-ink);
+  opacity: 0.78;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-vine__grow,
+  .iv-vine__leaf,
+  .iv-vine__bud,
+  .iv-vine__body {
+    transition: none;
+  }
 }

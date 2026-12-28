@@ -12,6 +12,7 @@ import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
 import { Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle, Area } from '../ui'
 import { GiftLinks, RsvpModeField } from '../ExternalLinks'
+import { formatPhotosPrice } from '../../lib/price'
 import { Flag } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { Logo } from '../../components/Logo'
@@ -515,7 +516,6 @@ export function Wizard({ template, category }: { template?: string; category?: s
                 <p className="wiz__tip">{t('wizard.music.tip')}</p>
               </Panel>
               <Panel title={t('wizard.extras.more')} onToggle={extra('detalhes')}>
-                <Toggle label={t('wizard.people.kids')} hint={t('wizard.people.kidsHint')} checked={c.kidsAllowed} onChange={(kidsAllowed) => setC({ kidsAllowed })} />
                 <Choice<EventFormat>
                   label={t('wizard.people.format')}
                   value={c.format}
@@ -537,6 +537,7 @@ export function Wizard({ template, category }: { template?: string; category?: s
                 <Field label={t('wizard.details.dressNote')} value={c.dress.note} onChange={(note) => setC({ dress: { ...c.dress, note } })} />
                 <ColorList label={t('wizard.details.colors')} colors={c.dress.colors} onChange={(colors) => setC({ dress: { ...c.dress, colors } })} hint={t('wizard.details.colorsHint')} />
                 <h2 className="wiz__sub">{t('invite.gifts.title')}</h2>
+                <Area label={t('editor.gifts.text')} value={c.gifts.text} onChange={(text) => setC({ gifts: { ...c.gifts, text } })} />
                 <div className="wiz__row">
                   <Field label={t('wizard.details.pix')} value={c.gifts.pixKey} onChange={(pixKey) => setC({ gifts: { ...c.gifts, pixKey } })} />
                   <Field label={t('wizard.details.holder')} value={c.gifts.holder} onChange={(holder) => setC({ gifts: { ...c.gifts, holder } })} />
@@ -544,6 +545,13 @@ export function Wizard({ template, category }: { template?: string; category?: s
                 <GiftLinks links={c.gifts.links} onChange={(links) => setC({ gifts: { ...c.gifts, links } })} />
                 <h2 className="wiz__sub">{t('editor.sections.rsvp')}</h2>
                 <RsvpModeField value={c.rsvp} onChange={(rsvp) => setC({ rsvp })} included={false} />
+                <h2 className="wiz__sub">{t('invite.photos.title')}</h2>
+                <Toggle
+                  label={t('editor.photos.enable', { price: formatPhotosPrice() })}
+                  hint={t('editor.photos.enableHint', { price: formatPhotosPrice() })}
+                  checked={Boolean(c.photos.enabled)}
+                  onChange={(enabled) => setC({ photos: { ...c.photos, enabled } })}
+                />
                 <h2 className="wiz__sub">{t('wizard.details.contact')}</h2>
                 <div className="wiz__row">
                   <Field label={t('wizard.details.contactField')} value={c.footer.contact} onChange={(contact) => setC({ footer: { ...c.footer, contact } })} />

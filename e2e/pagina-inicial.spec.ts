@@ -37,12 +37,12 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   await page.locator('.hero a.btn--primary').click()
   await expect(page).toHaveURL(/#modelos$/)
 
-  // só o Laço de Cetim, em casamento; os outros eventos ficam em branco
+  // modelos prontos em casamento (Laço de Cetim e Jardim ao Entardecer); os outros eventos ficam em branco
   const gallery = page.locator('#modelos')
   const tab = (name: string) => gallery.getByRole('button', { name, exact: true })
   await expect(tab('Destaques')).toHaveCount(0)
   await expect(tab('Casamento')).toHaveAttribute('aria-pressed', 'true')
-  await expect(gallery.locator('.gcard')).toHaveCount(1)
+  await expect(gallery.locator('.gcard')).toHaveCount(2)
   await tab('Batizado').click()
   await expect(gallery.locator('.gcard')).toHaveCount(0)
   await expect(gallery.locator('.gallery__soon')).toContainText('Em breve')
@@ -51,7 +51,7 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   await tab('Casamento').click()
 
   // o cartão mostra o convite de verdade: abre com a animação, sem música, e rola até o fim
-  const card = gallery.locator('.gcard')
+  const card = gallery.locator('.gcard').first()
   await expect(card.locator('audio')).toHaveCount(0)
   await card.getByRole('button', { name: 'Toque para abrir' }).click()
   await expect(card.locator('.iv__scroll')).toHaveClass(/is-open/, { timeout: 40_000 })
@@ -68,10 +68,10 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   expect(errors).toEqual([])
 })
 
-test('só o Laço de Cetim pode ser escolhido, e só em casamento', async ({ page }) => {
+test('só os modelos prontos de casamento podem ser escolhidos', async ({ page }) => {
   const errors = collectErrors(page)
 
-  // escolha do evento: casamento com modelo, o resto "Em breve" e sem link
+  // escolha do evento: casamento com modelos, o resto "Em breve" e sem link
   await page.goto('#/convites')
   await expect(page.locator('a.ecard')).toHaveCount(1)
   await expect(page.locator('.ecard--soon')).toHaveCount(9)
@@ -84,8 +84,8 @@ test('só o Laço de Cetim pode ser escolhido, e só em casamento', async ({ pag
 
   // casamento: do modelo à criação
   await page.goto('#/convites/casamento')
-  await expect(page.locator('.tcard')).toHaveCount(1)
-  await page.locator('.tcard').getByRole('link', { name: /Escolher este modelo/ }).click()
+  await expect(page.locator('.tcard')).toHaveCount(2)
+  await page.locator('.tcard').first().getByRole('link', { name: /Escolher este modelo/ }).click()
   await page.getByRole('link', { name: /Continuar com este modelo/ }).click()
   await expect(page).toHaveURL(/modelo=laco-cetim&evento=casamento/)
   const draft = () => page.evaluate(() => JSON.parse(localStorage.getItem('celebrio:rascunho') ?? '{}'))
@@ -101,8 +101,8 @@ test('só o Laço de Cetim pode ser escolhido, e só em casamento', async ({ pag
     localStorage.setItem('celebrio:rascunho', JSON.stringify(d))
   })
   await page.goto('#/criar')
-  await expect(page.locator('.wiz__model')).toHaveCount(1)
-  await expect(page.locator('.wiz__model')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('.wiz__model')).toHaveCount(2)
+  await expect(page.locator('.wiz__model').first()).toHaveAttribute('aria-checked', 'true')
   await expect(page.locator('.crt__main .chip:not(:disabled)')).toHaveText(['Casamento'])
   const d = await draft()
   expect([d.category, d.templateId, d.content.names[0]]).toEqual(['casamento', 'laco-cetim', 'Alice'])

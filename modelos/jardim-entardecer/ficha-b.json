@@ -1,0 +1,91 @@
+{
+  "id": "jardim-entardecer",
+  "nome": "Céu de Oliva",
+  "versao": "B",
+  "resumo": "Direção editorial mais limpa: envelope azul-noite com lacre dourado que abre para um céu estrelado com ramos de oliveira nas bordas, alternando para uma manhã clara com nuvens suaves.",
+  "inspiracao": {
+    "fontes": [
+      "Laço de Cetim (ritmo da abertura e estrutura das peças)",
+      "Day & Night (conceito interativo Dia/Noite na capa e contraste azul-noite, oliva e dourado)"
+    ],
+    "aproveitar": [
+      "alternador Dia / Noite na capa com abertura automática pela hora",
+      "contraste nobre entre azul-noite profundo e papel creme claro",
+      "visual mais limpo com foco total na tipografia"
+    ],
+    "naoCopiar": [
+      "nome, arquitetura, ilustrações ou textos de outros sites"
+    ]
+  },
+  "cores": {
+    "papel": "#F4F1EA",
+    "tinta": "#16243D",
+    "destaque": "#2B3E63",
+    "faixa": "#DFE3E8",
+    "folha": "#6B7856",
+    "flor": "#FBF9F4",
+    "metal": "#C2A25E"
+  },
+  "nomes": ["Clara", "Matheus"],
+  "abertura": {
+    "tipo": "envelope",
+    "fecho": "lacre",
+    "cor": "#1B2A47",
+    "corFecho": "#C2A25E",
+    "fundo": "#D5D9E0",
+    "segundos": 6,
+    "tintaNoite": "#F4F1EA",
+    "tintaDia": "#16243D",
+    "descricao": "O lacre dourado se solta, a aba do envelope azul-noite se abre e revela o céu estrelado emoldurado por ramos de oliveira.",
+    "tecnica": "vídeo curto feito a partir do convite fechado e do convite aberto, mais a versão de dia para o botão Sol/Lua.",
+    "passos": [
+      "Envelope azul-noite fechado com lacre dourado",
+      "O lacre dourado se solta",
+      "A aba do envelope se abre",
+      "O céu estrelado vira a capa interativa Dia/Noite"
+    ],
+    "fechado": {
+      "descricao": "Envelope vertical em papel texturizado azul-noite profundo com relevo sutil e lacre dourado central, sem letras."
+    },
+    "aberto": {
+      "descricao": "Capa noturna editorial em aquarela: céu azul-marinho profundo com constelações sutis e lua crescente dourada no alto, ramos de oliveira delicados apenas nas bordas superior e inferior; centro amplo e limpo.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 1280' width='720' height='1280'><defs><linearGradient id='bNight' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#0E192E'/><stop offset='50%' stop-color='#182947'/><stop offset='100%' stop-color='#101D35'/></linearGradient></defs><rect width='720' height='1280' fill='url(#bNight)'/><g fill='#F2D27A' opacity='0.85'><circle cx='110' cy='150' r='2.2'/><circle cx='190' cy='110' r='1.6'/><circle cx='530' cy='140' r='2.5'/><circle cx='615' cy='230' r='1.7'/><circle cx='145' cy='1040' r='1.8'/><circle cx='575' cy='1070' r='2.2'/><circle cx='355' cy='135' r='1.5'/></g><path d='M360 112a30 30 0 1 0 32 42a24 24 0 1 1-32-42Z' fill='#F2D27A' opacity='0.92'/><g stroke='#8A9970' stroke-width='3' fill='none' opacity='0.75'><path d='M45 90Q140 120 220 65'/><path d='M675 90Q580 120 500 65'/><path d='M60 1200Q200 1135 335 1170'/><path d='M660 1200Q520 1135 385 1170'/></g><g fill='#8A9970' opacity='0.78'><ellipse cx='105' cy='96' rx='18' ry='7' transform='rotate(-22 105 96)'/><ellipse cx='158' cy='92' rx='16' ry='6' transform='rotate(18 158 92)'/><ellipse cx='615' cy='96' rx='18' ry='7' transform='rotate(22 615 96)'/><ellipse cx='562' cy='92' rx='16' ry='6' transform='rotate(-18 562 92)'/><ellipse cx='160' cy='1168' rx='22' ry='8' transform='rotate(-16 160 1168)'/><ellipse cx='235' cy='1152' rx='20' ry='7' transform='rotate(14 235 1152)'/><ellipse cx='560' cy='1168' rx='22' ry='8' transform='rotate(16 560 1168)'/><ellipse cx='485' cy='1152' rx='20' ry='7' transform='rotate(-14 485 1152)'/></g><rect x='28' y='28' width='664' height='1224' fill='none' stroke='#C2A25E' stroke-opacity='0.42' stroke-width='2'/></svg>"
+    },
+    "abertoDia": {
+      "descricao": "Versão diurna da capa editorial: papel creme claro com nuvens delicadas em aquarela no alto e os mesmos ramos de oliveira nas bordas superior e inferior; centro limpo para os nomes.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 1280' width='720' height='1280'><defs><linearGradient id='bDay' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#E8ECF0'/><stop offset='45%' stop-color='#F5F2EB'/><stop offset='100%' stop-color='#ECE7DC'/></linearGradient></defs><rect width='720' height='1280' fill='url(#bDay)'/><g fill='#FFFFFF' opacity='0.72'><ellipse cx='185' cy='160' rx='115' ry='30'/><ellipse cx='525' cy='145' rx='120' ry='32'/><ellipse cx='360' cy='210' rx='85' ry='22'/></g><circle cx='360' cy='132' r='28' fill='#E2C477' opacity='0.52'/><g stroke='#6B7856' stroke-width='3' fill='none' opacity='0.8'><path d='M45 90Q140 120 220 65'/><path d='M675 90Q580 120 500 65'/><path d='M60 1200Q200 1135 335 1170'/><path d='M660 1200Q520 1135 385 1170'/></g><g fill='#6B7856' opacity='0.82'><ellipse cx='105' cy='96' rx='18' ry='7' transform='rotate(-22 105 96)'/><ellipse cx='158' cy='92' rx='16' ry='6' transform='rotate(18 158 92)'/><ellipse cx='615' cy='96' rx='18' ry='7' transform='rotate(22 615 96)'/><ellipse cx='562' cy='92' rx='16' ry='6' transform='rotate(-18 562 92)'/><ellipse cx='160' cy='1168' rx='22' ry='8' transform='rotate(-16 160 1168)'/><ellipse cx='235' cy='1152' rx='20' ry='7' transform='rotate(14 235 1152)'/><ellipse cx='560' cy='1168' rx='22' ry='8' transform='rotate(16 560 1168)'/><ellipse cx='485' cy='1152' rx='20' ry='7' transform='rotate(-14 485 1152)'/></g><rect x='28' y='28' width='664' height='1224' fill='none' stroke='#C2A25E' stroke-opacity='0.48' stroke-width='2'/></svg>"
+    }
+  },
+  "pecas": {
+    "papel": {
+      "desenho": "papel",
+      "descricao": "Papel algodão creme claro e discreto, sem emenda."
+    },
+    "linho": {
+      "desenho": "linho",
+      "descricao": "Linho natural em azul-névoa bem claro para as faixas."
+    },
+    "papel-rasgado": {
+      "desenho": "papel-rasgado",
+      "descricao": "Borda de papel rasgado à mão no mesmo creme do fundo."
+    },
+    "divisor": {
+      "desenho": "linha",
+      "descricao": "Filete dourado minimalista com pequeno losango central."
+    },
+    "arabesco": {
+      "desenho": "canto-folhas",
+      "descricao": "Ramos de oliveira finos abraçando apenas o canto superior esquerdo."
+    },
+    "buque": {
+      "desenho": "lacre",
+      "descricao": "Selo de lacre dourado com raminho de oliveira sobre fundo branco puro."
+    }
+  },
+  "secoes": {
+    "abertura": "Envelope azul-noite profundo com lacre dourado.",
+    "capa": "Céu estrelado e ramos de oliveira nas bordas, alternando para manhã clara com nuvens no botão Sol/Lua.",
+    "geral": "Papel creme, linho azul-névoa, divisor dourado minimalista e cantos de oliveira.",
+    "confirmacao": "Selo de lacre dourado acima do formulário de confirmação."
+  }
+}

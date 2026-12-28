@@ -75,7 +75,7 @@ test('compra e convite do começo ao fim', async ({ page }) => {
   await expect(carla).toBeVisible()
   await expect(form.getByPlaceholder('Nome do acompanhante')).toBeVisible()
   await carla.getByRole('radio', { name: 'Sim, estarei lá' }).click()
-  await form.getByRole('textbox', { name: 'Deixe uma mensagem para os anfitriões' }).fill('Felicidades!')
+  await form.getByRole('textbox', { name: 'Deixe uma mensagem para os noivos' }).fill('Felicidades!')
   await form.getByRole('button', { name: 'Enviar confirmação' }).click()
   await expect(page.getByText('Confirmados: Carla Souza.')).toBeVisible()
 

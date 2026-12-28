@@ -66,9 +66,9 @@ test('fontes e cores por tipo de texto, sem troca de modelo', async ({ page }) =
   await expect.poll(() => coverNames.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Great Vibes')
   await expect.poll(() => page.evaluate(() => document.fonts.check('16px "Great Vibes"'))).toBe(true)
 
-  // só há um modelo pronto: nada de escolher modelo, mas a paleta continua podendo mudar
+  // há dois modelos prontos de casamento: aparece o seletor de modelos e a paleta continua podendo mudar
   await openPanel(page, 'Cores e papel')
-  await expect(page.locator('.wiz__model')).toHaveCount(0)
+  await expect(page.locator('.wiz__model')).toHaveCount(2)
   await page.getByRole('radio', { name: 'Champanhe' }).click()
 
   await page.getByRole('button', { name: 'Salvar', exact: true }).click()

@@ -10,7 +10,7 @@ import { findTemplate, themes, type ArtPieces, type InviteTemplate } from '../..
 import { Ornament } from '../../components/Ornament'
 import { MomentIcon } from '../../components/MomentIcon'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
-import { INVITE_TRANSLATION } from '../../config/site'
+import { INVITE_TRANSLATION, siteConfig } from '../../config/site'
 import { formatDate, useT, type Lang } from '../../i18n'
 import { localizedText } from '../translation'
 import { TEXT_ROLES, type DecorSlot, type PhotoFrame, type Guest, type PublicInvite, type RsvpResponse, type SectionId } from '../backend/types'
@@ -120,6 +120,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   const [active, setActive] = useState('inicio')
   const [activeSec, setActiveSec] = useState('inicio')
   const [menuOpen, setMenuOpen] = useState(false)
+
+  // capa interativa Dia / Noite: abre sempre no modo Dia por padrão, alternável no botão Sol / Lua
+  const [scene, setScene] = useState<'day' | 'night'>('day')
 
   // "Ver a abertura" no editor (replayKey) ou pelo botão do próprio convite
   const [localReplay, setLocalReplay] = useState(0)
@@ -343,6 +346,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     ...(art?.pieces?.paper && { '--iv-paper-tex': `url(${art.pieces.paper})` }),
     ...(art?.pieces?.linen && { '--iv-linen-tex': `url(${art.pieces.linen})` }),
     ...(art?.pieces?.torn && { '--iv-torn-tex': `url(${art.pieces.torn})` }),
+    ...(art?.pieces?.countdownPaper && { '--iv-count-tex': `url(${art.pieces.countdownPaper})` }),
   } as CSSProperties
 
   // casal da ilustração: só mostra se o modelo tiver o desenho do casal escolhido
@@ -356,12 +360,28 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   let n = 0
   const num = () => (c.layout.numbered ? String(++n).padStart(2, '0') : '')
 
+  const look = template?.look
+  const laceDefault = look?.photoFrame === 'lace'
+
   const sections: Record<SectionId, () => ReactNode> = {
-    countdown: () => (c.date ? <CountdownSection key="countdown" date={c.date} time={c.venues.ceremony.time || c.program.items.find((i) => i.time)?.time || ''} title={L('countdown.title', c.countdown.title) || t('invite.countdown.title')} phrase={L('countdown.phrase', c.countdown.phrase)} t={t} lang={lang} /> : null),
+    countdown: () =>
+      c.date ? (
+        <CountdownSection
+          key="countdown"
+          date={c.date}
+          time={c.venues.ceremony.time || c.program.items.find((i) => i.time)?.time || ''}
+          title={L('countdown.title', c.countdown.title) || t('invite.countdown.title')}
+          phrase={L('countdown.phrase', c.countdown.phrase)}
+          monogram={look?.countdown === 'solid-monogram' ? names.map((x) => x[0]).join(' & ') : ''}
+          solid={look?.countdown === 'solid-monogram'}
+          t={t}
+          lang={lang}
+        />
+      ) : null,
     story: () =>
       c.story.photo || c.story.text ? (
         <section key="story" className={`iv-sec iv-story iv-story--${c.story.align === 'left' ? 'left' : 'center'}`}>
-          {c.story.photo && <CouplePhoto src={c.story.photo} frame={c.story.frame} className="iv-story__photo" />}
+          {c.story.photo && <CouplePhoto src={c.story.photo} frame={c.story.frame} defaultLace={laceDefault} laceImg={art?.pieces?.photoLaceFrame} className="iv-story__photo" />}
           {c.story.text && (
             <p className="iv-story__text" data-iv-reveal>
               {L('story.text', c.story.text)}
@@ -374,7 +394,9 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       if (!v.ceremony.name && !v.reception.name) return null
       return (
         <section key="venues" className="iv-sec" data-nav="local">
+          {art?.pieces?.venueIcon && <img src={art.pieces.venueIcon} alt="" aria-hidden="true" className="iv-sec-icon iv-sec-icon--venue" data-iv-reveal />}
           <Heading num={num()} title={L('venuesTitle', c.venuesTitle) || t('invite.venues.title')} />
+          {art?.pieces?.venueFrame && <img src={art.pieces.venueFrame} alt="" aria-hidden="true" className="iv-venue-frame" data-iv-reveal />}
           <Venue label={t('invite.venues.ceremony')} v={v.ceremony} mapLabel={t('invite.venues.map')} />
           {v.reception.enabled && v.reception.name && <Venue label={t('invite.venues.reception')} v={v.reception} mapLabel={t('invite.venues.map')} />}
           {v.notes && <Notes text={L('venues.notes', v.notes)} />}
@@ -384,6 +406,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
     stays: () =>
       c.stays.length ? (
         <section key="stays" className="iv-sec">
+          {art?.pieces?.staysIcon && <img src={art.pieces.staysIcon} alt="" aria-hidden="true" className="iv-sec-icon iv-sec-icon--stays" data-iv-reveal />}
           <Heading num={num()} title={t('invite.stays.title')} />
           <div className="iv-stays">
             {c.stays.map((s, i) => (
@@ -408,19 +431,34 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         <section key="program" className="iv-sec">
           <Rings />
           <Heading num={num()} eyebrow={L('program.eyebrow', c.program.eyebrow)} title={L('program.title', c.program.title) || t('invite.program.title')} />
-          <ol className={`iv-timeline iv-timeline--${c.program.style}`} data-iv-reveal>
-            {items.map((it, i) => (
-              <li key={i} className="iv-timeline__item" data-iv-reveal style={{ '--d': `${i * 90}ms` } as CSSProperties}>
-                {c.program.style === 'cards' && <MomentIcon kind={it.kind} className="iv-timeline__icon" />}
-                <span className="iv-timeline__time">{it.time}</span>
-                {c.program.style !== 'cards' && c.program.style !== 'list' && <span className="iv-timeline__dot" aria-hidden="true" />}
-                <span className="iv-timeline__body">
-                  <strong>{L(`program.items.${c.program.items.indexOf(it)}.title`, it.title) || t(`invite.moments.${it.kind}`)}</strong>
-                  {it.description && <span>{L(`program.items.${c.program.items.indexOf(it)}.description`, it.description)}</span>}
-                </span>
-              </li>
-            ))}
-          </ol>
+          {look?.programStyle === 'vine' ? (
+            <VineTimeline
+              scroller={scroller}
+              vineImg={art?.pieces?.programVine}
+              items={items.map((it) => {
+                const idx = c.program.items.indexOf(it)
+                return {
+                  time: it.time,
+                  title: L(`program.items.${idx}.title`, it.title) || t(`invite.moments.${it.kind}`),
+                  description: it.description ? L(`program.items.${idx}.description`, it.description) : '',
+                }
+              })}
+            />
+          ) : (
+            <ol className={`iv-timeline iv-timeline--${c.program.style}`} data-iv-reveal>
+              {items.map((it, i) => (
+                <li key={i} className="iv-timeline__item" data-iv-reveal style={{ '--d': `${i * 90}ms` } as CSSProperties}>
+                  {c.program.style === 'cards' && <MomentIcon kind={it.kind} className="iv-timeline__icon" />}
+                  <span className="iv-timeline__time">{it.time}</span>
+                  {c.program.style !== 'cards' && c.program.style !== 'list' && <span className="iv-timeline__dot" aria-hidden="true" />}
+                  <span className="iv-timeline__body">
+                    <strong>{L(`program.items.${c.program.items.indexOf(it)}.title`, it.title) || t(`invite.moments.${it.kind}`)}</strong>
+                    {it.description && <span>{L(`program.items.${c.program.items.indexOf(it)}.description`, it.description)}</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       )
     },
@@ -446,34 +484,38 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
               ))}
             </ul>
           )}
-          {c.dress.photo && <CouplePhoto src={c.dress.photo} frame={c.dress.frame} className="iv-dress__photo" />}
+          {c.dress.photo && <CouplePhoto src={c.dress.photo} frame={c.dress.frame} defaultLace={laceDefault} laceImg={art?.pieces?.photoLaceFrame} className="iv-dress__photo" />}
         </section>
       ) : null,
     gifts: () =>
       c.gifts.title || c.gifts.text || c.gifts.pixKey || c.gifts.links.length ? (
         <section key="gifts" className="iv-sec">
           <Heading num={num()} title={L('gifts.title', c.gifts.title) || t('invite.gifts.title')} />
-          {c.gifts.text && (
-            <p className="iv-note" data-iv-reveal>
-              {L('gifts.text', c.gifts.text)}
-            </p>
-          )}
-          {c.gifts.pixKey && <PixKey pix={c.gifts.pixKey} holder={c.gifts.holder} t={t} />}
-          {c.gifts.links.length > 0 && (
-            <div className="iv-links" data-iv-reveal>
-              {c.gifts.links.map((l, i) => (
-                <a key={i} href={l.url} target="_blank" rel="noopener noreferrer" className="iv-btn">
-                  {l.label || t('invite.gifts.list')}
-                </a>
-              ))}
-            </div>
-          )}
+          <div className="iv-gifts__box">
+            {c.gifts.text && (
+              <p className="iv-note" data-iv-reveal>
+                {L('gifts.text', c.gifts.text)}
+              </p>
+            )}
+            {c.gifts.pixKey && <PixKey pix={c.gifts.pixKey} holder={c.gifts.holder} t={t} />}
+            {c.gifts.links.length > 0 && (
+              <div className="iv-links" data-iv-reveal>
+                {c.gifts.links.map((l, i) => (
+                  <a key={i} href={l.url} target="_blank" rel="noopener noreferrer" className="iv-btn">
+                    {l.label || t('invite.gifts.list')}
+                  </a>
+                ))}
+              </div>
+            )}
+            {art?.pieces?.giftsFlorals && <img src={art.pieces.giftsFlorals} alt="" aria-hidden="true" className="iv-gifts-florals" data-iv-reveal />}
+          </div>
         </section>
       ) : null,
     rsvp: () => rsvpKind && (
-      <section key="rsvp" className="iv-sec iv-rsvp" data-nav="confirmar">
-        <Corners />
-        {art?.pieces?.bouquet ? <img src={art.pieces.bouquet} alt="" aria-hidden="true" className="iv-bouquet" data-iv-reveal /> : <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />}
+      <section key="rsvp" className={`iv-sec iv-rsvp ${look?.rsvpStyle === 'clean' ? 'iv-rsvp--clean' : ''}`} data-nav="confirmar">
+        {look?.rsvpStyle !== 'clean' && <Corners />}
+        {look?.rsvpStyle !== 'clean' &&
+          (art?.pieces?.bouquet ? <img src={art.pieces.bouquet} alt="" aria-hidden="true" className="iv-bouquet" data-iv-reveal /> : <span className="iv-rsvp__env" aria-hidden="true" data-iv-reveal />)}
         <Heading num={num()} title={L('rsvp.title', c.rsvp.title) || t('invite.rsvp.title')} />
         {rsvpKind === 'form' ? (
           <RsvpForm invite={invite} guest={guest} lang={lang} mode={mode} onSubmit={onSubmitRsvp} L={L} />
@@ -505,22 +547,23 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           </div>
         </section>
       ) : null,
-    photos: () => (
-      <section key="photos" className="iv-sec iv-sec--tinted" data-nav="fotos">
-        <Heading num={num()} title={t('invite.photos.title')} />
-        <GuestPhotos
-          date={c.date}
-          before={L('photos.before', c.photos.before) || t('invite.photos.before')}
-          after={L('photos.after', c.photos.after) || t('invite.photos.after')}
-          mode={mode}
-          t={t}
-          paid={invite.paid}
-          onUpload={onUploadPhoto}
-          load={loadPhotos}
-          guestName={guest?.people[0]?.name ?? ''}
-        />
-      </section>
-    ),
+    photos: () =>
+      mode === 'preview' || c.photos.enabled ? (
+        <section key="photos" className="iv-sec iv-sec--tinted" data-nav="fotos">
+          <Heading num={num()} title={t('invite.photos.title')} />
+          <GuestPhotos
+            date={c.date}
+            before={L('photos.before', c.photos.before) || t('invite.photos.before')}
+            after={L('photos.after', c.photos.after) || t('invite.photos.after')}
+            mode={mode}
+            t={t}
+            paid={invite.paid}
+            onUpload={onUploadPhoto}
+            load={loadPhotos}
+            guestName={guest?.people[0]?.name ?? ''}
+          />
+        </section>
+      ) : null,
   }
 
   const rendered = visible
@@ -542,11 +585,17 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
 
   // foto da capa num quadro sobre o papel (padrão nos modelos com arte) ou em tela cheia
   const coverFramed = !!c.cover.photo && (c.cover.frame || (art ? 'framed' : 'full')) === 'framed'
+  const hasDayNight = !!art?.dayNight && (!c.cover.photo || coverFramed)
+  const coverSceneStyle = hasDayNight
+    ? ({
+        '--iv-cover-ink': scene === 'day' ? art.dayNight!.dayInk || theme.ink : art.dayNight!.nightInk || '#F4F1EA',
+      } as CSSProperties)
+    : undefined
 
   const cover = (
-    <header className="iv-cover" data-nav="inicio" data-sec="inicio">
+    <header className={`iv-cover ${hasDayNight ? `iv-cover--${scene}` : ''}`} data-nav="inicio" data-sec="inicio" data-scene={hasDayNight ? scene : undefined} style={coverSceneStyle}>
       {(!c.cover.photo || coverFramed) && art ? (
-        <ArtCover art={art} className="iv-cover__art" />
+        <ArtCover art={art} scene={hasDayNight ? scene : undefined} className="iv-cover__art" />
       ) : c.cover.photo && !coverFramed ? (
         isVideo(c.cover.photo) ? (
           <ShortVideo className="iv-cover__media" src={c.cover.photo} />
@@ -587,6 +636,33 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
         )}
         {c.city && <p className="iv-cover__city">{c.city}</p>}
         {c.cover.quote && <blockquote className="iv-cover__quote">{L('cover.quote', c.cover.quote)}</blockquote>}
+        {hasDayNight && (
+          <div className="iv-daynight" role="group" aria-label="Dia e noite">
+            <button
+              type="button"
+              className={`iv-daynight__btn ${scene === 'day' ? 'is-active' : ''}`}
+              aria-pressed={scene === 'day'}
+              aria-label="Modo dia"
+              onClick={() => setScene('day')}
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" />
+                <path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className={`iv-daynight__btn ${scene === 'night' ? 'is-active' : ''}`}
+              aria-pressed={scene === 'night'}
+              aria-label="Modo noite"
+              onClick={() => setScene('night')}
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.2 8.2 0 1 0 10.7 10.7Z" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
       <button type="button" className="iv-cover__cue" onClick={() => goTo(visible.includes('venues') ? 'local' : 'confirmar')}>
         {t('invite.scroll')}
@@ -598,7 +674,7 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
   return (
     <Pieces.Provider value={art?.pieces}>
     <Decor.Provider value={c.decor}>
-      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn ? 'iv--torn' : ''} ${tyClass} iv--paper-${c.finish.paper} iv--bands-${c.finish.bands} iv--glow-${c.envelope.light} iv--tone-${c.photoTone}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
+      <div className={`iv iv--${mode} iv--fonts-${c.fonts} iv--${template?.ornament ?? 'line'} ${art ? 'iv--art' : ''} ${art?.pieces?.torn && look?.sectionBands !== 'clean' ? 'iv--torn' : ''} ${look?.countdown === 'solid-monogram' ? 'iv--count-solid' : ''} ${look?.sectionBands === 'clean' ? 'iv--bands-clean' : ''} ${look?.cards === 'elevated' ? 'iv--cards-elevated' : ''} ${look?.titleStyle === 'embroidered' ? 'iv--titles-embroidered' : ''} ${tyClass} iv--paper-${c.finish.paper} iv--bands-${c.finish.bands} iv--glow-${c.envelope.light} iv--tone-${c.photoTone}`} style={style} lang={lang} onClickCapture={c.music.custom ? startMusicOnTap : undefined}>
       {c.music.custom && (
         <audio ref={audio} src={c.music.custom} loop={c.music.loop} preload={mode === 'preview' ? 'none' : 'auto'} onPlay={() => {
             setPlaying(true)
@@ -683,16 +759,43 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
             </section>
           )
         })}
-        <footer className={`iv-foot ${c.footer.media ? 'iv-foot--media' : ''}`} data-sec="footer">
+        <footer className={`iv-foot ${c.footer.media ? 'iv-foot--media' : ''} ${look?.footerStyle === 'scenic' ? 'iv-foot--scenic' : ''} ${look?.footerStyle === 'scenic' && hasDayNight && scene === 'night' && art?.pieces?.footerArtNight ? 'iv-foot--night' : ''}`} data-sec="footer">
           {c.footer.media && <FootMedia src={c.footer.media} />}
-          {c.decor.footer === 'hide' ? null : c.decor.footer ? <DecorImg src={c.decor.footer} className="iv-foot__ornament" /> : template && <Ornament type={template.ornament} className="iv-foot__ornament" />}
+          {look?.footerStyle === 'scenic' && art?.pieces?.footerArt && (
+            <img
+              src={hasDayNight && scene === 'night' && art.pieces.footerArtNight ? art.pieces.footerArtNight : art.pieces.footerArt}
+              alt=""
+              aria-hidden="true"
+              className="iv-foot__scenic"
+            />
+          )}
+          {look?.footerStyle === 'scenic' && art?.pieces?.footerRings ? (
+            <img src={art.pieces.footerRings} alt="" aria-hidden="true" className="iv-foot__rings-art" />
+          ) : look?.footerStyle === 'scenic' ? (
+            <svg className="iv-foot__rings" viewBox="0 0 96 48" width="54" height="27" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+              <circle cx="38" cy="24" r="16" />
+              <circle cx="58" cy="24" r="16" />
+            </svg>
+          ) : c.decor.footer === 'hide' ? null : c.decor.footer ? (
+            <DecorImg src={c.decor.footer} className="iv-foot__ornament" />
+          ) : (
+            template && <Ornament type={template.ornament} className="iv-foot__ornament" />
+          )}
           {c.logo.mode === 'custom' && <img src={c.logo.image} alt="" className="iv-foot__logo" />}
           <p className="iv-foot__message" data-iv-reveal>
             {L('footer.message', c.footer.message) || t('invite.footer.message')}
           </p>
           <p className="iv-foot__names">{names.join(' & ')}</p>
+          {look?.footerStyle === 'scenic' && c.date && <p className="iv-foot__date">{formatDate(c.date, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>}
           {c.footer.contact && <p className="iv-foot__contact">{c.footer.contact}</p>}
-          <p className="iv-foot__brand">Celebrio</p>
+          <a
+            className="iv-foot__brand"
+            href={siteConfig.url || '#inicio'}
+            target={siteConfig.url ? '_blank' : undefined}
+            rel={siteConfig.url ? 'noopener noreferrer' : undefined}
+          >
+            Convite by Celebrio
+          </a>
         </footer>
         <div className="iv__navspace" />
       </div>
@@ -801,12 +904,17 @@ function Venue({ label, v, mapLabel }: { label: string; v: { name: string; time:
   )
 }
 
-function CountdownSection({ date, time, title, phrase, t, lang, ...rest }: { date: string; time: string; title: string; phrase: string; t: (k: string) => string; lang: Lang; 'data-sec'?: string }) {
+function CountdownSection({ date, time, title, phrase, monogram, solid, t, lang, ...rest }: { date: string; time: string; title: string; phrase: string; monogram?: string; solid?: boolean; t: (k: string) => string; lang: Lang; 'data-sec'?: string }) {
   const target = useMemo(() => eventInstant(date, time), [date, time])
   return (
     // data-sec chega aqui pelo cloneElement: precisa ir para o <section> (menu lateral e prévia do editor)
-    <section className="iv-sec iv-count iv-sec--tinted" {...rest}>
-      <Corners />
+    <section className={`iv-sec iv-count ${solid ? 'iv-count--solid' : 'iv-sec--tinted'}`} {...rest}>
+      {!solid && <Corners />}
+      {monogram && (
+        <p className="iv-count__mono" aria-hidden="true" data-iv-reveal>
+          {monogram}
+        </p>
+      )}
       <p className="iv-eyebrow" data-iv-reveal>
         {t('invite.countdown.eyebrow')}
       </p>
@@ -820,7 +928,7 @@ function CountdownSection({ date, time, title, phrase, t, lang, ...rest }: { dat
         />
       </div>
       {phrase && <p className="iv-note">{phrase}</p>}
-      <Divider />
+      {!solid && <Divider />}
       <p className="iv-count__date" data-iv-reveal>
         {formatDate(date, lang, { dateStyle: 'full' })}
       </p>
@@ -873,8 +981,96 @@ function Notes({ text }: { text: string }) {
 }
 
 /** vídeo curto, mudo, em loop nos primeiros 10 segundos */
+/** Linha do tempo botânica: um ramo ilustrado (imagem gerada) cresce de cima para baixo conforme o convidado rola */
+function VineTimeline({
+  scroller,
+  vineImg,
+  items,
+}: {
+  scroller: React.RefObject<HTMLDivElement | null>
+  vineImg?: string
+  items: { time: string; title: string; description: string }[]
+}) {
+  const listRef = useRef<HTMLOListElement>(null)
+  const [progress, setProgress] = useState(() => (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0.25))
+
+  useEffect(() => {
+    const el = listRef.current
+    const root = scroller.current
+    if (!el || !root) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+
+    const update = () => {
+      const sr = root.getBoundingClientRect()
+      const er = el.getBoundingClientRect()
+      const start = sr.top + sr.height * 0.92
+      const end = sr.top + sr.height * 0.38
+      const span = Math.max(100, er.height + (start - end) * 0.65)
+      const p = Math.min(1, Math.max(0.08, (start - er.top) / span))
+      setProgress(p)
+    }
+    update()
+    root.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    ro.observe(root)
+    return () => {
+      root.removeEventListener('scroll', update)
+      ro.disconnect()
+    }
+  }, [scroller])
+
+  return (
+    <ol ref={listRef} className={`iv-vine ${vineImg ? 'iv-vine--art' : ''}`}>
+      {vineImg ? (
+        <span className="iv-vine__art-wrap" aria-hidden="true">
+          <img
+            src={vineImg}
+            alt=""
+            className="iv-vine__art iv-vine__art--grow"
+            style={
+              {
+                '--vine-p': `${Math.round(progress * 100)}%`,
+                '--vine-fade': `${Math.min(100, Math.round(progress * 100) + 22)}%`,
+              } as CSSProperties
+            }
+          />
+        </span>
+      ) : (
+        <svg className="iv-vine__stem" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">
+          <path className="iv-vine__track" d="M20 2 C 26 22, 14 42, 20 62 C 25 78, 16 90, 20 98" />
+          <path className="iv-vine__grow" d="M20 2 C 26 22, 14 42, 20 62 C 25 78, 16 90, 20 98" style={{ clipPath: `inset(0 0 ${(1 - progress) * 100}% 0)` }} />
+        </svg>
+      )}
+      {items.map((it, i) => {
+        const threshold = items.length <= 1 ? 0.2 : 0.2 + (i / (items.length - 1)) * 0.65
+        const grown = progress >= threshold
+        return (
+          <li key={i} className={`iv-vine__item ${grown ? 'is-grown' : ''}`}>
+            <span className="iv-vine__node" aria-hidden="true">
+              {!vineImg && (
+                <svg viewBox="0 0 44 44" width="38" height="38">
+                  <path className="iv-vine__leaf iv-vine__leaf--l" d="M22 24 C 12 22, 6 15, 4 9 C 12 10, 19 15, 22 24 Z" />
+                  <path className="iv-vine__leaf iv-vine__leaf--r" d="M22 20 C 32 18, 38 11, 40 5 C 32 6, 25 11, 22 20 Z" />
+                  <circle className="iv-vine__bud" cx="22" cy="22" r="4.2" />
+                </svg>
+              )}
+            </span>
+            <div className="iv-vine__body">
+              {it.time && <span className="iv-vine__time">{it.time}</span>}
+              <strong className="iv-vine__title">{it.title}</strong>
+              {it.description && <span className="iv-vine__desc">{it.description}</span>}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 /** Foto do casal (história, traje) com a moldura escolhida */
-function CouplePhoto({ src, frame, className }: { src: string; frame: PhotoFrame; className: string }) {
+function CouplePhoto({ src, frame, defaultLace, laceImg, className }: { src: string; frame: PhotoFrame; defaultLace?: boolean; laceImg?: string; className: string }) {
   if (frame === 'torn')
     return (
       <figure className="iv-pic iv-pic--torn" data-iv-reveal>
@@ -886,6 +1082,13 @@ function CouplePhoto({ src, frame, className }: { src: string; frame: PhotoFrame
     return (
       <figure className="iv-pic iv-pic--polaroid" data-iv-reveal>
         <img src={src} alt="" className="iv-pic__img" />
+      </figure>
+    )
+  if (defaultLace)
+    return (
+      <figure className={`iv-pic iv-pic--lace ${laceImg ? 'iv-pic--lace-art' : ''}`} data-iv-reveal>
+        <img src={src} alt="" className="iv-pic__img" />
+        {laceImg ? <img src={laceImg} alt="" aria-hidden="true" className="iv-pic__lace-img" /> : <span className="iv-pic__lace" aria-hidden="true" />}
       </figure>
     )
   return <img src={src} alt="" className={className} data-iv-reveal />

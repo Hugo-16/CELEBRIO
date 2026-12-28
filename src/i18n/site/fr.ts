@@ -48,6 +48,7 @@ const dict: DeepPartial<DictSite> = {
       indigo: 'Fond indigo, lettres crème',
       vinho: 'Fond bordeaux, lettres crème',
       marfim: 'Papier ivoire et nœud de satin bordeaux',
+      oliva: 'Papier coton crème, vert olive et doré',
     },
     hero: {
       eyebrow: 'Faire-part numériques pour toutes les célébrations',

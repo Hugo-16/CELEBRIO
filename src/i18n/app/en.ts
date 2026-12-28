@@ -174,7 +174,7 @@ const dict: DeepPartial<DictApp> = {
     color: { cream: 'Cream', indigo: 'Indigo', wine: 'Burgundy' },
     mark: { initials: 'Initials', names: 'Names', custom: 'Other text', none: 'Nothing' },
   },
-  palette: { creme: 'Cream', champanhe: 'Champagne', porcelana: 'Porcelain', indigo: 'Indigo', vinho: 'Burgundy', marfim: 'Ivory' },
+  palette: { creme: 'Cream', champanhe: 'Champagne', porcelana: 'Porcelain', indigo: 'Indigo', vinho: 'Burgundy', marfim: 'Ivory', oliva: 'Olive' },
   fonts: { classic: 'Classic', modern: 'Modern', romantic: 'Romantic' },
   auth: {
     title: 'Sign in to Celebrio',
@@ -346,7 +346,10 @@ const dict: DeepPartial<DictApp> = {
     },
     footer: { media: 'Background photo or video (optional)', upload: 'Upload photo or video', mediaHint: 'Shown softly behind the closing message. Videos play muted, first 10 s only.' },
     faq: { add: 'Add question', q: 'Question', a: 'Answer' },
-    photos: { hint: 'The album opens on the event date and becomes active once published.', before: 'Line before the day', after: 'Line from the day on' },
+    photos: {
+      enable: 'Enable guest photos (+ {price})',
+      enableHint: 'Optional {price} add-on so guests can upload their photos from the event.',
+      hint: 'The album opens on the event date and becomes active once published.', before: 'Line before the day', after: 'Line from the day on' },
     fullscreen: 'Open full screen',
     preview: 'Preview',
     translated: '{n} texts translated automatically.',
@@ -649,6 +652,7 @@ const dict: DeepPartial<DictApp> = {
       addKid: 'Add child',
       transport: 'I need transportation',
       message: 'Leave a message for the hosts',
+      messageWedding: 'Leave a message for the couple',
       privacy: 'Your details are used only by the hosts to plan the event.',
       send: 'Send RSVP',
       sending: 'Sending…',

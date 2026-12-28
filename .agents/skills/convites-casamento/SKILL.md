@@ -5,11 +5,17 @@ description: Cria convites digitais de casamento da Celebrio do começo ao fim, 
 
 # Convites de casamento da Celebrio
 
-Cada modelo nasce em etapas, e o **Laço de Cetim** é a referência do que já deu certo: abertura em vídeo,
-capa que é o próprio fim da abertura, papel repetido no fundo e ornamentos em arquivos separados.
+Cada modelo nasce em etapas e deve ter **identidade visual própria** — nunca parecer o *Laço de Cetim* com outra cor.
+O **Laço de Cetim** continua sendo referência de qualidade técnica (abertura em vídeo sem corte para a capa, peças limpas e
+texturas leves), mas **o que se repete de um convite para o outro são apenas as seções e funções** (abertura, capa, contagem,
+história/foto, local, programação, traje, hospedagem, presentes, confirmação e encerramento). Contagem regressiva, divisões,
+cartões, ícones por seção, estilo de ilustração do traje e moldura da foto do casal devem ser **únicos em cada modelo**,
+inspirados na referência sem nunca copiá-la.
 
-A regra que evita gasto: **nenhuma imagem ou vídeo é gerado antes de a pessoa aprovar o rascunho.**
-O rascunho é o convite de verdade do site com desenhos simples no lugar das imagens. Refazer não custa nada.
+**Regra dos três portões de aprovação (para evitar gasto à toa):**
+1. **Portão 1 — Rascunho:** nenhuma imagem é gerada antes de a pessoa aprovar o rascunho interativo no site.
+2. **Portão 2 — Imagens:** todas as imagens são geradas e aprovadas (fechado → aberto → peças por seção) antes de qualquer vídeo.
+3. **Portão 3 — Vídeo (se houver):** o vídeo da abertura só é gerado depois de as imagens estarem 100% aprovadas.
 
 Fale em português simples, sem termos de programação. Ao fim de cada etapa diga o que ficou pronto, mostre,
 explique como testar e pare nos pontos marcados com **ESPERE O OK**.
@@ -25,10 +31,11 @@ você decide e avisa. Responda curto:
 - a **divisão por seção** (abertura, capa, programação, traje, confirmação de presença...): o que veio para cada uma;
 - **duas direções** de convite, com a sua recomendação e o motivo. Traga também uma ideia que a pessoa não pediu.
 
-### 2. Escolher a abertura e dividir as peças
-Leia `references/aberturas.md` e `references/pecas.md`. Escolha a abertura e a lista mínima de peças que a ideia pede,
-sempre **dentro da seção a que pertencem**. O que se repete pelo convite fica em peças gerais e é gerado uma vez só.
-Peça que não acrescenta fica de fora: o site tem um desenho padrão para ela.
+### 2. Escolher a abertura, o visual único e dividir as peças
+Leia `references/aberturas.md` e `references/pecas.md`. Escolha a abertura, o **visual próprio do modelo** (`look` na ficha:
+tipo de contagem regressiva, transições entre seções sem depender sempre de papel rasgado, estilo dos cartões, moldura da foto
+do casal e estilo de traço/aquarela) e a lista mínima de peças que a ideia pede, sempre **dentro da seção a que pertencem**.
+O que se repete pelo convite fica em peças gerais e é gerado uma vez só. Peça que não acrescenta fica de fora.
 
 ### 3. Fazer o rascunho (sem gerar imagem)
 Leia `references/ficha.md` e crie `modelos/<id>/ficha.json`; a segunda direção vai em `modelos/<id>/ficha-b.json`.
@@ -64,8 +71,8 @@ python3 .agents/skills/convites-casamento/scripts/preparar-pecas.py <id>
 Resolva cada linha `ATENÇÃO`. O rascunho troca sozinho o desenho pela imagem pronta: recarregue a página, confira
 no lugar e mostre. Se uma peça não ficou boa, refaça **só ela**, mudando uma coisa do prompt por vez.
 
-### 5. Criar a abertura
-Siga `references/aberturas.md`: vídeo feito das duas imagens aprovadas, ou código. Mostre em movimento. **ESPERE O OK.**
+### 5. Criar a abertura (Portão 3 — só depois de todas as imagens aprovadas)
+Só entre aqui depois que a pessoa aprovar as imagens do convite. Siga `references/aberturas.md`: vídeo feito das duas imagens aprovadas, ou código. Mostre em movimento. **ESPERE O OK.**
 
 ### 6. Montar o convite
 Siga `references/montagem.md` na ordem. Confira no celular (390 px) e no computador, com e sem a opção
@@ -82,6 +89,11 @@ para instalar. O rascunho só precisa do Node; as fotos dele pedem uma vez `npx 
 
 ## Regras que valem sempre
 - Texto nunca entra na imagem. Nomes, data e títulos são escritos pelo site, em seis idiomas.
+- **Nunca deixe nenhuma letra sobrepor a ilustração (nem qualquer botão sobrepor iniciais, letras, ilustração ou o entalhe do iPhone):** posicione controles da capa (como o botão Dia/Noite) no fluxo limpo dentro do espaço aberto do céu, logo abaixo do texto, garantindo leitura total e zero sobreposição em qualquer tela.
+- **O último quadro do vídeo de abertura precisa ser exatamente igual à capa (sem zoom excessivo):** no prompt do Clipe 2, sempre trave o zoom para parar exatamente quando as bordas do cartão atingirem a borda 9:16 — nunca dê zoom além da borda cortando o céu reservado ao texto.
+- **Imagens com duas versões (como Dia e Noite) precisam estar alinhadas no mesmo pixel:** sempre gere a segunda versão editando diretamente a partir do último quadro exato do vídeo/primeira versão, para que nada pule ou mude de lugar na troca.
+- **Originalidade absoluta por convite:** nenhum modelo deve parecer variação de outro — cada convite tem seu próprio visual de contagem, molduras, ícones, divisões, ilustrações e rodapé.
+- Todo elemento orgânico, ilustrativo ou símbolo visível (plantas, ramos, flores, alianças, molduras bordadas, personagens) é sempre **gerado como imagem profissional** no Nano Banana e animado por código — nunca substituído por desenho geométrico ou SVG simples com cara de rascunho.
 - Não copie arte, texto, nome de modelo ou marca de outros sites. Inspiração é ritmo, material e ideia.
 - Um modelo, um material: mesmo papel, mesma luz e mesma paleta em todas as peças.
 - Gosto da casa: papelaria fina e luxo silencioso. Nada carregado, sem glitter, sem amarelo forte, sem animação rápida.

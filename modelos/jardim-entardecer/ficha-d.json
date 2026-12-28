@@ -1,0 +1,138 @@
+{
+  "id": "jardim-entardecer",
+  "nome": "Jardim ao Entardecer",
+  "versao": "D",
+  "resumo": "100% inspirado no Day & Night e sem nada parecido com o Laço de Cetim: contagem regressiva sem quadros sobre verde-oliva com monograma, cachorrinho com flores e moldura barroca verde-oliva no Local, arco de entrada na Programação, convidados em aquarela no Traje, foto do casal em moldura de renda, Confirmação limpa sem buquê repetido e Encerramento claro com paisagem em aquarela.",
+  "inspiracao": {
+    "fontes": [
+      "Day & Night (inspiração completa de ritmo, paleta oliva/azul-noite/creme/dourado, contagem sem quadros, cachorrinho, moldura verde-oliva, arco, convidados em aquarela, foto em renda e rodapé panorâmico)"
+    ],
+    "aproveitar": [
+      "botão Dia / Noite na capa com abertura automática pela hora",
+      "contagem regressiva sem quadros sobre bloco sólido verde-oliva com monograma",
+      "cachorrinho em aquarela com flores + moldura verde-oliva em Data e local",
+      "arco de entrada com folhagem na Programação (em vez das alianças)",
+      "convidados elegantes em aquarela no Traje",
+      "foto importada pelo casal em moldura oval de renda branca",
+      "confirmação de presença limpa (sem buquê nem cantos repetidos)",
+      "encerramento claro com alianças delicadas e paisagem panorâmica em aquarela"
+    ],
+    "naoCopiar": [
+      "nome, arquitetura exata, ilustrações ou textos copiados de outros sites"
+    ]
+  },
+  "cores": {
+    "papel": "#F4F1EA",
+    "tinta": "#2F3624",
+    "destaque": "#5D6848",
+    "faixa": "#E6E1D5",
+    "folha": "#6E7B54",
+    "flor": "#FBF9F4",
+    "metal": "#B69553"
+  },
+  "nomes": ["Clara", "Matheus"],
+  "look": {
+    "countdown": "solid-monogram",
+    "sectionBands": "clean",
+    "cards": "elevated",
+    "photoFrame": "lace",
+    "rsvpStyle": "clean",
+    "footerStyle": "scenic",
+    "programStyle": "vine",
+    "titleStyle": "embroidered"
+  },
+  "abertura": {
+    "tipo": "envelope",
+    "fecho": "lacre",
+    "cor": "#667252",
+    "corFecho": "#B69553",
+    "fundo": "#DDD7C9",
+    "segundos": 6,
+    "tintaNoite": "#F4F1EA",
+    "tintaDia": "#2F3624",
+    "descricao": "O lacre dourado se solta, a aba do envelope verde-oliva se abre e revela o jardim iluminado.",
+    "tecnica": "vídeo curto feito a partir do convite fechado e do convite aberto (Portão 3: só gerado após a aprovação de todas as imagens), mais a versão de dia para o botão Sol/Lua.",
+    "passos": [
+      "Envelope verde-oliva fechado com lacre dourado",
+      "O lacre dourado se solta",
+      "A aba do envelope se abre suavemente",
+      "O jardim cresce e vira a capa interativa Dia/Noite"
+    ],
+    "fechado": {
+      "descricao": "Envelope vertical em papel fibroso verde-oliva com relevo botânico discreto e lacre dourado no centro, sem letras.",
+      "prompt": "Photorealistic product still, top-down, vertical 9:16, filling the whole frame. A closed vertical wedding invitation envelope made of thick handmade fibrous olive green cotton paper (#5D6848) with visible delicate natural paper fibers, lying centered on a calm warm sand paper surface (#DDD7C9). A classic pointed triangular flap meets near the center, featuring subtle blind-embossed olive leaves tone-on-tone with no ink. One round aged gold wax seal (#B69553) with a tiny embossed olive sprig seals the tip of the flap near the center. The upper area at about 30% of the height is plain and calm. Soft diffused daylight from the upper left, gentle realistic shadows, editorial luxury wedding stationery photography, ultra high detail. No text, no letters, no monogram, no logos, no hands, no watermark."
+    },
+    "aberto": {
+      "descricao": "Cena noturna em aquarela: céu azul-marinho estrelado com lua crescente dourada no alto, jardim clássico com pórtico de pedra, ciprestes e cordões de luz quente na base; meio limpo para os nomes.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 1280' width='720' height='1280'><defs><linearGradient id='nSky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#0F1B33'/><stop offset='58%' stop-color='#1C2E4F'/><stop offset='100%' stop-color='#2A3B4C'/></linearGradient><radialGradient id='nGlow' cx='50%' cy='82%' r='45%'><stop offset='0%' stop-color='#F2D27A' stop-opacity='0.34'/><stop offset='100%' stop-color='#F2D27A' stop-opacity='0'/></radialGradient></defs><rect width='720' height='1280' fill='url(#nSky)'/><rect width='720' height='1280' fill='url(#nGlow)'/><g fill='#F2D27A' opacity='0.85'><circle cx='120' cy='140' r='2.5'/><circle cx='210' cy='95' r='1.8'/><circle cx='540' cy='120' r='2.4'/><circle cx='610' cy='210' r='1.8'/><circle cx='160' cy='270' r='1.6'/><circle cx='585' cy='310' r='2'/><circle cx='300' cy='160' r='1.5'/><circle cx='460' cy='190' r='1.7'/></g><path d='M575 110a34 34 0 1 0 38 44a27 27 0 1 1-38-44Z' fill='#F2D27A' opacity='0.9'/><path d='M0 1020Q180 965 360 995T720 1010V1280H0Z' fill='#243125'/><path d='M70 1180Q90 880 112 1180Z' fill='#1B271D'/><path d='M125 1200Q142 960 158 1200Z' fill='#263628'/><path d='M580 1190Q602 890 624 1190Z' fill='#1B271D'/><path d='M535 1210Q550 990 566 1210Z' fill='#263628'/><g fill='#D9CBB0' opacity='0.92'><rect x='220' y='960' width='280' height='220' rx='6'/><path d='M285 1180V1055a75 75 0 0 1 150 0V1180Z' fill='#3B3228'/><path d='M300 1180V1062a60 60 0 0 1 120 0V1180Z' fill='#F2D27A' opacity='0.52'/><rect x='205' y='942' width='310' height='24' rx='4'/></g><path d='M95 955Q230 1015 360 975T625 960' fill='none' stroke='#F2D27A' stroke-width='2' opacity='0.75'/><g fill='#FFE6A3'><circle cx='145' cy='977' r='4.5'/><circle cx='210' cy='992' r='4.5'/><circle cx='285' cy='989' r='4.5'/><circle cx='360' cy='975' r='4.5'/><circle cx='440' cy='965' r='4.5'/><circle cx='520' cy='966' r='4.5'/><circle cx='590' cy='963' r='4.5'/></g><rect x='26' y='26' width='668' height='1228' fill='none' stroke='#F2D27A' stroke-opacity='0.35' stroke-width='2'/></svg>"
+    },
+    "abertoDia": {
+      "descricao": "Mesmo jardim clássico do modo Noite, agora sob luz solar suave da tarde: céu creme claro com nuvens delicadas em aquarela, pórtico de pedra iluminado pelo sol e ciprestes verde-oliva; meio limpo para os nomes.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 1280' width='720' height='1280'><defs><linearGradient id='dSky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#EFECE3'/><stop offset='60%' stop-color='#F6F3EC'/><stop offset='100%' stop-color='#E5DFD0'/></linearGradient></defs><rect width='720' height='1280' fill='url(#dSky)'/><g fill='#FFFFFF' opacity='0.65'><ellipse cx='160' cy='165' rx='110' ry='32'/><ellipse cx='540' cy='140' rx='125' ry='34'/><ellipse cx='420' cy='230' rx='85' ry='22'/></g><circle cx='575' cy='135' r='34' fill='#E8CE86' opacity='0.55'/><path d='M0 1020Q180 965 360 995T720 1010V1280H0Z' fill='#8C9872'/><path d='M70 1180Q90 880 112 1180Z' fill='#5E6D46'/><path d='M125 1200Q142 960 158 1200Z' fill='#748259'/><path d='M580 1190Q602 890 624 1190Z' fill='#5E6D46'/><path d='M535 1210Q550 990 566 1210Z' fill='#748259'/><g fill='#E5DBC8' stroke='#B69553' stroke-opacity='0.35' stroke-width='2'><rect x='220' y='960' width='280' height='220' rx='6'/><path d='M285 1180V1055a75 75 0 0 1 150 0V1180Z' fill='#C6BCA7'/><path d='M300 1180V1062a60 60 0 0 1 120 0V1180Z' fill='#F4F1EA'/><rect x='205' y='942' width='310' height='24' rx='4'/></g><path d='M95 955Q230 1015 360 975T625 960' fill='none' stroke='#8E784B' stroke-width='1.6' opacity='0.45'/><rect x='26' y='26' width='668' height='1228' fill='none' stroke='#B69553' stroke-opacity='0.45' stroke-width='2'/></svg>"
+    }
+  },
+  "pecas": {
+    "papel": {
+      "desenho": "papel",
+      "descricao": "Papel algodão creme claro e suave, sem emenda."
+    },
+    "papel-oliva": {
+      "desenho": "papel-oliva",
+      "descricao": "Papel fibroso artesanal verde-oliva (mesma textura do envelope) para o fundo da Contagem regressiva."
+    },
+    "linho": {
+      "desenho": "linho",
+      "descricao": "Linho natural areia-oliva bem sutil para o fundo da Confirmação de presença e Traje."
+    },
+    "moldura-renda": {
+      "desenho": "moldura-renda",
+      "descricao": "Moldura oval de renda branca bordada real (PNG transparente) para envolver a foto importada pelo casal."
+    },
+    "divisor": {
+      "desenho": "linha",
+      "descricao": "Filete dourado minimalista com pequeno losango no centro."
+    },
+    "icone-local": {
+      "desenho": "cachorrinho-flores",
+      "descricao": "Cachorrinho simpático em aquarela com um pequeno arranjo de flores brancas e folhagem no topo de Data e local."
+    },
+    "local-moldura": {
+      "desenho": "local-moldura-oliva",
+      "descricao": "Ilustração em aquarela de uma casa de jardim clássica emoldurada por uma moldura barroca verde-oliva em relevo."
+    },
+    "icone-hospedagem": {
+      "desenho": "icone-hospedagem",
+      "descricao": "Ícone delicado de fonte clássica de jardim em traço fino verde-oliva."
+    },
+    "aliancas": {
+      "desenho": "arco-programacao",
+      "descricao": "Arco arquitetônico da entrada do jardim ladeado por folhagem em gravura fina (substitui totalmente as alianças do Laço de Cetim)."
+    },
+    "casal": {
+      "desenho": "convidados-aquarela",
+      "descricao": "Ilustração em aquarela editorial de convidados elegantes (vestidos longos em tons oliva/dourado e terno escuro) — estilo único do modelo."
+    },
+    "flores-presentes": {
+      "desenho": "flores-presentes",
+      "descricao": "Arranjo floral horizontal em aquarela (flores brancas e folhagem sálvia) na base do cartão de Presentes."
+    },
+    "rodape": {
+      "desenho": "paisagem-rodape",
+      "descricao": "Pintura panorâmica em aquarela de colinas, ciprestes e oliveiras na base do Encerramento."
+    }
+  },
+  "secoes": {
+    "abertura": "Envelope verde-oliva com lacre dourado.",
+    "capa": "Jardim clássico com pórtico de pedra alternando entre Noite estrelada e Dia ensolarado no botão Sol/Lua (abre automaticamente pela hora).",
+    "geral": "Papel creme suave e filete dourado discreto.",
+    "contagem": "Bloco sólido verde-oliva com monograma dourado e números grandes SEM quadros.",
+    "historia": "Foto importada pelo casal exibida dentro de uma moldura oval de renda branca.",
+    "local": "Cachorrinho em aquarela com flores no topo + ilustração do local em moldura barroca verde-oliva.",
+    "hospedagem": "Ícone próprio de fonte clássica e cartões brancos arredondados.",
+    "programacao": "Arco arquitetônico com folhagem + ramo de oliveira que cresce suavemente conforme a rolagem, revelando cerimônia, jantar e festa.",
+    "traje": "Grupo de convidados elegantes em aquarela editorial.",
+    "presentes": "Cartão claro arredondado com arranjo floral em aquarela na base.",
+    "confirmacao": "Formulário limpo sobre fundo bege-oliva suave (sem buquê repetido).",
+    "final": "Encerramento claro com alianças douradas delicadas, nomes, data e paisagem panorâmica em aquarela na base."
+  }
+}

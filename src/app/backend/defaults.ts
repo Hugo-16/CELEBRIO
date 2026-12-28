@@ -10,7 +10,7 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     names: ['', ''],
     date: '',
     city: '',
-    kidsAllowed: true,
+    kidsAllowed: false,
     format: 'single',
     envelope: { style: 'ribbon', color: 'wine', opening: '', ribbonColor: '', flowerColor: '', mark: 'names', text: '', light: 'off' },
     couple: 'mixed',
@@ -51,8 +51,8 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
       thanks: '',
       askMessage: true,
       messageLabel: '',
-      diets: ['vegetarian', 'vegan', 'glutenFree', 'lactoseFree'],
-      askDietNotes: true,
+      diets: [],
+      askDietNotes: false,
       askTransport: false,
       questions: { transport: 'off', travel: 'off', stay: 'off', booking: 'off' },
       custom: [],
@@ -60,7 +60,7 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     },
     kidsAges: { preset: 'standard', custom: [] },
     faq: [],
-    photos: { before: '', after: '' },
+    photos: { enabled: false, before: '', after: '' },
     footer: { message: '', contact: '', media: '' },
   }
 }

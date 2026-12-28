@@ -92,6 +92,7 @@ export const siteConfig = {
   pricing: {
     invitePrice: 57.9,
     rsvpPrice: 17.9,
+    photosPrice: 25.3,
     /**
      * Convite sob medida, criado do zero pela equipe. É combinado por conversa
      * (WhatsApp ou e-mail), não passa pelo pagamento do site, e já inclui tudo

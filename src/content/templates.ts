@@ -30,6 +30,26 @@ import lacoPapel from '../assets/convites/laco-cetim/pecas/papel.webp'
 import lacoLinho from '../assets/convites/laco-cetim/pecas/linho.webp'
 import lacoRasgado from '../assets/convites/laco-cetim/pecas/papel-rasgado.webp'
 import lacoBuque from '../assets/convites/laco-cetim/pecas/buque.webp'
+import jardimCapa from '../assets/convites/jardim-entardecer/capa.webp'
+import jardimVideo from '../assets/convites/jardim-entardecer/abertura.mp4'
+import jardimPoster from '../assets/convites/jardim-entardecer/abertura-inicio.jpg'
+import jardimFinal from '../assets/convites/jardim-entardecer/abertura-fim.jpg'
+import jardimFinalDia from '../assets/convites/jardim-entardecer/abertura-fim-dia.jpg'
+import jardimPapel from '../assets/convites/jardim-entardecer/pecas/papel.webp'
+import jardimPapelOliva from '../assets/convites/jardim-entardecer/pecas/papel-oliva.webp'
+import jardimLinho from '../assets/convites/jardim-entardecer/pecas/linho.webp'
+import jardimDivisor from '../assets/convites/jardim-entardecer/pecas/divisor.webp'
+import jardimRenda from '../assets/convites/jardim-entardecer/pecas/moldura-renda.webp'
+import jardimLocalIcone from '../assets/convites/jardim-entardecer/pecas/icone-local.webp'
+import jardimLocalMoldura from '../assets/convites/jardim-entardecer/pecas/local-moldura.webp'
+import jardimFonte from '../assets/convites/jardim-entardecer/pecas/icone-hospedagem.webp'
+import jardimArco from '../assets/convites/jardim-entardecer/pecas/aliancas.webp'
+import jardimRamo from '../assets/convites/jardim-entardecer/pecas/ramo-programacao.webp'
+import jardimConvidados from '../assets/convites/jardim-entardecer/pecas/casal.webp'
+import jardimFloresPresentes from '../assets/convites/jardim-entardecer/pecas/flores-presentes.webp'
+import jardimRodape from '../assets/convites/jardim-entardecer/pecas/rodape.webp'
+import jardimRodapeNoite from '../assets/convites/jardim-entardecer/pecas/rodape-noite.webp'
+import jardimAliancasRodape from '../assets/convites/jardim-entardecer/pecas/aliancas-rodape.webp'
 
 /** Moldura do papel */
 export type Frame = 'line' | 'arch' | 'double' | 'corners' | 'none'
@@ -84,6 +104,14 @@ export const themes = {
     soft: '#D8D0C3',
     backdrop: '#D8CFBF',
   },
+  /** papel algodão creme com verde-oliva e dourado */
+  oliva: {
+    paper: '#F4F1EA',
+    ink: '#2F3624',
+    accent: '#5D6848',
+    soft: '#E6E1D5',
+    backdrop: '#DDD7C9',
+  },
   vinho: {
     paper: 'var(--wine)',
     ink: 'var(--cream)',
@@ -120,6 +148,8 @@ export type TemplateArt = {
   thumb: string
   opening: {
     video: string
+    /** modo opcional: 'envelope' anima o lacre, a aba 3D e o cartão saindo do envelope real */
+    mode?: 'video' | 'envelope'
     /** primeiro quadro do vídeo (aparece antes do toque) */
     poster: string
     /** último quadro em alta resolução, alinhado pixel a pixel com o vídeo */
@@ -145,6 +175,17 @@ export type TemplateArt = {
   }
   /** peças geradas que substituem os ornamentos SVG no convite (PNG/WebP com fundo transparente) */
   pieces?: ArtPieces
+  /** capa interativa Dia / Noite: alterna entre a imagem de dia e a de noite, abrindo conforme o horário */
+  dayNight?: {
+    /** imagem da capa no modo Dia (alinhada com `opening.last`) */
+    day: string
+    /** imagem da capa no modo Noite (se omitida, usa `opening.last`) */
+    night?: string
+    /** cor dos textos da capa no modo Noite */
+    nightInk?: string
+    /** cor dos textos da capa no modo Dia */
+    dayInk?: string
+  }
 }
 
 export type ArtPieces = {
@@ -166,6 +207,46 @@ export type ArtPieces = {
   torn?: string
   /** buquê em aquarela no centro da confirmação (fundo branco, entra com multiply) */
   bouquet?: string
+  /** ícone ou gravura própria no topo de Data e local */
+  venueIcon?: string
+  /** ilustração do local com moldura exclusiva (ex.: moldura verde-oliva) */
+  venueFrame?: string
+  /** ícone próprio no topo de Hospedagem */
+  staysIcon?: string
+  /** arranjo floral na base da seção Presentes */
+  giftsFlorals?: string
+  /** paisagem panorâmica em aquarela no encerramento */
+  footerArt?: string
+  /** versão noturna da paisagem do encerramento (acompanha o modo Noite da capa) */
+  footerArtNight?: string
+  /** ilustração de alianças ou ornamento profissional no topo do encerramento */
+  footerRings?: string
+  /** textura de papel fibroso para o bloco da contagem regressiva */
+  countdownPaper?: string
+  /** moldura oval de renda branca bordada real (PNG transparente) sobre a foto do casal */
+  photoLaceFrame?: string
+  /** ramo vertical em aquarela/ilustração que cresce ao rolar na Programação (PNG transparente) */
+  programVine?: string
+}
+
+/** Personalidade visual própria do modelo (evita repetir o molde do Laço de Cetim) */
+export type TemplateLook = {
+  /** estilo da contagem regressiva */
+  countdown?: 'band' | 'solid-monogram'
+  /** transição entre seções */
+  sectionBands?: 'torn' | 'clean'
+  /** cartões em Traje, Hospedagem e Presentes */
+  cards?: 'flat' | 'elevated'
+  /** moldura padrão exclusiva para a foto que o casal importar */
+  photoFrame?: 'classic' | 'lace'
+  /** confirmação de presença limpa (sem buquê nem cantos repetidos) */
+  rsvpStyle?: 'classic' | 'clean'
+  /** encerramento claro com paisagem em aquarela (em vez de bloco escuro) */
+  footerStyle?: 'dark' | 'scenic'
+  /** linha do tempo da programação: padrão ou ramo botânico que cresce ao rolar */
+  programStyle?: 'default' | 'vine'
+  /** acabamento dos títulos principais e monograma (ex.: fio bordado em relevo) */
+  titleStyle?: 'default' | 'embroidered'
 }
 
 export type InviteTemplate = {
@@ -186,6 +267,7 @@ export type InviteTemplate = {
   theme: ThemeName
   sample: InviteSample
   art?: TemplateArt
+  look?: TemplateLook
 }
 
 const CITY: Text = {
@@ -330,6 +412,110 @@ export const templates: InviteTemplate[] = [
         linen: lacoLinho,
         torn: lacoRasgado,
         bouquet: lacoBuque,
+      },
+    },
+  },
+  {
+    id: 'jardim-entardecer',
+    name: 'Jardim ao Entardecer',
+    title: {
+      'pt-BR': 'Jardim ao Entardecer',
+      'pt-PT': 'Jardim ao Entardecer',
+      es: 'Jardín al Atardecer',
+      en: 'Garden at Dusk',
+      it: 'Giardino al Tramonto',
+      fr: 'Jardin au Crépuscule',
+    },
+    category: 'casamento',
+    ready: true,
+    styles: ['romantico', 'floral', 'classico'],
+    description: {
+      'pt-BR': 'Envelope em papel fibroso verde-oliva com lacre dourado, capa interativa Dia e Noite em aquarela e ilustrações exclusivas em cada seção.',
+      'pt-PT': 'Envelope em papel fibroso verde-oliva com lacre dourado, capa interativa Dia e Noite em aguarela e ilustrações exclusivas em cada secção.',
+      es: 'Sobre de papel fibroso verde oliva con sello dorado, portada interactiva Día y Noche en acuarela e ilustraciones exclusivas en cada sección.',
+      en: 'Fibrous olive cotton envelope with an aged gold wax seal, interactive Day & Night watercolour cover and bespoke illustrations across every section.',
+      it: 'Busta in carta fibrosa verde oliva con sigillo dorato, copertina interattiva Giorno e Notte ad acquerello e illustrazioni esclusive per ogni sezione.',
+      fr: 'Enveloppe en papier fibreux vert olive avec sceau doré, couverture interactive Jour et Nuit à l’aquarelle et illustrations dédiées pour chaque section.',
+    },
+    ornament: 'olive',
+    frame: 'line',
+    theme: 'oliva',
+    look: {
+      countdown: 'solid-monogram',
+      sectionBands: 'clean',
+      cards: 'elevated',
+      photoFrame: 'lace',
+      rsvpStyle: 'clean',
+      footerStyle: 'scenic',
+      programStyle: 'vine',
+      titleStyle: 'embroidered',
+    },
+    sample: {
+      kicker: {
+        'pt-BR': 'Nosso casamento',
+        'pt-PT': 'O nosso casamento',
+        es: 'Nuestra boda',
+        en: 'Our wedding',
+        it: 'Il nostro matrimonio',
+        fr: 'Notre mariage',
+      },
+      names: ['Clara', 'Matheus'],
+      invitation: {
+        'pt-BR': 'Com muito amor, convidam você para celebrar o seu casamento',
+        'pt-PT': 'Com muito amor, convidam-no para celebrar o seu casamento',
+        es: 'Con mucho amor, te invitan a celebrar su boda',
+        en: 'With all their love, they invite you to celebrate their wedding',
+        it: 'Con tanto amore, vi invitano a celebrare il loro matrimonio',
+        fr: 'Avec tout leur amour, ils vous invitent à célébrer leur mariage',
+      },
+      date: '2027-09-18',
+      time: '16h',
+      place: {
+        'pt-BR': 'Villa dos Ciprestes',
+        es: 'Villa de los Cipreses',
+        en: 'Cypress Villa',
+        it: 'Villa dei Cipressi',
+        fr: 'Villa des Cyprès',
+      },
+      city: CITY,
+    },
+    art: {
+      thumb: jardimCapa,
+      opening: {
+        video: jardimVideo,
+        poster: jardimPoster,
+        last: jardimFinalDia,
+        frame: { width: 720, height: 1280, fps: 24 },
+        // nomes na área limpa acima do envelope; somem suavemente antes de a aba subir
+        label: [
+          [0, 110, 610, 120, 235, 1],
+          [18, 110, 610, 120, 235, 1],
+          [34, 110, 610, 120, 235, 0],
+        ],
+        zoom: { x: 0.36, y: 0.64, width: 719.28, height: 1278.72 },
+      },
+      dayNight: {
+        day: jardimFinalDia,
+        night: jardimFinal,
+        nightInk: '#F4F1EA',
+        dayInk: '#2F3624',
+      },
+      pieces: {
+        paper: jardimPapel,
+        countdownPaper: jardimPapelOliva,
+        linen: jardimLinho,
+        divider: jardimDivisor,
+        photoLaceFrame: jardimRenda,
+        venueIcon: jardimLocalIcone,
+        venueFrame: jardimLocalMoldura,
+        staysIcon: jardimFonte,
+        rings: jardimArco,
+        programVine: jardimRamo,
+        couple: jardimConvidados,
+        giftsFlorals: jardimFloresPresentes,
+        footerArt: jardimRodape,
+        footerArtNight: jardimRodapeNoite,
+        footerRings: jardimAliancasRodape,
       },
     },
   },

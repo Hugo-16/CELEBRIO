@@ -9,6 +9,10 @@ export const formatInvitePrice = (lang: Lang = getLang()) =>
 export const formatRsvpPrice = (lang: Lang = getLang()) =>
   formatMoney(siteConfig.pricing.rsvpPrice, siteConfig.pricing.currency, lang)
 
+/** Adicional das fotos dos convidados (config/site.ts → pricing.photosPrice). Ex.: "R$ 25,30" */
+export const formatPhotosPrice = (lang: Lang = getLang()) =>
+  formatMoney(siteConfig.pricing.photosPrice, siteConfig.pricing.currency, lang)
+
 /** Convite sob medida, criado do zero (config/site.ts → pricing.customPrice). Ex.: "R$ 298,70" */
 export const formatCustomPrice = (lang: Lang = getLang()) =>
   formatMoney(siteConfig.pricing.customPrice, siteConfig.pricing.currency, lang)
