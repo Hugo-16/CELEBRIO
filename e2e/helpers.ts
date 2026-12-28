@@ -26,6 +26,13 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   const [a, b] = opts.names ?? ['Ana', 'Bruno']
   await page.goto('#/criar?modelo=laco-cetim&evento=casamento')
 
+  // login obrigatório antes de começar a editar (se ainda não estiver logado)
+  if (page.url().includes('#/entrar') || (await page.locator('.auth__card').isVisible().catch(() => false))) {
+    await page.getByRole('textbox', { name: 'Seu e-mail' }).fill(opts.email ?? 'ana@exemplo.com')
+    await page.getByRole('button', { name: 'Receber link de acesso' }).click()
+    await expect(page).toHaveURL(/#\/criar/)
+  }
+
   const stepIs = (n: number) => expect(page.locator('.wiz__step')).toContainText(`Passo ${n} de 4`)
   // a criação tem tela própria: sem o menu do site
   await expect(page.locator('.header')).toHaveCount(0)
@@ -53,14 +60,9 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   await expect(page.getByRole('radio', { name: /Laço de Cetim/ })).toBeChecked()
   await page.getByRole('button', { name: 'Continuar' }).click()
 
-  // 4. Toques finais (opcionais), depois cria a conta
+  // 4. Toques finais (opcionais), depois salva o convite (já logado)
   await stepIs(4)
-  await page.getByRole('button', { name: 'Criar conta grátis e salvar o convite' }).click()
-
-  // Login por e-mail (no modo demonstração entra na hora)
-  await expect(page).toHaveURL(/#\/entrar/)
-  await page.getByRole('textbox', { name: 'Seu e-mail' }).fill(opts.email ?? 'ana@exemplo.com')
-  await page.getByRole('button', { name: 'Receber link de acesso' }).click()
+  await page.getByRole('button', { name: /Salvar|Criar conta/ }).click()
 
   // depois de criar, vai direto para publicar
   await expect(page).toHaveURL(/#\/painel\/[\w-]+\/pagamento/)

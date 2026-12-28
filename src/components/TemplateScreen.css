@@ -2,6 +2,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  border-radius: inherit;
+  clip-path: inset(0 round 11.5% / 5.4%);
 }
 .tscreen__in {
   width: 320px;

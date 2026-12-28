@@ -15,8 +15,10 @@
   height: 100%;
   overflow: hidden;
   border-radius: 11.5% / 5.4%;
+  clip-path: inset(0 round 11.5% / 5.4%);
   background: var(--paper);
   isolation: isolate;
+  transform: translateZ(0);
 }
 .phone__island {
   position: absolute;
