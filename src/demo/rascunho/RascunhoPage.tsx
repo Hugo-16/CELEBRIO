@@ -4,7 +4,7 @@ import type { PublicInvite } from '../../app/backend/types'
 import { InviteView } from '../../app/invite/InviteView'
 import { PhoneFrame } from '../../components/PhoneFrame'
 import { findTemplate, templates, type ArtPieces, type InviteTemplate } from '../../content/templates'
-import { dataUrl, esbocoDaAbertura, esbocoDaCapa, esbocoDaPeca, H, W } from './esbocos'
+import { dataUrl, esbocoDaAbertura, esbocoDaCapa, esbocoDaCapaDia, esbocoDaPeca, H, W } from './esbocos'
 import { PECA_IDS, PECAS, imagemPronta, listaDeFichas, listaDeSecoes, type Ficha, type ImagemId, type SecaoId } from './ficha'
 
 type Linha = { num: number; id: ImagemId; secao: SecaoId; nome: string; onde: string; formato: string; descricao: string; prompt?: string; pronta: boolean; previa: string }
@@ -15,8 +15,10 @@ function linhasDe(f: Ficha): Linha[] {
   const linhas: Omit<Linha, 'num' | 'secao'>[] = []
   const inicio = imagemPronta(f.id, 'abertura-inicio.jpg')
   const fim = imagemPronta(f.id, 'abertura-fim.jpg')
+  const fimDia = imagemPronta(f.id, 'abertura-fim-dia.jpg')
   if (a.fechado) linhas.push({ id: 'fechado', nome: 'Convite fechado', onde: 'Primeira tela, antes do toque', formato: 'Vertical 9:16', ...a.fechado, pronta: !!inicio, previa: inicio ?? dataUrl(esbocoDaAbertura(f, 0)) })
-  if (a.aberto) linhas.push({ id: 'aberto', nome: 'Convite aberto', onde: 'Fim da abertura e fundo da capa', formato: 'Vertical 9:16, na maior resolução', ...a.aberto, pronta: !!fim, previa: fim ?? dataUrl(esbocoDaCapa(f)) })
+  if (a.aberto) linhas.push({ id: 'aberto', nome: a.abertoDia ? 'Convite aberto (Noite)' : 'Convite aberto', onde: 'Fim da abertura e fundo da capa', formato: 'Vertical 9:16, na maior resolução', ...a.aberto, pronta: !!fim, previa: fim ?? dataUrl(esbocoDaCapa(f)) })
+  if (a.abertoDia) linhas.push({ id: 'aberto-dia', nome: 'Convite aberto (Dia)', onde: 'Cena de dia no botão Sol / Lua da capa', formato: 'Vertical 9:16, mesmo enquadramento do aberto', ...a.abertoDia, pronta: !!fimDia, previa: fimDia ?? dataUrl(esbocoDaCapaDia(f)) })
   for (const id of PECA_IDS) {
     const p = f.pecas[id]
     if (!p) continue
@@ -41,6 +43,7 @@ function modeloDe(chave: string, f: Ficha, linhas: Linha[]): InviteTemplate {
     if (src) pieces[PECAS[p].campo] = src
   }
   const capa = imagem('aberto') ?? dataUrl(esbocoDaCapa(f))
+  const capaDia = imagem('aberto-dia')
   const medida = imagemPronta(f.id, 'abertura-fim.jpg') ? f.abertura.zoom : undefined
   const modelo: InviteTemplate = {
     ...findTemplate('laco-cetim')!,
@@ -48,6 +51,7 @@ function modeloDe(chave: string, f: Ficha, linhas: Linha[]): InviteTemplate {
     name: f.nome,
     title: f.nome,
     ready: false,
+    look: f.look,
     art: {
       thumb: '',
       opening: {
@@ -60,6 +64,14 @@ function modeloDe(chave: string, f: Ficha, linhas: Linha[]): InviteTemplate {
         zoom: medida ?? { x: 0.36, y: 0.64, width: W * 0.999, height: H * 0.999 },
       },
       pieces,
+      ...(capaDia && {
+        dayNight: {
+          day: capaDia,
+          night: capa,
+          nightInk: f.abertura.tintaNoite ?? '#F4F1EA',
+          dayInk: f.abertura.tintaDia ?? f.cores.tinta,
+        },
+      }),
     },
   }
   templates.push(modelo)
@@ -75,6 +87,11 @@ function conviteDe(f: Ficha, modelo: InviteTemplate): PublicInvite['invite'] {
   c.venues.ceremony = { name: 'Igreja de Santa Clara', time: '16h', address: 'Rua das Flores, 120', maps: '' }
   c.venues.reception = { name: 'Casa Marfim', time: '18h', address: 'Alameda dos Ipês, 45', maps: '', enabled: true }
   c.story.text = 'Nos conhecemos numa tarde de chuva e nunca mais nos despedimos.'
+  if (f.look?.photoFrame === 'lace') {
+    c.story.photo = dataUrl(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7D0C1"/><stop offset="100%" stop-color="#A89F8D"/></linearGradient></defs><rect width="400" height="500" fill="url(#bg)"/><circle cx="165" cy="185" r="46" fill="#6E6658"/><circle cx="238" cy="198" r="42" fill="#827868"/><path d="M90 500C105 330 140 270 200 270C260 270 295 330 310 500Z" fill="#5D5649"/><text x="200" y="455" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#F4F1EA" opacity="0.88">Foto do casal</text></svg>`,
+    )
+  }
   c.stays = [{ name: 'Pousada do Vale', description: 'A dez minutos da festa.', link: '' }]
   c.faq = [{ q: 'Posso levar acompanhante?', a: 'O nome de cada convidado está no convite.' }]
   c.program.items = [
@@ -94,14 +111,22 @@ type Marca = { chave: string; num: number; x: number; y: number }
 const ALVOS: { peca: ImagemId; seletor: string; x: number; y: number }[] = [
   { peca: 'aberto', seletor: '.iv-cover__art', x: 0.13, y: 0.17 },
   { peca: 'papel', seletor: '.iv-sec:not(.iv-sec--tinted)', x: 0.94, y: 0.4 },
-  { peca: 'linho', seletor: '.iv-sec--tinted', x: 0.94, y: 0.6 },
+  { peca: 'papel-oliva', seletor: '.iv-count--solid', x: 0.92, y: 0.25 },
+  { peca: 'moldura-renda', seletor: '.iv-pic--lace', x: 0.85, y: 0.18 },
+  { peca: 'linho', seletor: '.iv-sec--tinted, .iv-rsvp--clean', x: 0.94, y: 0.6 },
   { peca: 'papel-rasgado', seletor: '.iv-sec--tinted', x: 0.2, y: 0 },
   { peca: 'papel-rasgado', seletor: '.iv-sec--tinted:not(:has(+ .iv-foot))', x: 0.2, y: 1 },
   { peca: 'divisor', seletor: '.iv-divider--art', x: 0.5, y: 0.5 },
   { peca: 'arabesco', seletor: '.iv-corner--art', x: 0.5, y: 0.5 },
   { peca: 'aliancas', seletor: '.iv-rings--art', x: 0.5, y: 0.5 },
+  { peca: 'ramo-programacao', seletor: '.iv-vine__art-wrap', x: 0.5, y: 0.5 },
+  { peca: 'icone-local', seletor: '.iv-sec-icon--venue', x: 0.5, y: 0.5 },
+  { peca: 'local-moldura', seletor: '.iv-venue-frame', x: 0.5, y: 0.5 },
+  { peca: 'icone-hospedagem', seletor: '.iv-sec-icon--stays', x: 0.5, y: 0.5 },
+  { peca: 'flores-presentes', seletor: '.iv-gifts-florals', x: 0.5, y: 0.5 },
   { peca: 'casal', seletor: '.iv-couple', x: 0.5, y: 0.5 },
   { peca: 'buque', seletor: '.iv-bouquet', x: 0.5, y: 0.5 },
+  { peca: 'rodape', seletor: '.iv-foot__scenic', x: 0.5, y: 0.65 },
 ]
 
 function Celular({ convite, secao, titulo, nota, linhas, numeros }: { convite: PublicInvite['invite']; secao: string; titulo: string; nota: string; linhas: Linha[]; numeros: boolean }) {

@@ -174,7 +174,7 @@ const dict: DeepPartial<DictApp> = {
     color: { cream: 'Crema', indigo: 'Índigo', wine: 'Vino' },
     mark: { initials: 'Iniciales', names: 'Nombres', custom: 'Otro texto', none: 'Nada' },
   },
-  palette: { creme: 'Crema', champanhe: 'Champán', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vino', marfim: 'Marfil' },
+  palette: { creme: 'Crema', champanhe: 'Champán', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vino', marfim: 'Marfil', oliva: 'Oliva' },
   fonts: { classic: 'Clásica', modern: 'Moderna', romantic: 'Romántica' },
   auth: {
     title: 'Entrar en Celebrio',
@@ -346,7 +346,10 @@ const dict: DeepPartial<DictApp> = {
     },
     footer: { media: 'Foto o vídeo de fondo (opcional)', upload: 'Subir foto o vídeo', mediaHint: 'Queda suave detrás del mensaje final. Los vídeos suenan sin audio, solo los primeros 10 s.' },
     faq: { add: 'Agregar pregunta', q: 'Pregunta', a: 'Respuesta' },
-    photos: { hint: 'El álbum se abre en la fecha del evento y se activa después de publicar.', before: 'Frase antes del día', after: 'Frase desde el día' },
+    photos: {
+      enable: 'Activar fotos de los invitados (+ {price})',
+      enableHint: 'Función adicional opcional de {price} para que los invitados suban fotos del evento.',
+      hint: 'El álbum se abre en la fecha del evento y se activa después de publicar.', before: 'Frase antes del día', after: 'Frase desde el día' },
     fullscreen: 'Abrir en pantalla completa',
     preview: 'Vista previa',
     translated: '{n} textos traducidos automáticamente.',
@@ -649,6 +652,7 @@ const dict: DeepPartial<DictApp> = {
       addKid: 'Agregar niño/a',
       transport: 'Necesito transporte',
       message: 'Deja un mensaje para los anfitriones',
+      messageWedding: 'Deja un mensaje para los novios',
       privacy: 'Tus datos solo los usan los anfitriones para organizar el evento.',
       send: 'Enviar confirmación',
       sending: 'Enviando…',

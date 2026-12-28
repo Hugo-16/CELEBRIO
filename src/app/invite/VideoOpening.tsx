@@ -44,8 +44,9 @@ function fitStage(container: HTMLElement, s: HTMLElement, o: TemplateArt['openin
  * zoom final. É montada do mesmo jeito que a abertura, então a troca é
  * invisível (mesma imagem, mesmo tamanho, mesmo desenho na tela).
  */
-export function ArtCover({ art, className }: { art: TemplateArt; className?: string }) {
+export function ArtCover({ art, scene, className }: { art: TemplateArt; scene?: 'day' | 'night'; className?: string }) {
   const o = art.opening
+  const dn = art.dayNight
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const zoom = zoomOf(o)
@@ -60,7 +61,8 @@ export function ArtCover({ art, className }: { art: TemplateArt; className?: str
   return (
     <div ref={root} className={`artcover ${className ?? ''}`} aria-hidden="true">
       <div ref={stage} className="vopen__stage" style={{ transform: `scale(${zoom.scale})`, transformOrigin: zoom.origin }}>
-        <img className="artcover__img" src={o.last} alt="" />
+        <img className="artcover__img" src={dn?.night ?? o.last} alt="" />
+        {dn && <img className={`artcover__img artcover__img--day ${scene === 'day' ? 'is-active' : ''}`} src={dn.day} alt="" />}
       </div>
     </div>
   )
@@ -93,7 +95,112 @@ function labelAt(track: TemplateArt['opening']['label'], fps: number, time: numb
  * O vídeo é 9:16 e cobre a tela (como object-fit: cover); o "palco" tem o
  * tamanho do vídeo, e tudo dentro dele usa as medidas do quadro.
  */
-export function VideoOpening({ art, label, ribbon = '', tapLabel, skipLabel, onReveal, onDone }: Props) {
+export function VideoOpening(props: Props) {
+  if (props.art.opening.mode === 'envelope') return <ArtEnvelopeOpening {...props} />
+  return <VideoOpeningPlayer {...props} />
+}
+
+/**
+ * Abertura 3D realista de envelope usando a foto real do convite fechado:
+ * 1. O lacre dourado se solta e desliza para fora da tela.
+ * 2. A aba triangular do envelope abre em 3D para cima, revelando o cartão dentro do bolso.
+ * 3. O cartão do convite desliza para fora do envelope e cresce até preencher a tela,
+ *    fundindo sem corte com a capa do convite.
+ */
+function ArtEnvelopeOpening({ art, label, tapLabel, skipLabel, onReveal, onDone }: Props) {
+  const o = art.opening
+  const root = useRef<HTMLDivElement>(null)
+  const [started, setStarted] = useState(false)
+  const doneRef = useRef(false)
+  const tl = useRef<gsap.core.Timeline | null>(null)
+
+  useEffect(() => () => { tl.current?.kill() }, [])
+
+  const finishNow = () => {
+    if (doneRef.current) return
+    doneRef.current = true
+    tl.current?.kill()
+    onReveal()
+    const el = root.current
+    if (!el || prefersReducedMotion()) {
+      onDone()
+      return
+    }
+    gsap.to(el, { opacity: 0, duration: 0.45, ease: 'power1.out', onComplete: onDone })
+  }
+
+  const start = () => {
+    if (started || doneRef.current) return
+    setStarted(true)
+    const el = root.current
+    if (!el || prefersReducedMotion()) {
+      finishNow()
+      return
+    }
+    const q = gsap.utils.selector(el)
+    tl.current = gsap
+      .timeline({
+        onComplete: () => {
+          if (doneRef.current) return
+          doneRef.current = true
+          onReveal()
+          gsap.to(el, { opacity: 0, duration: 0.5, delay: 0.15, ease: 'none', onComplete: onDone })
+        },
+      })
+      // 0) esconde dica e texto superior suavemente
+      .to(q('.vopen__hint'), { opacity: 0, duration: 0.25 }, 0)
+      .to(q('.env3d__names'), { opacity: 0, y: -12, duration: 0.5, ease: 'power2.in' }, 0.15)
+      // 1) lacre dourado se solta e sai por baixo
+      .to(q('.env3d__seal'), { scale: 1.07, duration: 0.35, ease: 'power2.out' }, 0.1)
+      .to(q('.env3d__seal'), { y: '52vh', rotation: 16, opacity: 0, duration: 0.95, ease: 'power2.in' }, 0.42)
+      // 2) aba triangular do envelope abre em 3D para cima e revela o cartão guardado dentro
+      .to(q('.env3d__flap'), { rotateX: 175, duration: 1.25, ease: 'power2.inOut' }, 0.95)
+      .to(q('.env3d__card-wrap'), { opacity: 1, duration: 0.35, ease: 'power1.out' }, 1.05)
+      .to(q('.env3d__flap'), { opacity: 0.25, duration: 0.45, ease: 'power1.out' }, 1.85)
+      // 3) cartão desliza para fora do bolso enquanto o envelope desce suavemente
+      .to(q('.env3d__card-wrap'), { y: '-26%', duration: 1.05, ease: 'power2.out' }, 1.95)
+      .to(q('.env3d__body'), { y: '38%', opacity: 0, duration: 1.0, ease: 'power2.in' }, 2.35)
+      // 4) cartão cresce suavemente até preencher 100% da tela (alinhado à capa)
+      .to(q('.env3d__full'), { opacity: 1, scale: 1, duration: 1.15, ease: 'power2.inOut' }, 2.55)
+      .to(q('.vopen__skip'), { opacity: 0, duration: 0.3, pointerEvents: 'none' }, 3.1)
+  }
+
+  return (
+    <div ref={root} className={`vopen env3d ${started ? 'is-started' : ''}`}>
+      <div className="env3d__stage">
+        {/* Fundo de mesa areia igual à foto */}
+        <div className="env3d__table" aria-hidden="true" />
+        {/* Envelope em 3 camadas: interior + cartão saindo + bolso + aba 3D + lacre */}
+        <div className="env3d__body" aria-hidden="true">
+          <div className="env3d__inside" />
+          <div className="env3d__card-slot">
+            <div className="env3d__card-wrap">
+              <img className="env3d__card-img" src={o.last} alt="" />
+            </div>
+          </div>
+          <img className="env3d__layer env3d__pocket" src={o.poster} alt="" />
+          <div className="env3d__flap-wrap">
+            <img className="env3d__layer env3d__flap" src={o.poster} alt="" />
+          </div>
+          <img className="env3d__layer env3d__seal" src={o.poster} alt="" />
+        </div>
+        {/* Capa final em tela cheia que cresce suavemente para entregar à capa real sem corte */}
+        <img className="env3d__full" src={o.last} alt="" aria-hidden="true" />
+        {label && <span className="env3d__names" aria-hidden="true">{label}</span>}
+      </div>
+      {!started && (
+        <button type="button" className="vopen__tap" onClick={start} aria-label={tapLabel}>
+          <span className="vopen__hint">{tapLabel}</span>
+        </button>
+      )}
+      <button type="button" className="vopen__skip" onClick={finishNow}>
+        {skipLabel}
+      </button>
+    </div>
+  )
+}
+
+function VideoOpeningPlayer({ art, label, ribbon = '', tapLabel, skipLabel, onReveal, onDone }: Props) {
   const o = art.opening
   const { width: FW, height: FH, fps } = o.frame
   const base = o.label[0]
@@ -187,12 +294,28 @@ export function VideoOpening({ art, label, ribbon = '', tapLabel, skipLabel, onR
         },
       })
     }
+    const fullFrame = zoom.scale < 1.05
     if (fast || prefersReducedMotion()) {
       // pulando: mostra direto o fim (a capa), sem o filme
       gsap.set(q('.vopen__hd'), { opacity: 1 })
       gsap.set(q('.vopen__label'), { opacity: 0 })
       gsap.set(stage.current, { scale: zoom.scale })
       end()
+      return
+    }
+    if (fullFrame) {
+      // vídeo já terminou em tela cheia no quadro exato da capa: revela por baixo sem saltar para HD
+      onReveal()
+      gsap.to(el, {
+        opacity: 0,
+        duration: 0.45,
+        delay: 0.05,
+        ease: 'power1.out',
+        onComplete: () => {
+          step.current = 'done'
+          onDone()
+        },
+      })
       return
     }
     tl.current = gsap

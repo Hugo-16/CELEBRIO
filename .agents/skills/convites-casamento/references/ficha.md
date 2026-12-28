@@ -10,7 +10,8 @@ Tipos completos em `src/demo/rascunho/ficha.ts`; exemplo inteiro em `modelos/exe
 | `inspiracao` | `fontes`, `aproveitar`, `naoCopiar` (listas) |
 | `cores` | `papel`, `tinta` (texto), `destaque`, `faixa`, `folha`, `flor`, `metal`, em HEX |
 | `nomes` | opcional: dois nomes de exemplo |
-| `secoes` | uma frase por seção sobre o que ela leva da inspiração; chaves em `secoes.md` (`"traje": "Casal em traço fino"`) |
+| `look` | visual próprio do modelo (evita repetir o molde do Laço de Cetim): `countdown` (`band` ou `solid-monogram` sem quadros), `sectionBands` (`torn` ou `clean`), `cards` (`flat` ou `elevated`), `photoFrame` (`classic` ou `lace`), `rsvpStyle` (`classic` ou `clean`), `footerStyle` (`dark` ou `scenic`), `programStyle` (`default` ou `vine` — ramo botânico que cresce ao rolar), `titleStyle` (`default` ou `embroidered` — fio bordado em relevo sutil) |
+| `secoes` | uma frase por seção sobre o que ela leva da inspiração; chaves em `secoes.md` (`"traje": "Convidados em aquarela editorial"`) |
 | `abertura` | ver abaixo |
 | `pecas` | só as peças que serão geradas; as que não estão aqui usam o padrão do site |
 

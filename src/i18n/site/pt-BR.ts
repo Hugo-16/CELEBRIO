@@ -50,6 +50,7 @@ const dict = {
       indigo: 'Fundo índigo com letras em creme',
       vinho: 'Fundo vinho com letras em creme',
       marfim: 'Papel marfim com laço de cetim vinho',
+      oliva: 'Papel algodão creme com verde-oliva e dourado',
     },
     hero: {
       eyebrow: 'Convites digitais para todas as celebrações',

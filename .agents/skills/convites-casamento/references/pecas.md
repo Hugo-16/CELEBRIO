@@ -15,12 +15,20 @@ O nome do arquivo é a chave: use exatamente estes. O original vai na pasta da s
 | Arquivo | Campo no modelo | Onde aparece | Formato pedido | Sem ela |
 | --- | --- | --- | --- | --- |
 | `papel` | `paper` | Fundo do convite inteiro, repetido a cada 512 px | 1:1, sem emenda | cor lisa |
-| `linho` | `linen` | Faixas: contagem, traje, fotos | 9:16 | cor lisa |
+| `papel-oliva` | `countdownPaper` | Textura de papel fibroso na contagem regressiva sólida (opcional) | 1:1, sem emenda | cor lisa |
+| `linho` | `linen` | Faixas: contagem, traje, fotos ou confirmação limpa | 9:16 | cor lisa |
+| `moldura-renda` | `photoLaceFrame` | Moldura oval de renda branca bordada sobre a foto do casal (opcional) | 4:5, centro e borda transparentes | borda em CSS |
 | `papel-rasgado` | `torn` | Beirada das faixas; a de cima é a mesma, virada | faixa 8:1, papel embaixo, transparente em cima | corte reto |
 | `divisor` | `divider` | Embaixo de cada título | faixa 4:1, transparente | lírios em traço |
 | `arabesco` | `corner` | Cantos de cima da contagem e da confirmação | 1:1, só o canto **esquerdo**, transparente | arabesco em traço |
-| `aliancas` | `rings` | Topo da programação | 3:2, transparente | alianças em traço |
-| `casal` | `couple` | Topo do traje | 4:5, transparente | sem desenho |
+| `aliancas` | `rings` | Topo da programação (pode ser arco, folhagem ou outro desenho do tema) | 3:2, transparente | alianças em traço |
+| `ramo-programacao` | `programVine` | Ramo vertical ilustrado na Programação que cresce ao rolar (com `programStyle: "vine"`) | 1:4, transparente | desenho provisório |
+| `icone-local` | `venueIcon` | Topo de Data e local (opcional, ex.: cachorrinho com flores ou gravura do tema) | 4:3, transparente | sem desenho |
+| `local-moldura` | `venueFrame` | Ilustração do local em moldura exclusiva (opcional, ex.: moldura verde-oliva) | 4:3, transparente | sem desenho |
+| `icone-hospedagem` | `staysIcon` | Topo de Hospedagem (opcional, para identidade única) | 1:1, transparente | sem desenho |
+| `flores-presentes` | `giftsFlorals` | Base do cartão de Presentes (opcional) | 4:1, transparente | sem desenho |
+| `rodape` | `footerArt` | Paisagem panorâmica em aquarela na base do Encerramento (com `footerStyle: "scenic"`) | 16:9 | cor lisa |
+| `casal` | `couple` | Topo do traje (estilo único do modelo: aquarela, gravura, etc.) | 4:5, transparente | sem desenho |
 | `casal-noivas`, `casal-noivos` | `coupleBrides`, `coupleGrooms` | Mesmo lugar, se o casal escolher | igual ao `casal`: mesmo traço, pose e tamanho | opção "Em breve" |
 | `buque` | `bouquet` | Centro da confirmação | 4:5, **fundo branco puro**, inteiro, nada cortado | envelope desenhado |
 

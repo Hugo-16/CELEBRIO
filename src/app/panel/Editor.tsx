@@ -6,14 +6,13 @@ import { TypographyEditor } from './TypographyEditor'
 import { OpeningEditor } from './OpeningEditor'
 import { ColorsEditor } from './ColorsEditor'
 import { DecorEditor } from './DecorEditor'
-import { AgeBandsEditor, LevelSelect } from './RsvpOptionsEditor'
+import { LevelSelect } from './RsvpOptionsEditor'
 import { newId } from '../rsvpOptions'
 import { InviteCard } from '../../components/InviteCard'
 import { LANGS, langInfo, useT, type Lang } from '../../i18n'
 import { paths } from '../../lib/router'
 import {
   backend,
-  DIETS,
   EXTRA_QUESTIONS,
   MOMENT_KINDS,
   type AskLevel,
@@ -28,7 +27,6 @@ import {
   type BandSurface,
   type CoupleKind,
   type ProgramStyle,
-  type Diet,
   type EventFormat,
   type FontPair,
   type Invite,
@@ -38,7 +36,7 @@ import {
 } from '../backend'
 import { GiftLinks, RsvpModeField } from '../ExternalLinks'
 import { owesRsvp } from '../rsvpAddon'
-import { formatRsvpPrice } from '../../lib/price'
+import { formatPhotosPrice, formatRsvpPrice } from '../../lib/price'
 import { InviteView } from '../invite/InviteView'
 import { translatableEntries, translateInvite } from '../translation'
 import { Area, Choice, Chips, ColorList, Field, LivePhone, Panel, Toggle } from '../ui'
@@ -196,8 +194,6 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
             <Field label={t('wizard.people.date')} type="date" value={c.date} onChange={(date) => setC({ date })} hint={t(locked ? 'editor.main.locked' : 'editor.main.dateHint')} readOnly={locked} />
             <Field label={t('wizard.places.city')} value={c.city} onChange={(city) => setC({ city })} />
           </div>
-          <Toggle label={t('wizard.people.kids')} hint={t('wizard.people.kidsHint')} checked={c.kidsAllowed} onChange={(kidsAllowed) => setC({ kidsAllowed })} />
-          {c.kidsAllowed && <AgeBandsEditor value={c.kidsAges} onChange={(kidsAges) => setC({ kidsAges })} />}
           <Choice<EventFormat>
             label={t('wizard.people.format')}
             value={c.format}
@@ -677,7 +673,12 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
               <Field label={t('editor.rsvp.thanks')} value={c.rsvp.thanks} onChange={(thanks) => setC({ rsvp: { ...c.rsvp, thanks } })} placeholder={t('invite.rsvp.thanks')} />
               <Toggle label={t('editor.rsvp.askMessage')} checked={c.rsvp.askMessage} onChange={(askMessage) => setC({ rsvp: { ...c.rsvp, askMessage } })} />
               {c.rsvp.askMessage && (
-                <Field label={t('editor.rsvp.messageLabel')} value={c.rsvp.messageLabel} onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })} placeholder={t('invite.rsvp.message')} />
+                <Field
+                  label={t('editor.rsvp.messageLabel')}
+                  value={c.rsvp.messageLabel}
+                  onChange={(messageLabel) => setC({ rsvp: { ...c.rsvp, messageLabel } })}
+                  placeholder={t(invite.category === 'casamento' ? 'invite.rsvp.messageWedding' : 'invite.rsvp.message')}
+                />
               )}
               <h4 className="ed-sub">{t('editor.rsvp.extra')}</h4>
               <p className="fld__hint">{t('editor.rsvp.extraHint')}</p>
@@ -716,13 +717,6 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
                   </>
                 )}
               />
-              <Chips<Diet>
-                label={t('editor.rsvp.diets')}
-                values={c.rsvp.diets}
-                onChange={(diets) => setC({ rsvp: { ...c.rsvp, diets } })}
-                options={DIETS.map((d) => ({ value: d, label: t(`diets.${d}`) }))}
-              />
-              <Toggle label={t('editor.rsvp.dietNotes')} checked={c.rsvp.askDietNotes} onChange={(askDietNotes) => setC({ rsvp: { ...c.rsvp, askDietNotes } })} />
             </>
           )}
         </>
@@ -749,9 +743,19 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
       key: 'photos',
       render: () => (
         <>
-          <p className="fld__hint">{t('editor.photos.hint')}</p>
-          <Field label={t('editor.photos.before')} value={c.photos.before} onChange={(before) => setC({ photos: { ...c.photos, before } })} placeholder={t('invite.photos.before')} />
-          <Field label={t('editor.photos.after')} value={c.photos.after} onChange={(after) => setC({ photos: { ...c.photos, after } })} placeholder={t('invite.photos.after')} />
+          <Toggle
+            label={t('editor.photos.enable', { price: formatPhotosPrice() })}
+            hint={t('editor.photos.enableHint', { price: formatPhotosPrice() })}
+            checked={Boolean(c.photos.enabled)}
+            onChange={(enabled) => setC({ photos: { ...c.photos, enabled } })}
+          />
+          {c.photos.enabled && (
+            <>
+              <p className="fld__hint">{t('editor.photos.hint')}</p>
+              <Field label={t('editor.photos.before')} value={c.photos.before} onChange={(before) => setC({ photos: { ...c.photos, before } })} placeholder={t('invite.photos.before')} />
+              <Field label={t('editor.photos.after')} value={c.photos.after} onChange={(after) => setC({ photos: { ...c.photos, after } })} placeholder={t('invite.photos.after')} />
+            </>
+          )}
         </>
       ),
     },

@@ -21,19 +21,24 @@ depois escolha glicínias: a capa sai de lá.
 - Laço e lacre saem de cena inteiros; não ficam pendurados. Cortina corre para fora, sem abraçadeira.
 - Nada começa sozinho: espera o toque, que também libera a música. Com "reduzir movimento", vai direto à capa.
 
-## Técnica A: vídeo (a do Laço de Cetim)
-1. Com `fechado` e `aberto` aprovados, gere o vídeo (prompt em `prompts.md`) e salve em `modelos/<id>/originais/abertura/abertura.mp4`.
-   Se ficar confuso, faça em duas partes: `fechado` → `fechado-sem-fecho` → `aberto`, e junte com ffmpeg.
-2. `python3 .agents/skills/convites-casamento/scripts/abertura.py <id> preparar`
-   grava `abertura.mp4`, `abertura-inicio.jpg` e `abertura-fim.jpg`, e mede se a imagem final casa com o vídeo.
-3. `python3 .../abertura.py <id> medir` cria uma folha de quadros numerados com régua em pixels do vídeo (720x1280).
+## Técnica A: vídeo (a do Laço de Cetim e do Jardim ao Entardecer)
+1. **Sempre gerar em Retrato 9:16 no Google Flow:** o chat comum do Gemini força vídeos horizontais (16:9), o que achata e duplica o cartão. Use o **Google Flow** em modo *Frames to Video* com proporção **9:16 (Portrait)** selecionada antes de gerar.
+2. **Garantir respiro no topo e alinhamento pixel a pixel ANTES de gerar o vídeo (evita deformações e encolhimento):**
+   - Em aberturas de **envelope**, posicione o envelope fechado **mais para baixo na tela** (deixando pelo menos **30% a 35% de margem limpa no topo**) para que a aba triangular aberta caiba folgada sem nunca encostar na borda superior.
+   - Meça em pixels a largura, altura e a linha da dobra do envelope no primeiro e no último quadro: **os dois devem ter exatamente o mesmo tamanho e posição**. Qualquer diferença de altura faz o Veo encolher o envelope no meio do vídeo.
+3. **Dividir em 2 clipes curtos usando o último quadro real do Clipe 1 (emenda 100% invisível):**
+   - **Clipe 1:** `fechado` → envelope aberto (lacre sai + aba abre reta). Se o cartão no final inventar outro desenho, **corte o Clipe 1 exatamente no segundo em que a aba terminou de abrir** (com `ffmpeg`) e extraia esse último quadro real (`clipe1-corte.png`).
+   - **Clipe 2:** use `clipe1-corte.png` como **primeiro quadro** e a capa final (`aberto` ou `aberto-dia`) como **último quadro**. No prompt, reforce que a aba **já está aberta e parada**, que o cartão desliza **sempre por trás do bolso em V** (sem atravessar a frente) e só dá zoom depois que o envelope sair por baixo.
+   - Emende os dois clipes com `ffmpeg` usando uma micro-fusão (`xfade` de ~0,14s) e **termine o vídeo com um crossfade suave (~0,6s) direto para a imagem HD final da capa** (`abertura-fim.jpg` ou `abertura-fim-dia.jpg`): isso elimina qualquer micro-desvio de enquadramento do Veo e garante transição **matematicamente zero-pulo (0 pixels)** tanto do vídeo para a capa quanto entre Dia e Noite!
+4. **Capas Dia / Noite:** comece sempre no modo padrão definido (ex.: **Dia**) sem depender do relógio do aparelho, evitando delay na abertura — o convidado alterna no botão Sol/Lua quando quiser.
+5. `python3 .agents/skills/convites-casamento/scripts/abertura.py <id> preparar` (ou `ffmpeg` no Windows) grava `abertura.mp4`, `abertura-inicio.jpg` e `abertura-fim.jpg`, e mede se a imagem final casa com o vídeo.
+6. `python3 .../abertura.py <id> medir` cria uma folha de quadros numerados com régua em pixels do vídeo (720x1280).
    Refaça com `medir 130 180 4` no trecho em que o cartão se mexe. Dela saem duas medidas:
    - **`label`**: onde os nomes ficam em cada quadro, `[quadro, esquerda, direita, topo, base, opacidade]`. Repita a caixa enquanto
      estiver parada, ponha uma linha a cada 4 a 8 quadros quando mexer, e leve a opacidade a 0 antes de o papel virar.
      Sem cartão na arte, escolha uma área lisa.
-   - **`zoom`**: o retângulo 9:16 do último quadro que vira a capa: só o interior do convite, sem as portas.
-     `height = width * 16 / 9`. Copie também para `abertura.zoom` na ficha e veja a capa no rascunho.
-4. Cor do laço trocável (`ribbon`): só se o fecho for a única coisa daquela cor em cena. O código atual separa **vermelhos**;
+   - **`zoom`**: o retângulo 9:16 do último quadro que vira a capa. Quando o próprio vídeo já faz o zoom até preencher 100% da tela, use `{ x: 0.36, y: 0.64, width: 719.28, height: 1278.72 }` (o `VideoOpening` faz a troca invisível imediata sem zoom duplo).
+7. Cor do laço trocável (`ribbon`): só se o fecho for a única coisa daquela cor em cena. O código atual separa **vermelhos**;
    outra cor exige adaptar `ribbonTint.ts`. Sem isso, não ponha `ribbon`.
 
 ## Técnica B: código

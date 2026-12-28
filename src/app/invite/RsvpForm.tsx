@@ -3,7 +3,6 @@ import { formatDate, useT, type Lang } from '../../i18n'
 import { paths } from '../../lib/router'
 import { rich } from '../../components/legal/rich'
 import type { AskLevel, ExtraAnswers, ExtraQuestion, Guest, PersonAnswer, PublicInvite, RsvpResponse } from '../backend/types'
-import { ageBandsOf } from '../rsvpOptions'
 import type { InviteViewMode } from './InviteView'
 
 type Props = {
@@ -41,23 +40,17 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   const [nudged, setNudged] = useState(false)
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>(guest?.response ? 'sent' : 'idle')
   const [editing, setEditing] = useState(!guest?.response)
-  const [healthConsent, setHealthConsent] = useState(Boolean(guest?.response?.healthConsentAt))
 
   if (!sample && !guest && !invite.openLink) {
     return <p className="iv-note">{t('invite.rsvp.needLink')}</p>
   }
 
   const label = guest?.label || (sample ? t('invite.rsvp.sampleFamily') : '')
-  const kidsOk = c.kidsAllowed && (sample || open || guest?.kids)
   const update = (i: number, patch: Partial<PersonAnswer>) => setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)))
-  // restrições alimentares e observações podem revelar dados de saúde: pedem autorização destacada
-  const hasHealthInfo = people.some((p) => p.attending && (p.diets.length > 0 || p.notes.trim()))
-  const needsConsent = hasHealthInfo && !healthConsent
   // linhas com nome já escrito pelos anfitriões; as demais (acompanhante,
-  // crianças, link aberto) são opcionais e podem ficar em branco
+  // link aberto) são opcionais e podem ficar em branco
   const fixed = sample ? 2 : open ? 0 : (guest?.people.length ?? 0)
   const isBlank = (p: PersonAnswer) => !p.name.trim() && p.attending === null
-  const bands = ageBandsOf(c)
   const menu = c.rsvp.menu.filter((m) => m.name.trim() && m.options.some((o) => o.trim()))
   // perguntas extras só fazem sentido para quem vai
   const anyoneGoing = people.some((p) => p.attending)
@@ -71,7 +64,6 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   const valid =
     people.some((p) => p.name.trim() && p.attending !== null) &&
     people.every((p, i) => (i >= fixed && isBlank(p)) || (p.name.trim() && p.attending !== null)) &&
-    !needsConsent &&
     !missing('required')
   const insisting = nudged && missing('insist')
 
@@ -110,7 +102,6 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
           message,
           transport: cleanAnswers().transport === 'yes',
           answers: cleanAnswers(),
-          ...(hasHealthInfo ? { healthConsentAt: guest?.response?.healthConsentAt ?? new Date().toISOString() } : {}),
         },
         open ? people.map((p) => p.name).join(', ') : undefined,
       )
@@ -174,21 +165,8 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
               {t('invite.rsvp.no')}
             </button>
           </div>
-          {p.attending && (
+          {p.attending && menu.length > 0 && (
             <div className="iv-person__more">
-              {p.kid && (
-                <label className="iv-field">
-                  <span>{t('invite.rsvp.age')}</span>
-                  <select className="iv-input" value={p.ageBand} onChange={(e) => update(i, { ageBand: e.target.value })}>
-                    <option value="">—</option>
-                    {bands.map((b) => (
-                      <option key={b} value={b}>
-                        {t('invite.rsvp.years', { band: b })}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
               {menu.map((m) => (
                 <label key={m.id} className="iv-field">
                   <span>{m.name}</span>
@@ -204,46 +182,16 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
                   </select>
                 </label>
               ))}
-              {!!c.rsvp.diets.length && (
-                <div className="iv-diets">
-                  <span>{t('invite.rsvp.diets')}</span>
-                  {c.rsvp.diets.map((d) => (
-                    <label key={d} className="iv-check">
-                      <input
-                        type="checkbox"
-                        checked={p.diets.includes(d)}
-                        onChange={(e) => update(i, { diets: e.target.checked ? [...p.diets, d] : p.diets.filter((x) => x !== d) })}
-                      />
-                      {t(`diets.${d}`)}
-                    </label>
-                  ))}
-                </div>
-              )}
-              {c.rsvp.askDietNotes && (
-                <input
-                  className="iv-input"
-                  placeholder={t('invite.rsvp.dietNotes')}
-                  value={p.notes}
-                  onChange={(e) => update(i, { notes: e.target.value })}
-                />
-              )}
             </div>
           )}
         </fieldset>
       ))}
 
-      {(open || kidsOk) && (
+      {open && (
         <div className="iv-form__add">
-          {open && (
-            <button type="button" className="iv-link" onClick={() => setPeople((ps) => [...ps, blank()])}>
-              + {t('invite.rsvp.addPerson')}
-            </button>
-          )}
-          {kidsOk && (
-            <button type="button" className="iv-link" onClick={() => setPeople((ps) => [...ps, blank('', true)])}>
-              + {t('invite.rsvp.addKid')}
-            </button>
-          )}
+          <button type="button" className="iv-link" onClick={() => setPeople((ps) => [...ps, blank()])}>
+            + {t('invite.rsvp.addPerson')}
+          </button>
         </div>
       )}
 
@@ -261,18 +209,10 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
 
       {c.rsvp.askMessage && (
         <label className="iv-field">
-          <span>{L('rsvp.messageLabel', c.rsvp.messageLabel) || t('invite.rsvp.message')}</span>
+          <span>{L('rsvp.messageLabel', c.rsvp.messageLabel) || t(invite.category === 'casamento' ? 'invite.rsvp.messageWedding' : 'invite.rsvp.message')}</span>
           <textarea className="iv-input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
         </label>
       )}
-
-      {hasHealthInfo && (
-        <label className="iv-check iv-form__consent">
-          <input type="checkbox" checked={healthConsent} onChange={(e) => setHealthConsent(e.target.checked)} />
-          {t('legal.rsvp.health')}
-        </label>
-      )}
-      {needsConsent && <p className="iv-note">{t('legal.rsvp.healthNeeded')}</p>}
 
       <p className="iv-form__privacy">
         {rich(t('legal.rsvp.privacy'), {

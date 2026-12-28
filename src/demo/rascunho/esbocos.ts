@@ -71,6 +71,9 @@ const rasgo = (y: number) => {
 const DESENHOS: Record<string, Desenho> = {
   // fundos
   papel: (c) => svg(1024, 1024, `${grao('g', '.035', 0.16)}<rect width="1024" height="1024" fill="${c.papel}"/><rect width="1024" height="1024" filter="url(#g)"/>`),
+  'papel-oliva': (c) => svg(1024, 1024, `${grao('go', '.045', 0.22)}<rect width="1024" height="1024" fill="${c.destaque}"/><rect width="1024" height="1024" filter="url(#go)"/>`),
+  'moldura-renda': (c) =>
+    svg(600, 750, `<ellipse cx="300" cy="375" rx="265" ry="330" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-dasharray="14 10"/><ellipse cx="300" cy="375" rx="250" ry="315" fill="none" stroke="#FFFFFF" stroke-width="14"/><ellipse cx="300" cy="375" rx="242" ry="307" fill="none" stroke="${c.metal}" stroke-opacity=".4" stroke-width="3"/>`),
   linho: (c) =>
     svg(720, 1280, `<defs><pattern id="t" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 2h8M0 6h8M2 0v8M6 0v8" stroke="#000" stroke-opacity=".09" stroke-width="1.4"/></pattern></defs><rect width="720" height="1280" fill="${c.faixa}"/><rect width="720" height="1280" fill="url(#t)"/>`),
   seda: (c) =>
@@ -95,19 +98,45 @@ const DESENHOS: Record<string, Desenho> = {
   buque: (c) =>
     svg(600, 700, `<rect width="600" height="700" fill="#fff"/>${ramo(300, 330, 270, -140, c.folha, 7)}${ramo(300, 330, 270, -40, c.folha, 7)}${ramo(300, 330, 290, -90, c.folha, 7)}<path d="M300 380L255 640M300 380L300 660M300 380L345 640" stroke="${c.folha}" stroke-width="9"/>${flor(210, 270, 88, c.flor, c.metal)}${flor(392, 270, 88, c.flor, c.metal)}${flor(300, 190, 84, c.flor, c.metal)}${flor(300, 330, 98, c.flor, c.metal)}${laco(300, 470, 0.5, c.destaque)}`),
   lacre: (c) => svg(600, 600, `<rect width="600" height="600" fill="#fff"/>${lacre(300, 300, 190, c.destaque)}`),
+  'icone-local': (c) =>
+    svg(800, 600, `<g fill="none" stroke="${c.destaque}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M180 480V290a220 220 0 0 1 440 0v190"/><path d="M235 480V310a165 165 0 0 1 330 0v170" stroke-opacity=".55"/><path d="M130 480H670"/><path d="M320 480V365a80 80 0 0 1 160 0v115" fill="${c.faixa}" fill-opacity=".45"/></g>${ramo(165, 315, 160, -72, c.folha, 5)}${ramo(635, 315, 160, -108, c.folha, 5)}`),
+  'icone-hospedagem': (c) =>
+    svg(500, 500, `<g fill="none" stroke="${c.destaque}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M110 390H390"/><path d="M150 390C150 345 350 345 350 390" fill="${c.faixa}" fill-opacity=".5"/><path d="M250 355V200"/><path d="M180 270C180 298 320 298 320 270Z" fill="${c.faixa}" fill-opacity=".45"/><path d="M250 185C210 155 185 190 190 230"/><path d="M250 185C290 155 315 190 310 230"/><path d="M250 185V130" stroke="${c.metal}"/></g>`),
+  'flores-presentes': (c) =>
+    svg(1200, 300, ramo(550, 185, 430, 174, c.folha, 6) + ramo(650, 185, 430, 6, c.folha, 6) + flor(470, 168, 56, c.flor, c.metal) + flor(730, 168, 56, c.flor, c.metal) + flor(600, 150, 74, c.flor, c.metal)),
+  'convidados-aquarela': (c) =>
+    svg(720, 760, `<g opacity=".92"><path d="M115 690C125 480 145 360 195 315C245 360 265 480 275 690Z" fill="${c.folha}" fill-opacity=".68" stroke="${c.tinta}" stroke-width="4"/><circle cx="195" cy="235" r="38" fill="${c.faixa}" stroke="${c.tinta}" stroke-width="4"/><path d="M285 690L300 325C340 305 390 305 425 325L440 690H372L362 495L352 690Z" fill="${c.tinta}" fill-opacity=".86"/><circle cx="362" cy="225" r="40" fill="${c.faixa}" stroke="${c.tinta}" stroke-width="4"/><path d="M465 690C478 475 502 355 548 318C595 355 615 475 628 690Z" fill="${c.metal}" fill-opacity=".65" stroke="${c.tinta}" stroke-width="4"/><circle cx="548" cy="238" r="36" fill="${c.faixa}" stroke="${c.tinta}" stroke-width="4"/></g>`),
+  'cachorrinho-flores': (c) =>
+    svg(720, 560, `<g stroke="${c.tinta}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="360" cy="400" rx="115" ry="95" fill="#E3C492"/><circle cx="360" cy="235" r="92" fill="#E8CA98"/><path d="M275 200C235 235 230 305 262 325C285 335 295 290 295 255Z" fill="#C9A26B"/><path d="M445 200C485 235 490 305 458 325C435 335 425 290 425 255Z" fill="#C9A26B"/><circle cx="328" cy="220" r="9" fill="${c.tinta}"/><circle cx="392" cy="220" r="9" fill="${c.tinta}"/><ellipse cx="360" cy="255" rx="16" ry="11" fill="${c.tinta}"/><path d="M342 276Q360 294 378 276" fill="none"/></g>${ramo(250, 315, 220, -4, c.folha, 5)}${flor(310, 305, 34, c.flor, c.metal)}${flor(410, 305, 32, c.flor, c.metal)}`),
+  'local-moldura-oliva': (c) =>
+    svg(800, 620, `<rect x="28" y="28" width="744" height="564" rx="28" fill="${c.destaque}" stroke="${c.tinta}" stroke-width="6"/><rect x="52" y="52" width="696" height="516" rx="18" fill="none" stroke="${c.metal}" stroke-width="4" stroke-dasharray="10 6"/><rect x="76" y="76" width="648" height="468" rx="12" fill="${c.papel}"/><path d="M76 435Q260 390 400 412T724 428V544H76Z" fill="${c.folha}" fill-opacity=".42"/><g fill="#E3D9C5" stroke="${c.tinta}" stroke-opacity=".45" stroke-width="3"><rect x="235" y="250" width="330" height="190" rx="4"/><path d="M215 250L400 175L585 250Z" fill="#D5C8B0"/><path d="M350 440V345a50 50 0 0 1 100 0V440Z" fill="${c.destaque}" fill-opacity=".35"/></g><path d="M145 450Q162 245 178 450Z" fill="${c.destaque}"/><path d="M620 450Q638 250 656 450Z" fill="${c.destaque}"/>`),
+  'arco-programacao': (c) =>
+    svg(800, 480, `<g fill="none" stroke="${c.destaque}" stroke-width="6" stroke-linecap="round"><path d="M250 430V245a150 150 0 0 1 300 0V430"/><path d="M285 430V255a115 115 0 0 1 230 0V430" stroke-opacity=".5"/><path d="M190 430H610"/></g>${ramo(135, 360, 175, -62, c.folha, 6)}${ramo(665, 360, 175, -118, c.folha, 6)}${flor(400, 95, 34, c.flor, c.metal)}`),
+  'paisagem-rodape': (c) =>
+    svg(1200, 520, `<defs><linearGradient id="fFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c.papel}" stop-opacity="0"/><stop offset="45%" stop-color="${c.folha}" stop-opacity=".18"/><stop offset="100%" stop-color="${c.destaque}" stop-opacity=".42"/></linearGradient></defs><rect width="1200" height="520" fill="url(#fFade)"/><path d="M0 320Q260 220 560 290T1200 265V520H0Z" fill="${c.folha}" fill-opacity=".34"/><path d="M0 390Q340 315 680 375T1200 355V520H0Z" fill="${c.destaque}" fill-opacity=".46"/><path d="M120 460Q142 195 164 460Z" fill="${c.destaque}" fill-opacity=".72"/><path d="M185 470Q202 255 218 470Z" fill="${c.folha}" fill-opacity=".7"/><path d="M975 465Q998 205 1022 465Z" fill="${c.destaque}" fill-opacity=".72"/><path d="M1045 475Q1062 265 1080 475Z" fill="${c.folha}" fill-opacity=".7"/>`),
+  'ramo-programacao': (c) =>
+    svg(240, 960, `<path d="M120 24C148 210 92 410 120 600C146 760 98 860 120 936" fill="none" stroke="${c.destaque}" stroke-width="6" stroke-linecap="round"/>${ramo(120, 150, 96, -145, c.folha, 3)}${ramo(120, 210, 92, -35, c.folha, 3)}${ramo(120, 440, 102, -142, c.folha, 3)}${ramo(120, 500, 96, -38, c.folha, 3)}${ramo(120, 740, 100, -145, c.folha, 3)}${ramo(120, 800, 96, -35, c.folha, 3)}${flor(120, 175, 22, c.flor, c.metal)}${flor(120, 470, 22, c.flor, c.metal)}${flor(120, 770, 22, c.flor, c.metal)}`),
 }
 
 const PADRAO: Record<PecaId, string> = {
   papel: 'papel',
+  'papel-oliva': 'papel-oliva',
   linho: 'linho',
+  'moldura-renda': 'moldura-renda',
   'papel-rasgado': 'papel-rasgado',
   divisor: 'flores',
   arabesco: 'arabesco',
   aliancas: 'aliancas',
+  'ramo-programacao': 'ramo-programacao',
+  'icone-local': 'icone-local',
+  'local-moldura': 'local-moldura-oliva',
+  'icone-hospedagem': 'icone-hospedagem',
+  'flores-presentes': 'flores-presentes',
   casal: 'casal',
   'casal-noivas': 'casal',
   'casal-noivos': 'casal',
   buque: 'buque',
+  rodape: 'paisagem-rodape',
 }
 
 export function esbocoDaPeca(ficha: Ficha, id: PecaId): string {
@@ -132,6 +161,12 @@ export function esbocoDaCapa(ficha: Ficha): string {
   }
   const cantos = (aberto?.cantos ?? ['sup-esq', 'sup-dir', 'inf-esq', 'inf-dir']).map((k) => `<g transform="${gira[k]}">${arranjo(c, 0.92)}</g>`).join('')
   return svg(W, H, `${grao('gc', '.035', 0.14)}<rect width="${W}" height="${H}" fill="${c.papel}"/><rect width="${W}" height="${H}" filter="url(#gc)"/><rect x="26" y="26" width="${W - 52}" height="${H - 52}" fill="none" stroke="${c.metal}" stroke-opacity=".6" stroke-width="2.5"/>${cantos}`)
+}
+
+export function esbocoDaCapaDia(ficha: Ficha): string {
+  const abertoDia = ficha.abertura.abertoDia
+  if (abertoDia?.svg) return abertoDia.svg
+  return esbocoDaCapa(ficha)
 }
 
 /* ---------- abertura, no andamento p (0 = fechado, 1 = capa) ---------- */

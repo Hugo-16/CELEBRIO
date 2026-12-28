@@ -172,7 +172,7 @@ const dict = {
     color: { cream: 'Creme', indigo: 'Índigo', wine: 'Vinho' },
     mark: { initials: 'Iniciais', names: 'Nomes', custom: 'Outro texto', none: 'Nada' },
   },
-  palette: { creme: 'Creme', champanhe: 'Champanhe', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vinho', marfim: 'Marfim' },
+  palette: { creme: 'Creme', champanhe: 'Champanhe', porcelana: 'Porcelana', indigo: 'Índigo', vinho: 'Vinho', marfim: 'Marfim', oliva: 'Oliva' },
   fonts: { classic: 'Clássica', modern: 'Moderna', romantic: 'Romântica' },
   auth: {
     title: 'Entrar na Celebrio',
@@ -344,7 +344,10 @@ const dict = {
     },
     footer: { media: 'Foto ou vídeo de fundo (opcional)', upload: 'Enviar foto ou vídeo', mediaHint: 'Fica suave atrás da mensagem final. Vídeos tocam sem som, só os primeiros 10 s.' },
     faq: { add: 'Adicionar pergunta', q: 'Pergunta', a: 'Resposta' },
-    photos: { hint: 'O álbum abre na data do evento e fica ativo depois de publicar.', before: 'Frase antes do dia', after: 'Frase a partir do dia' },
+    photos: {
+      enable: 'Ativar fotos dos convidados (+ {price})',
+      enableHint: 'Recurso adicional opcional de {price} para os convidados enviarem fotos do evento.',
+      hint: 'O álbum abre na data do evento e fica ativo depois de publicar.', before: 'Frase antes do dia', after: 'Frase a partir do dia' },
     fullscreen: 'Abrir em tela cheia',
     preview: 'Prévia',
     translated: '{n} textos traduzidos automaticamente.',
@@ -647,6 +650,7 @@ const dict = {
       addKid: 'Adicionar criança',
       transport: 'Preciso de transporte',
       message: 'Deixe uma mensagem para os anfitriões',
+      messageWedding: 'Deixe uma mensagem para os noivos',
       privacy: 'Seus dados são usados só pelos anfitriões para organizar o evento.',
       send: 'Enviar confirmação',
       sending: 'Enviando…',

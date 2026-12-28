@@ -43,9 +43,10 @@ Seamless tileable texture, square 1:1. Flat close-up of [paper, HEX], very subtl
 Flat textile scan, vertical 9:16, of [fabric, HEX], visible soft weave, laid perfectly flat, fills the whole frame, even light, no wrinkles, no shadows. No text, no watermark.
 ```
 
-**vídeo da abertura** (Veo, no Gemini ou no Flow, com `fechado` como primeiro quadro e `aberto` como último, se a tela permitir)
+**vídeo da abertura** (Veo no **Google Flow** em modo **9:16 Retrato / Portrait** com `First Frame` e `Last Frame`)
+- **Cuidados obrigatórios no prompt de envelope:** deixe explícito que o corpo do envelope fica 100% fixo sem tremer nem encolher (`stays completely fixed in exact size and position, never shrinking, never trembling`), que a ponta da aba passa **por cima** do bolso (`rests clearly ON TOP OF the lower pocket seam`), que a aba abre reta como cartão grosso (`rigid cardstock flap, zero curling or bending at the tip`), e no Clipe 2 que a aba **já está aberta** e o cartão desliza **por trás** do bolso em V (`stays strictly BEHIND the front V-shaped pocket, never clipping through`) antes do zoom final.
 ```
-Use the first image as the first frame and the second image as the last frame. Locked camera, no zoom, no cuts. [What loosens and how it leaves the frame], then [what opens, on which hinge], with real weight and soft moving shadows, revealing the inner card exactly as in the last frame. Calm, elegant, continuous movement. No new objects, no hands, no text.
+Use the first image as the first frame and the second image as the last frame. Vertical 9:16 portrait video, completely locked top-down camera, zero camera shake, no cuts. [What loosens and how it leaves the frame], then [what opens, rigid and straight on its hinge], with real paper weight and soft moving shadows, revealing the inner card cleanly as in the last frame. Calm, elegant, continuous movement. No new objects, no hands, no text, no morphing, no sound.
 ```
 
 ## Conferir cada imagem antes de seguir

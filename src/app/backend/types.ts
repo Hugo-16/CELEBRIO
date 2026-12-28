@@ -159,7 +159,7 @@ export type InviteContent = {
   }
   kidsAges: { preset: AgePreset; custom: string[] }
   faq: { q: string; a: string }[]
-  photos: { before: string; after: string }
+  photos: { enabled?: boolean; before: string; after: string }
   /** media = foto ou vídeo suave atrás do rodapé */
   footer: { message: string; contact: string; media: string }
 }
