@@ -6,7 +6,7 @@ import { InviteCard } from '../../components/InviteCard'
 import { LANGS, useLang, useT, type Lang } from '../../i18n'
 import { paths, navigate } from '../../lib/router'
 import { FUNNEL, once, track } from '../../lib/analytics'
-import { backend, isDemo, type EventFormat, type FontPair, type InviteContent } from '../backend'
+import { backend, isDemo, MUSIC_ICONS, type EventFormat, type FontPair, type InviteContent, type MusicIcon } from '../backend'
 import { clearDraft, loadDraft, newDraft, saveDraft, type Draft } from '../draft'
 import { useSession } from '../session'
 import { InviteView } from '../invite/InviteView'
@@ -17,7 +17,7 @@ import { Flag } from '../../components/LanguageSwitcher'
 import { INVITE_TRANSLATION } from '../../config/site'
 import { Logo } from '../../components/Logo'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
-import { TypographyEditor } from '../panel/TypographyEditor'
+import { HexColor, TypographyEditor } from '../panel/TypographyEditor'
 import { OpeningEditor } from '../panel/OpeningEditor'
 import { ColorsEditor } from '../panel/ColorsEditor'
 import { refreshMyInvites } from '../myInvites'
@@ -527,6 +527,20 @@ export function Wizard({ template, category }: { template?: string; category?: s
                 )}
                 <p className="fld__hint">{t('editor.music.hint', { mb: musicMb })}</p>
                 <Toggle label={t('editor.music.loop')} hint={t('editor.music.loopHint')} checked={c.music.loop} onChange={(loop) => setC({ music: { ...c.music, loop } })} />
+                <Choice<MusicIcon>
+                  label="Ícone do botão de música"
+                  value={c.music.icon || 'clef'}
+                  onChange={(icon) => setC({ music: { ...c.music, icon } })}
+                  columns={3}
+                  options={MUSIC_ICONS.map((v) => ({
+                    value: v,
+                    label: v === 'clef' ? 'Clave de sol' : v === 'note' ? 'Nota musical' : v === 'vinyl' ? 'Disco de vinil' : v === 'waves' ? 'Ondas sonoras' : 'Coração',
+                  }))}
+                />
+                <div className="wiz__row">
+                  <HexColor label="Cor do fundo da música" value={c.music.bgColor ?? ''} fallback="#f5f1ea" onChange={(bgColor) => setC({ music: { ...c.music, bgColor } })} />
+                  <HexColor label="Cor do ícone da música" value={c.music.iconColor ?? ''} fallback="#742428" onChange={(iconColor) => setC({ music: { ...c.music, iconColor } })} />
+                </div>
                 <p className="wiz__tip">{t('wizard.music.tip')}</p>
               </Panel>
               <Panel title={t('wizard.extras.more')} onToggle={extra('detalhes')}>

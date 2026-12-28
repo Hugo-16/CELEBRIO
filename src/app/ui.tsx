@@ -1,6 +1,7 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { PhoneFrame } from '../components/PhoneFrame'
 import { DateInput, TimeInput } from './pickers'
+import { ColorPicker } from './panel/ColorPicker'
 import './app.css'
 
 /** Peças de formulário compartilhadas pelo assistente e pelo painel */
@@ -177,25 +178,75 @@ export function LivePhone({ children, footer }: { children: ReactNode; footer?: 
   )
 }
 
+const DRESS_PRESETS = [
+  { label: 'Oliva', hex: '#6e7b5b' },
+  { label: 'Terracota', hex: '#b5674b' },
+  { label: 'Champanhe', hex: '#d8c3a5' },
+  { label: 'Azul marinho', hex: '#223354' },
+  { label: 'Rosa seco', hex: '#c89598' },
+  { label: 'Lavanda', hex: '#a991c6' },
+  { label: 'Dourado', hex: '#b69553' },
+  { label: 'Marsala', hex: '#742428' },
+]
+
 export function ColorList({ label, colors, onChange, hint, max = 7 }: { label: string; colors: string[]; onChange: (c: string[]) => void; hint?: string; max?: number }) {
+  const [editing, setEditing] = useState<number | null>(null)
+  const active = editing !== null && editing < colors.length ? editing : null
   return (
     <div className="fld">
       <span className="fld__label">{label}</span>
       <div className="colors">
         {colors.map((c, i) => (
-          <span key={i} className="colors__item">
-            <input type="color" value={c} onChange={(e) => onChange(colors.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`${label} ${i + 1}`} />
-            <button type="button" onClick={() => onChange(colors.filter((_, j) => j !== i))} aria-label="×">
+          <span key={i} className={`colors__item ${active === i ? 'is-on' : ''}`}>
+            <button
+              type="button"
+              className="colors__dot"
+              style={{ background: c }}
+              aria-label={`${label} ${i + 1}`}
+              aria-expanded={active === i}
+              onClick={() => setEditing(active === i ? null : i)}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                onChange(colors.filter((_, j) => j !== i))
+                if (active === i) setEditing(null)
+              }}
+              aria-label="×"
+            >
               ×
             </button>
           </span>
         ))}
         {colors.length < max && (
-          <button type="button" className="chip" onClick={() => onChange([...colors, '#b09060'])}>
-            +
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              const next = [...colors, '#b69553']
+              onChange(next)
+              setEditing(next.length - 1)
+            }}
+          >
+            + Cor livre
           </button>
         )}
       </div>
+      {colors.length < max && (
+        <div className="chips__row" style={{ marginTop: '0.4rem' }}>
+          {DRESS_PRESETS.filter((p) => !colors.includes(p.hex)).map((p) => (
+            <button key={p.hex} type="button" className="chip" onClick={() => onChange([...colors, p.hex])}>
+              <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: p.hex, marginRight: 6, verticalAlign: 'middle' }} aria-hidden="true" />
+              {p.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {active !== null && (
+        <div className="ed-color__pop">
+          <ColorPicker value={colors[active]} onChange={(hex) => onChange(colors.map((x, j) => (j === active ? hex : x)))} onDone={() => setEditing(null)} />
+        </div>
+      )}
       {hint && <p className="fld__hint">{hint}</p>}
     </div>
   )

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { findTemplate, readyTemplates, templatesByCategory, themes, type ThemeName, templateTitle } from '../../content/templates'
 import { eventCategories } from '../../content/events'
 import { MUSIC_ACCEPT } from '../backend/audio'
-import { TypographyEditor } from './TypographyEditor'
+import { HexColor, TypographyEditor } from './TypographyEditor'
 import { OpeningEditor } from './OpeningEditor'
 import { ColorsEditor } from './ColorsEditor'
 import { DecorEditor } from './DecorEditor'
@@ -15,6 +15,8 @@ import {
   backend,
   EXTRA_QUESTIONS,
   MOMENT_KINDS,
+  MUSIC_ICONS,
+  type MusicIcon,
   type AskLevel,
   PROGRAM_STYLES,
   PAPER_FINISHES,
@@ -235,6 +237,20 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           </div>
           <p className="fld__hint">{t('editor.music.hint', { mb: musicMb })}</p>
           <Toggle label={t('editor.music.loop')} hint={t('editor.music.loopHint')} checked={c.music.loop} onChange={(loop) => setC({ music: { ...c.music, loop } })} />
+          <Choice<MusicIcon>
+            label="Ícone do botão de música"
+            value={c.music.icon || 'clef'}
+            onChange={(icon) => setC({ music: { ...c.music, icon } })}
+            columns={3}
+            options={MUSIC_ICONS.map((v) => ({
+              value: v,
+              label: v === 'clef' ? 'Clave de sol' : v === 'note' ? 'Nota musical' : v === 'vinyl' ? 'Disco de vinil' : v === 'waves' ? 'Ondas sonoras' : 'Coração',
+            }))}
+          />
+          <div className="wiz__row">
+            <HexColor label="Cor do fundo da música" value={c.music.bgColor ?? ''} fallback="#f5f1ea" onChange={(bgColor) => setC({ music: { ...c.music, bgColor } })} />
+            <HexColor label="Cor do ícone da música" value={c.music.iconColor ?? ''} fallback="#742428" onChange={(iconColor) => setC({ music: { ...c.music, iconColor } })} />
+          </div>
         </div>
       ),
     },
