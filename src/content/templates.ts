@@ -30,6 +30,7 @@ import lacoCasalCrespoCacheada from '../assets/convites/laco-cetim/pecas/casal-c
 import lacoCasalCrespoLisa from '../assets/convites/laco-cetim/pecas/casal-crespo-lisa.webp'
 import lacoCasalLisoCacheada from '../assets/convites/laco-cetim/pecas/casal-liso-cacheada.webp'
 import lacoCasalNoivos from '../assets/convites/laco-cetim/pecas/casal-noivos.webp'
+import lacoCasalNoivas from '../assets/convites/laco-cetim/pecas/casal-noivas.webp'
 import lacoPapel from '../assets/convites/laco-cetim/pecas/papel.webp'
 import lacoLinho from '../assets/convites/laco-cetim/pecas/linho.webp'
 import lacoRasgado from '../assets/convites/laco-cetim/pecas/papel-rasgado.webp'
@@ -419,6 +420,7 @@ export const templates: InviteTemplate[] = [
         coupleMixedAfroStraight: lacoCasalCrespoLisa,
         coupleMixedStraightCurly: lacoCasalLisoCacheada,
         coupleGrooms: lacoCasalNoivos,
+        coupleBrides: lacoCasalNoivas,
         paper: lacoPapel,
         linen: lacoLinho,
         torn: lacoRasgado,

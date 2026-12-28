@@ -299,7 +299,7 @@ test('acabamento do papel, faixas, luz ao abrir e casal da ilustração', async 
   await expect(page.getByRole('radio', { name: /Noiva \(liso\) e noivo \(liso\)/ })).toBeChecked()
   await expect(page.getByRole('radio', { name: /Noivo \(crespo\) e noiva \(cacheado\)/ })).toBeEnabled()
   await expect(page.getByRole('radio', { name: /Dois noivos/ })).toBeEnabled()
-  await expect(page.getByRole('radio', { name: /Duas noivas/ })).toBeDisabled()
+  await expect(page.getByRole('radio', { name: /Duas noivas/ })).toBeEnabled()
   await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
   const saved = (await readInvite(page)).content as unknown as { finish: object; envelope: { light: string } }
