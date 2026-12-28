@@ -29,7 +29,8 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   // login obrigatório antes de começar a editar (se ainda não estiver logado)
   if (page.url().includes('#/entrar') || (await page.locator('.auth__card').isVisible().catch(() => false))) {
     await page.getByRole('textbox', { name: 'Seu e-mail' }).fill(opts.email ?? 'ana@exemplo.com')
-    await page.getByRole('button', { name: 'Receber link de acesso' }).click()
+    await page.getByLabel('Senha').fill('123456')
+    await page.getByRole('button', { name: 'Entrar com e-mail' }).click()
     await expect(page).toHaveURL(/#\/criar/)
   }
 

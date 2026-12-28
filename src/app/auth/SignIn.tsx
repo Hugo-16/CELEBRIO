@@ -2,16 +2,22 @@ import { useEffect, useState } from 'react'
 import { useT } from '../../i18n'
 import { navigate, paths } from '../../lib/router'
 import { rich } from '../../components/legal/rich'
+import { FUNNEL, track } from '../../lib/analytics'
 import { backend, isDemo } from '../backend'
 import { useSession } from '../session'
 import { Field } from '../ui'
 
-/** Entrar ou criar conta: Google ou link mágico por e-mail (sem senha) */
+type AuthMode = 'login' | 'signup' | 'reset'
+
+/** Entrar ou criar conta: Google (principal) ou e-mail e senha */
 export function SignIn({ returnTo }: { returnTo: string }) {
   const t = useT()
   const { ready, user } = useSession()
+  const [mode, setMode] = useState<AuthMode>('login')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     document.title = `${t('auth.title')} · Celebrio`
@@ -23,21 +29,43 @@ export function SignIn({ returnTo }: { returnTo: string }) {
 
   const google = async () => {
     setState('busy')
+    setErrorMsg('')
     try {
+      track(FUNNEL.signinDone, { metodo: 'google' })
       await backend.auth.signInWithGoogle(returnTo)
     } catch {
       setState('error')
     }
   }
 
-  const byEmail = async (e: React.FormEvent) => {
+  const byPassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email.includes('@')) return
     setState('busy')
+    setErrorMsg('')
     try {
-      const r = await backend.auth.signInWithEmail(email.trim(), returnTo)
-      setState(r.signedIn ? 'idle' : 'sent')
-    } catch {
+      if (mode === 'reset') {
+        await backend.auth.resetPassword(email.trim(), returnTo)
+        setState('sent')
+        return
+      }
+      if (password.length < 6) {
+        setErrorMsg('A senha precisa ter pelo menos 6 caracteres.')
+        setState('error')
+        return
+      }
+      const r =
+        mode === 'signup'
+          ? await backend.auth.signUpWithPassword(email.trim(), password, returnTo)
+          : await backend.auth.signInWithPassword(email.trim(), password)
+      if (r.signedIn) {
+        track(FUNNEL.signinDone, { metodo: mode === 'signup' ? 'cadastro-email' : 'email-senha' })
+        setState('idle')
+      } else {
+        setState('sent')
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error && err.message.toLowerCase().includes('invalid') ? 'E-mail ou senha incorretos.' : '')
       setState('error')
     }
   }
@@ -46,7 +74,7 @@ export function SignIn({ returnTo }: { returnTo: string }) {
     <section className="auth container">
       <div className="auth__card">
         <p className="auth__brand">CELEBRIO</p>
-        <h1 className="auth__title">{t('auth.title')}</h1>
+        <h1 className="auth__title">{mode === 'signup' ? 'Criar sua conta' : mode === 'reset' ? 'Recuperar senha' : t('auth.title')}</h1>
         <p className="auth__lead">{t('auth.lead')}</p>
 
         {state === 'sent' ? (
@@ -70,16 +98,72 @@ export function SignIn({ returnTo }: { returnTo: string }) {
             <p className="auth__or">
               <span>{t('auth.or')}</span>
             </p>
-            <form onSubmit={byEmail} className="auth__form">
+            <div className="chips__row" style={{ justifyContent: 'center', marginBottom: '0.75rem' }}>
+              <button
+                type="button"
+                className={`chip ${mode === 'login' ? 'is-on' : ''}`}
+                onClick={() => {
+                  setMode('login')
+                  setState('idle')
+                  setErrorMsg('')
+                }}
+              >
+                Entrar
+              </button>
+              <button
+                type="button"
+                className={`chip ${mode === 'signup' ? 'is-on' : ''}`}
+                onClick={() => {
+                  setMode('signup')
+                  setState('idle')
+                  setErrorMsg('')
+                }}
+              >
+                Criar conta
+              </button>
+            </div>
+            <form onSubmit={byPassword} className="auth__form">
               <Field label={t('auth.email')} type="email" required value={email} onChange={setEmail} autoComplete="email" placeholder="voce@email.com" />
+              {mode !== 'reset' && (
+                <Field
+                  label={mode === 'signup' ? 'Criar senha' : 'Senha'}
+                  type="password"
+                  required
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  placeholder="Mínimo de 6 caracteres"
+                />
+              )}
               <button type="submit" className="btn btn--primary" disabled={state === 'busy'}>
-                {state === 'busy' ? t('common.loading') : t('auth.continue')}
+                {state === 'busy'
+                  ? t('common.loading')
+                  : mode === 'signup'
+                    ? 'Criar conta com e-mail'
+                    : mode === 'reset'
+                      ? 'Enviar link de recuperação'
+                      : 'Entrar com e-mail'}
               </button>
             </form>
-            <p className="fld__hint">{t('auth.noPassword')}</p>
+            {mode === 'login' && (
+              <p className="fld__hint" style={{ textAlign: 'center', marginTop: '0.5rem' }}>
+                <button
+                  type="button"
+                  className="iv-link"
+                  style={{ border: 0, background: 'none', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}
+                  onClick={() => {
+                    setMode('reset')
+                    setState('idle')
+                    setErrorMsg('')
+                  }}
+                >
+                  Esqueci minha senha
+                </button>
+              </p>
+            )}
           </>
         )}
-        {state === 'error' && <p className="wiz__error">{t('common.error')}</p>}
+        {state === 'error' && <p className="wiz__error">{errorMsg || t('common.error')}</p>}
         {isDemo && <p className="wiz__demo">{t('auth.demo')}</p>}
         <p className="auth__terms">
           {rich(t('legal.signup'), {

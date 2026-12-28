@@ -145,7 +145,8 @@ test('painel pede login e volta para onde estava', async ({ page }) => {
   await page.goto('#/painel')
   await expect(page).toHaveURL(/#\/entrar\?voltar=/)
   await page.getByRole('textbox', { name: 'Seu e-mail' }).fill('sem-convite@exemplo.com')
-  await page.getByRole('button', { name: 'Receber link de acesso' }).click()
+  await page.getByLabel('Senha').fill('123456')
+  await page.getByRole('button', { name: 'Entrar com e-mail' }).click()
   await expect(page).toHaveURL(/#\/painel/)
 })
 

@@ -98,6 +98,19 @@ export function createDemoBackend(): Backend {
         setUser({ id: idFromEmail(email), email, name: email.split('@')[0], avatar: '' })
         return { signedIn: true }
       },
+      async signInWithPassword(email) {
+        await wait(300)
+        setUser({ id: idFromEmail(email), email, name: email.split('@')[0], avatar: '' })
+        return { signedIn: true }
+      },
+      async signUpWithPassword(email) {
+        await wait(300)
+        setUser({ id: idFromEmail(email), email, name: email.split('@')[0], avatar: '' })
+        return { signedIn: true }
+      },
+      async resetPassword() {
+        await wait(200)
+      },
       async signOut() {
         setUser(null)
       },

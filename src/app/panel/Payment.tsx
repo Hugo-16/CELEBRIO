@@ -111,9 +111,8 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   const pay = async () => {
     if (!invite.paid && !(await saveContact())) return
     setState('busy')
-    if (!invite.paid) track(FUNNEL.paymentStart)
-    // convite já publicado: aqui só se compra o adicional de fotos dos convidados
     const want = invite.paid || photos
+    if (!invite.paid) track(FUNNEL.paymentStart, { comFotos: want && !invite.photosPaid })
     try {
       // o convite precisa estar com a mesma escolha que vai ser cobrada
       if (Boolean(invite.content.photos.enabled) !== want) await ctx.update({ content: withPhotosEnabled(invite.content, want) })
@@ -195,6 +194,7 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
               checked={photos}
               onChange={(e) => {
                 setPhotos(e.target.checked)
+                track(FUNNEL.photosToggle, { ativo: e.target.checked })
                 void ctx.update({ content: withPhotosEnabled(invite.content, e.target.checked) }).catch(() => {})
               }}
             />
