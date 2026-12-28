@@ -60,9 +60,9 @@ export interface Backend {
   payments: {
     /**
      * Abre o pagamento do que falta: o convite (se ainda não foi pago) e, com
-     * `rsvp`, o adicional de confirmação de presença. Os valores são do servidor. Devolve a URL do checkout (ou aprova direto no modo demonstração).
+     * `photos`, o adicional de fotos dos convidados. Os valores são do servidor. Devolve a URL do checkout (ou aprova direto no modo demonstração).
      */
-    startCheckout(inviteId: string, opts: { rsvp: boolean }): Promise<{ url: string | null; approved: boolean }>
+    startCheckout(inviteId: string, opts: { photos?: boolean; rsvp?: boolean }): Promise<{ url: string | null; approved: boolean }>
   }
   /** Direitos do titular (LGPD): exclusão da conta e de tudo o que ela possui */
   account: {

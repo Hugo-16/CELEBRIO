@@ -5,7 +5,7 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { AccountMenu } from '../../components/AccountMenu'
 import { navigate, paths, type PanelSection } from '../../lib/router'
 import { backend, isDemo, type Guest, type Invite } from '../backend'
-import { amountDue, usesRsvp } from '../rsvpAddon'
+import { amountDue } from '../rsvpAddon'
 import { useSession } from '../session'
 import { Dashboard } from './Dashboard'
 import { Editor } from './Editor'
@@ -190,7 +190,7 @@ export function PanelPage({ inviteId, section }: { inviteId?: string; section: P
           <span className="pnl__spacer" />
           {!invite.paid && section !== 'pagamento' && (
             <a href={paths.panel(invite.id, 'pagamento')} className="btn btn--primary btn--small pnl__publish" title={t('panel.pending.text')}>
-              {t('panel.publish', { price: formatMoney(amountDue(invite, usesRsvp(invite)), siteConfig.pricing.currency) })}
+              {t('panel.publish', { price: formatMoney(amountDue(invite, Boolean(invite.content.photos.enabled)), siteConfig.pricing.currency) })}
             </a>
           )}
           <LanguageSwitcher className="pnl__lang" />

@@ -102,6 +102,7 @@ Deno.serve(async (req) => {
       .update({
         ...(grants.invite ? { paid: true, paid_at: new Date().toISOString() } : {}),
         ...(grants.rsvp ? { rsvp_paid: true } : {}),
+        ...(grants.photos ? { photos_paid: true } : {}),
       })
       .eq('id', inviteId)
     // pago mas não liberado: 500 para o Mercado Pago avisar de novo
@@ -122,6 +123,7 @@ Deno.serve(async (req) => {
     const patch = {
       ...(grants.invite && !kept.some((k) => k.invite) ? { paid: false, paid_at: null } : {}),
       ...(grants.rsvp && !kept.some((k) => k.rsvp) ? { rsvp_paid: false } : {}),
+      ...(grants.photos && !kept.some((k) => k.photos) ? { photos_paid: false } : {}),
     }
     if (Object.keys(patch).length) await admin.from('invites').update(patch).eq('id', inviteId)
   }

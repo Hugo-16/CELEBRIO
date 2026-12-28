@@ -3,19 +3,10 @@ import { collectErrors, createInviteThroughWizard, payInvite, readDb, openEditor
 
 const panel = openEditorPanel
 
-test('confirmação: perguntas extras com níveis, menu, faixas de idade e painel', async ({ page }) => {
+test('confirmação: perguntas extras com níveis, menu e painel', async ({ page }) => {
   const errors = collectErrors(page)
   const id = await createInviteThroughWizard(page, { email: 'extras@exemplo.com' })
   await page.goto(`#/painel/${id}/convite`)
-
-  // faixas de idade próprias (com validação)
-  const ages = page.getByLabel('Faixas de idade das crianças')
-  await ages.selectOption('custom')
-  const custom = page.getByRole('textbox', { name: 'Faixas de idade' })
-  await custom.fill('0-3, 10-4')
-  await expect(page.getByText('Escreva faixas como 0-3')).toBeVisible()
-  await custom.fill('0-3, 4-10')
-  await expect(page.getByText('Escreva faixas como 0-3')).toHaveCount(0)
 
   await panel(page, 'Confirmação de presença')
   await page.getByRole('radio', { name: /No convite, pela Celebrio/ }).check({ force: true })
@@ -40,13 +31,9 @@ test('confirmação: perguntas extras com níveis, menu, faixas de idade e paine
   const form = page.locator('form.iv-form')
   await form.getByRole('textbox', { name: 'Nome e sobrenome' }).first().fill('Gabriel Lima')
   await form.getByRole('radio', { name: 'Sim, estarei lá' }).first().click()
-  await form.getByRole('button', { name: '+ Adicionar criança' }).click()
+  await form.getByRole('button', { name: '+ Adicionar pessoa' }).click()
   await form.getByRole('textbox', { name: 'Nome e sobrenome' }).nth(1).fill('Lia Lima')
   await form.getByRole('radio', { name: 'Sim, estarei lá' }).nth(1).click()
-  // a idade da criança usa as faixas do casal
-  const age = form.getByRole('combobox', { name: 'Idade' })
-  await expect(age.locator('option')).toHaveText(['—', '0-3 anos', '4-10 anos'])
-  await age.selectOption('4-10')
   await form.getByRole('combobox', { name: 'Prato principal' }).first().selectOption('Peixe')
 
   // obrigatória: sem transporte respondido não envia
@@ -64,21 +51,17 @@ test('confirmação: perguntas extras com níveis, menu, faixas de idade e paine
   const r = (await readDb(page)).guests[0].response as unknown as {
     transport: boolean
     answers: { transport: string; custom: Record<string, string>; booking?: string }
-    people: { name: string; ageBand: string; menu?: Record<string, string> }[]
+    people: { name: string; menu?: Record<string, string> }[]
   }
   expect(r.transport).toBe(true)
   expect(r.answers.transport).toBe('yes')
   expect(Object.values(r.answers.custom)).toEqual(['Evidências'])
   expect(r.answers.booking).toBeUndefined()
-  expect(r.people[1].ageBand).toBe('4-10')
   expect(Object.values(r.people[0].menu ?? {})).toEqual(['Peixe'])
 
-  // painel: totais por faixa, pratos e quem falta escolher
+  // painel: pratos e quem falta escolher
   await page.goto(`#/painel/${id}/confirmacoes`)
-  await expect(page.locator('.stat').filter({ hasText: '4-10 anos' })).toContainText('1')
   await expect(page.getByRole('heading', { name: 'Escolhas do menu' })).toBeVisible()
   await expect(page.getByText('Ainda falta escolher: Lia Lima.')).toBeVisible()
-  await expect(page.getByText('Qual música não pode faltar?: Evidências')).toBeVisible()
-
   expect(errors).toEqual([])
 })

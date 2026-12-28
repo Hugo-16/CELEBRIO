@@ -25,7 +25,7 @@ const texts: LegalTexts = {
         body: [
           '**Conta dos anfitriões:** nome, e-mail, fotografia de perfil e identificador da conta Google (quando entra com o Google) ou apenas o e-mail (quando entra pela ligação enviada por e-mail).',
           '**Conteúdo do convite:** nomes de quem celebra, data, cidade, locais, textos, fotografias, músicas, dados para presentes (como a chave Pix e o nome do titular) e o nome e e-mail de quem convidar para editar o convite consigo.',
-          '**Convidados:** nomes, se a pessoa é criança e a faixa etária, a resposta de presença, restrições alimentares e observações, necessidade de transporte, datas de chegada e partida, onde vai ficar alojado e número da reserva, prato escolhido no menu, respostas às perguntas dos anfitriões, mensagem aos anfitriões, mesa e as fotografias enviadas para o álbum com o nome de quem as enviou. Se os anfitriões o indicarem, também o WhatsApp de cada convite, usado apenas para abrir a conversa no WhatsApp dos próprios anfitriões com o link do convite (a Celebrio não envia mensagens aos convidados) e para marcar a quem o convite já foi enviado.',
+          '**Convidados:** nomes, resposta de presença, necessidade de transporte, datas de chegada e partida, onde vai ficar alojado e número da reserva, prato escolhido no menu, respostas às perguntas dos anfitriões, mensagem aos anfitriões/noivos, mesa e as fotografias enviadas para o álbum com o nome de quem as enviou. Se os anfitriões o indicarem, também o WhatsApp de cada convite, usado apenas para abrir a conversa no WhatsApp dos próprios anfitriões com o link do convite (a Celebrio não envia mensagens aos convidados) e para marcar a quem o convite já foi enviado.',
           '**Pagamento:** o pagamento é feito no Mercado Pago. Recebemos apenas o resultado (aprovado, pendente ou recusado), o valor e o número da transação. Não recebemos nem guardamos dados de cartão.',
           '**WhatsApp:** o número que indica, se quiser, no momento do pagamento, e se aceitou ou não receber novidades da Celebrio, com a data e o texto da aceitação.',
           '**Dados técnicos:** endereço IP, data e hora de acesso e informações do navegador registados pelos nossos fornecedores de alojamento, além do que fica guardado no seu próprio navegador (veja a secção de cookies).',
@@ -38,7 +38,7 @@ const texts: LegalTexts = {
           '- Criar e manter a sua conta, montar, publicar e mostrar o convite, receber as respostas e o álbum de fotografias: **execução de contrato** (art. 7.º, V, da LGPD).',
           '- Processar o pagamento, emitir documentos fiscais e cumprir obrigações legais e regulamentares, incluindo guardar registos de acesso durante 6 meses (Marco Civil da Internet do Brasil, art. 15): **cumprimento de obrigação legal** (art. 7.º, II).',
           '- Manter a segurança, evitar fraudes e abusos e melhorar o funcionamento do serviço: **interesse legítimo** (art. 7.º, IX), sempre de forma compatível com o que espera.',
-          '- Restrições alimentares e observações que possam revelar dados de saúde (como alergias ou intolerâncias): **consentimento específico e destacado** de quem responde (art. 11.º, I), pedido no próprio formulário de confirmação.',
+          '',
           '- Enviar avisos sobre a sua encomenda para o WhatsApp indicado no pagamento: **execução de contrato** (art. 7.º, V).',
           '- Enviar novidades e ofertas da própria Celebrio pelo WhatsApp (por exemplo, para a próxima celebração): **consentimento** (art. 7.º, I), apenas se assinalar a caixa, que vem desmarcada. Pode sair quando quiser respondendo SAIR a qualquer mensagem ou desmarcando a opção em [Os meus dados](#/minha-conta), sem custos e sem afetar o seu convite.',
           'Não vendemos dados pessoais, não fazemos publicidade direcionada de terceiros e não usamos os dados dos convidados para nenhuma outra finalidade. As mensagens de novidades só vão para anfitriões que as pediram.',
@@ -159,7 +159,7 @@ const texts: LegalTexts = {
         id: 'preco',
         title: '3. Preço e pagamento',
         body: [
-          'Criar e editar o convite é gratuito. Para o publicar, há um pagamento único de {price} por convite, sem mensalidades. A confirmação de presença pela Celebrio é um serviço opcional, cobrado à parte: mais {rsvpPrice} por convite, também num pagamento único, que pode ser contratado ao publicar ou depois. O pagamento é feito pelo Mercado Pago (Pix, cartão ou boleto) e o convite é publicado assim que o Mercado Pago confirma a aprovação. O preço em vigor é o apresentado no site no momento da compra.',
+          'Criar e editar o convite é gratuito. Para o publicar, há um pagamento único de {price} por convite (já com confirmação de presença incluída), sem mensalidades. O álbum de fotografias dos convidados é um serviço opcional, cobrado à parte: mais {photosPrice} por convite, também num pagamento único, que pode ser contratado ao publicar ou depois. O pagamento é feito pelo Mercado Pago (Pix, cartão ou boleto) e o convite é publicado assim que o Mercado Pago confirma a aprovação. O preço em vigor é o apresentado no site no momento da compra.',
         ],
       },
       {

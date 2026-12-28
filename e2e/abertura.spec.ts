@@ -25,6 +25,10 @@ const readEnvelope = (page: Page) => page.evaluate(() => JSON.parse(localStorage
 test('criação: escolhe a abertura, a cor do laço e o texto do cartão', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('#/criar?modelo=laco-cetim&evento=casamento')
+  await expect(page).toHaveURL(/#\/entrar/)
+  await page.getByRole('textbox', { name: 'Seu e-mail' }).fill('abertura@exemplo.com')
+  await page.getByRole('button', { name: 'Receber link de acesso' }).click()
+  await expect(page).toHaveURL(/#\/criar/)
   await page.getByLabel('Primeiro nome').fill('Ana')
   await page.getByLabel('Segundo nome', { exact: false }).fill('Bruno')
   await page.getByRole('navigation', { name: 'Etapas do convite' }).getByRole('button', { name: /Abertura/ }).click()

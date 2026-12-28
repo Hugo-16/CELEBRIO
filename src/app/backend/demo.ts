@@ -72,7 +72,8 @@ function canAccess(db: DB, invite: Invite, user: User | null) {
 /** convite como as telas esperam (os salvos antes do adicional de confirmação já a tinham incluída) */
 const fresh = (i: Invite): Invite => {
   const rsvpPaid = i.rsvpPaid ?? i.paid
-  return { ...i, rsvpPaid, content: normalizeContent(i.content, rsvpPaid) }
+  const photosPaid = Boolean(i.photosPaid)
+  return { ...i, rsvpPaid, photosPaid, content: normalizeContent(i.content, rsvpPaid) }
 }
 
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms))
@@ -214,7 +215,6 @@ export function createDemoBackend(): Backend {
         const db = load()
         const inv = db.invites.find((i) => i.slug === slug)
         if (!inv) throw new Error('not-found')
-        if (!fresh(inv).rsvpPaid) throw new Error('rsvp-unavailable')
         const existing = token ? db.guests.find((g) => g.inviteId === inv.id && g.token === token) : undefined
         if (existing) {
           existing.response = response
@@ -299,12 +299,13 @@ export function createDemoBackend(): Backend {
       },
     },
     payments: {
-      async startCheckout(inviteId, { rsvp }) {
+      async startCheckout(inviteId, { photos }) {
         await wait(700)
         const db = load()
         const inv = db.invites.find((i) => i.id === inviteId)
         if (inv) {
-          inv.rsvpPaid = fresh(inv).rsvpPaid || rsvp
+          inv.rsvpPaid = true
+          inv.photosPaid = Boolean(inv.photosPaid) || Boolean(photos)
           inv.paid = true
           inv.paidAt ??= new Date().toISOString()
           save(db)
