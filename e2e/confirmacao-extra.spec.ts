@@ -23,16 +23,21 @@ test('confirmação: perguntas extras com níveis, menu e painel', async ({ page
 
   await payInvite(page, id)
   await page.goto(`#/painel/${id}/convidados`)
-  await page.getByText('Ativar o link aberto').click()
-  const { slug } = (await readDb(page)).invites[0]
+  await page.getByRole('button', { name: 'Adicionar convite' }).first().click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByPlaceholder('Nome e sobrenome').fill('Gabriel Lima')
+  await dialog.getByRole('button', { name: '+ Adicionar pessoa' }).click()
+  await dialog.getByPlaceholder('Nome e sobrenome').nth(1).fill('Lia Lima')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog).toHaveCount(0)
+  const db = await readDb(page)
+  const { slug } = db.invites[0]
+  const { token } = db.guests[0]
 
-  await page.goto(`#/c/${slug}`)
+  await page.goto(`#/c/${slug}?g=${token}`)
   await page.getByRole('button', { name: 'Pular' }).click()
   const form = page.locator('form.iv-form')
-  await form.getByRole('textbox', { name: 'Nome e sobrenome' }).first().fill('Gabriel Lima')
   await form.getByRole('radio', { name: 'Sim, estarei lá' }).first().click()
-  await form.getByRole('button', { name: '+ Adicionar pessoa' }).click()
-  await form.getByRole('textbox', { name: 'Nome e sobrenome' }).nth(1).fill('Lia Lima')
   await form.getByRole('radio', { name: 'Sim, estarei lá' }).nth(1).click()
   await form.getByRole('combobox', { name: 'Prato principal' }).first().selectOption('Peixe')
 

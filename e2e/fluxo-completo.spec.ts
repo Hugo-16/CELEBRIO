@@ -120,25 +120,17 @@ test('acompanhante com nome precisa responder antes de enviar', async ({ page })
   await expect(page.getByText('Confirmados: Diego Lima, Elisa Lima.')).toBeVisible()
 })
 
-test('link aberto: convidado escreve o próprio nome e confirma', async ({ page }) => {
+test('somente convidados cadastrados na lista podem confirmar presença', async ({ page }) => {
   const id = await createInviteThroughWizard(page, { email: 'aberto@exemplo.com' })
-  await payInvite(page, id, { rsvp: true })
+  await payInvite(page, id)
   await page.goto(`#/painel/${id}/convidados`)
-  await page.getByText('Ativar o link aberto').click()
-  await expect(page.locator('.pg__copy code')).toContainText('#/c/')
+  await expect(page.getByText('Somente as pessoas cadastradas na sua lista podem confirmar presença')).toBeVisible()
 
+  // quem abrir o convite sem o link pessoal da lista não vê formulário de confirmação
   const { slug } = (await readDb(page)).invites[0]
   await page.goto(`#/c/${slug}`)
   await page.getByRole('button', { name: 'Pular' }).click()
-  const form = page.locator('form.iv-form')
-  await form.getByRole('textbox', { name: 'Nome e sobrenome' }).first().fill('Fernanda Reis')
-  await form.getByRole('radio', { name: 'Não poderei ir' }).first().click()
-  await form.getByRole('button', { name: 'Enviar confirmação' }).click()
-  await expect(page.getByText('Sentiremos sua falta.')).toBeVisible()
-
-  const g = (await readDb(page)).guests[0]
-  expect(g.label).toBe('Fernanda Reis')
-  expect(g.response?.people[0]).toEqual(expect.objectContaining({ name: 'Fernanda Reis', attending: false }))
+  await expect(page.locator('form.iv-form')).toHaveCount(0)
 })
 
 test('painel pede login e volta para onde estava', async ({ page }) => {

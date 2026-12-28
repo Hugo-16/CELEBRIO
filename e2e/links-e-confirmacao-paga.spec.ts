@@ -7,7 +7,8 @@ const save = async (page: Page) => {
 }
 const asGuest = async (page: Page) => {
   const db = await readDb(page)
-  await page.goto(`#/c/${db.invites[0].slug}`)
+  const token = db.guests[0]?.token
+  await page.goto(`#/c/${db.invites[0].slug}${token ? `?g=${token}` : ''}`)
   await page.getByRole('button', { name: 'Pular' }).click()
   await expect(page.locator('.iv__scroll.is-open')).toBeVisible()
 }
@@ -69,7 +70,11 @@ test('sem o adicional de fotos o convidado não vê o álbum; dá para ativar de
   const id = await createInviteThroughWizard(page, { email: 'depois@exemplo.com' })
   await payInvite(page, id)
   await page.goto(`#/painel/${id}/convidados`)
-  await page.getByText('Ativar o link aberto').click()
+  await page.getByRole('button', { name: 'Adicionar convite' }).first().click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByPlaceholder('Nome e sobrenome').fill('Carla Souza')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog).toHaveCount(0)
   await asGuest(page)
   // confirmação nativa já aparece sem pagar extra; álbum de fotos não aparece sem o adicional
   await expect(page.locator('form.iv-form')).toBeVisible()
@@ -88,6 +93,12 @@ test('sem o adicional de fotos o convidado não vê o álbum; dá para ativar de
 test('convite antigo: já publicado continua com a confirmação e com o link de presentes', async ({ page }) => {
   const id = await createInviteThroughWizard(page, { email: 'antigo@exemplo.com' })
   await payInvite(page, id)
+  await page.goto(`#/painel/${id}/convidados`)
+  await page.getByRole('button', { name: 'Adicionar convite' }).first().click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByPlaceholder('Nome e sobrenome').fill('Carla Souza')
+  await dialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(dialog).toHaveCount(0)
   await page.evaluate(() => {
     const db = JSON.parse(localStorage.getItem('celebrio:demo')!)
     const i = db.invites[0]
@@ -96,7 +107,6 @@ test('convite antigo: já publicado continua com a confirmação e com o link de
     delete i.content.rsvp.link
     delete i.content.gifts.links
     i.content.gifts.link = 'https://loja.example/antiga'
-    i.openLink = true
     localStorage.setItem('celebrio:demo', JSON.stringify(db))
   })
   await asGuest(page)

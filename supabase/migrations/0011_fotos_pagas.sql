@@ -80,12 +80,11 @@ end $$;
 
 grant execute on function public.public_invite(text, text) to anon, authenticated;
 
--- ---------- confirmação de presença liberada em todo convite publicado ----------
+-- ---------- confirmação de presença liberada apenas para quem está na lista cadastrada ----------
 create or replace function public.submit_rsvp(p_slug text, p_token text, p_response jsonb, p_label text default null)
 returns void language plpgsql security definer set search_path = public as $$
 declare
   inv invites;
-  people jsonb;
 begin
   perform public.enforce_rate_limit('rsvp', 20, 600);
   select * into inv from invites where slug = p_slug;
@@ -99,23 +98,11 @@ begin
      or (p_response ? 'message' and jsonb_typeof(p_response -> 'message') not in ('string', 'null')) then
     raise exception 'invalid-response';
   end if;
-  if p_token is not null then
-    update guests set response = p_response where invite_id = inv.id and token = p_token;
-    if not found then raise exception 'guest-not-found'; end if;
-  elsif inv.open_link then
-    if (select count(*) from guests where invite_id = inv.id and via_open_link) >= 1500 then
-      raise exception 'too-many-responses';
-    end if;
-    select coalesce(jsonb_agg(jsonb_build_object(
-             'name', left(coalesce(p ->> 'name', ''), 120),
-             'kid', coalesce(p ->> 'kid', '') in ('true', 't', '1'))), '[]'::jsonb)
-      into people from jsonb_array_elements(p_response -> 'people') p;
-    insert into guests (invite_id, label, people, kids, via_open_link, response)
-    values (inv.id, left(coalesce(p_label, ''), 200), people,
-            exists (select 1 from jsonb_array_elements(people) x where (x ->> 'kid')::boolean), true, p_response);
-  else
+  if p_token is null then
     raise exception 'token-required';
   end if;
+  update guests set response = p_response where invite_id = inv.id and token = p_token;
+  if not found then raise exception 'guest-not-found'; end if;
 end $$;
 
 grant execute on function public.submit_rsvp(text, text, jsonb, text) to anon, authenticated;
