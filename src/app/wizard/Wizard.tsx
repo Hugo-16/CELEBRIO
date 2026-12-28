@@ -50,7 +50,11 @@ const MUSIC_ICON =
 export function Wizard({ template, category }: { template?: string; category?: string }) {
   const t = useT()
   const { lang } = useLang()
-  const { user } = useSession()
+  const { ready, user } = useSession()
+  // login obrigatório antes de começar a editar o convite
+  useEffect(() => {
+    if (ready && !user) navigate(paths.signin(window.location.hash || paths.create(template, category)))
+  }, [ready, user, template, category])
   const finishing = window.location.hash.includes('finalizar=1')
   const [draft, setDraft] = useState<Draft>(() => {
     const saved = loadDraft()
@@ -240,6 +244,8 @@ export function Wizard({ template, category }: { template?: string; category?: s
       <InviteView invite={preview} guest={null} lang={previewLang} onLangChange={setPreviewLang} mode="editor" replayKey={replay} focus={focus} />
     </LivePhone>
   )
+
+  if (!ready || !user) return null
 
   return (
     <div className="crt">

@@ -59,9 +59,12 @@ test('página inicial curta: do topo ao modelo escolhido em poucos toques', asyn
   await card.locator('.iv__scroll').evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }))
   await expect(card.locator('.iv-foot__names')).toBeInViewport()
 
-  // "Ver prévia" abre maior, e "Escolher este modelo" já começa a criação
+  // "Ver prévia" abre maior, e "Escolher este modelo" pede login antes de iniciar a criação
   await card.getByRole('button', { name: /Ver prévia/ }).click()
   await page.getByRole('dialog').getByRole('link', { name: /Escolher este modelo/ }).click()
+  await expect(page).toHaveURL(/#\/entrar\?voltar=.*laco-cetim/)
+  await page.getByRole('textbox', { name: 'Seu e-mail' }).fill('inicio@exemplo.com')
+  await page.getByRole('button', { name: 'Receber link de acesso' }).click()
   await expect(page).toHaveURL(/#\/criar\?modelo=laco-cetim/)
   await expect(page.locator('.wiz__step')).toContainText('Passo 1 de 4: Quem celebra')
 
@@ -82,11 +85,14 @@ test('só os modelos prontos de casamento podem ser escolhidos', async ({ page }
   await page.goto('#/convites/casamento/lirio')
   await expect(page.getByRole('heading', { name: 'Não encontramos esta página' })).toBeVisible()
 
-  // casamento: do modelo à criação
+  // casamento: do modelo ao login obrigatório e depois à criação
   await page.goto('#/convites/casamento')
   await expect(page.locator('.tcard')).toHaveCount(2)
   await page.locator('.tcard').first().getByRole('link', { name: /Escolher este modelo/ }).click()
   await page.getByRole('link', { name: /Continuar com este modelo/ }).click()
+  await expect(page).toHaveURL(/#\/entrar\?voltar=.*laco-cetim/)
+  await page.getByRole('textbox', { name: 'Seu e-mail' }).fill('casamento@exemplo.com')
+  await page.getByRole('button', { name: 'Receber link de acesso' }).click()
   await expect(page).toHaveURL(/modelo=laco-cetim&evento=casamento/)
   const draft = () => page.evaluate(() => JSON.parse(localStorage.getItem('celebrio:rascunho') ?? '{}'))
   await expect.poll(async () => (await draft()).category).toBe('casamento')
