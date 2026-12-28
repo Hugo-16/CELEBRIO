@@ -336,10 +336,21 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
               label={t('editor.couple.label')}
               value={c.couple}
               onChange={(couple) => setC({ couple })}
-              columns={3}
-              options={(['mixed', 'brides', 'grooms'] as const).map((v) => {
+              columns={2}
+              options={(['mixed', 'mixedCurly', 'mixedAfroStraight', 'mixedStraightCurly', 'grooms', 'brides'] as const).map((v) => {
                 const p = findTemplate(draft.templateId)?.art?.pieces
-                const has = v === 'mixed' ? p?.couple : v === 'brides' ? p?.coupleBrides : p?.coupleGrooms
+                const has =
+                  v === 'mixed'
+                    ? p?.couple
+                    : v === 'mixedCurly'
+                      ? p?.coupleMixedCurly
+                      : v === 'mixedAfroStraight'
+                        ? p?.coupleMixedAfroStraight
+                        : v === 'mixedStraightCurly'
+                          ? p?.coupleMixedStraightCurly
+                          : v === 'brides'
+                            ? p?.coupleBrides
+                            : p?.coupleGrooms
                 return { value: v, label: t(`editor.couple.${v}`), disabled: !has, hint: has ? undefined : t('editor.couple.soon') }
               })}
             />

@@ -47,7 +47,7 @@ export type DecorValue = string
 export const PROGRAM_STYLES = ['timeline', 'center', 'cards', 'list'] as const
 export type ProgramStyle = (typeof PROGRAM_STYLES)[number]
 
-export type CoupleKind = 'mixed' | 'brides' | 'grooms'
+export type CoupleKind = 'mixed' | 'mixedCurly' | 'mixedAfroStraight' | 'mixedStraightCurly' | 'brides' | 'grooms'
 export const PAPER_FINISHES = ['smooth', 'linen', 'relief', 'watercolor'] as const
 export type PaperFinish = (typeof PAPER_FINISHES)[number]
 export const BAND_SURFACES = ['light', 'dark', 'card'] as const

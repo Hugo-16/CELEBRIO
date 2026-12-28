@@ -26,6 +26,10 @@ import lacoDivisor from '../assets/convites/laco-cetim/pecas/divisor.webp'
 import lacoArabesco from '../assets/convites/laco-cetim/pecas/arabesco.webp'
 import lacoAliancas from '../assets/convites/laco-cetim/pecas/aliancas.webp'
 import lacoCasal from '../assets/convites/laco-cetim/pecas/casal.webp'
+import lacoCasalCrespoCacheada from '../assets/convites/laco-cetim/pecas/casal-crespo-cacheada.webp'
+import lacoCasalCrespoLisa from '../assets/convites/laco-cetim/pecas/casal-crespo-lisa.webp'
+import lacoCasalLisoCacheada from '../assets/convites/laco-cetim/pecas/casal-liso-cacheada.webp'
+import lacoCasalNoivos from '../assets/convites/laco-cetim/pecas/casal-noivos.webp'
 import lacoPapel from '../assets/convites/laco-cetim/pecas/papel.webp'
 import lacoLinho from '../assets/convites/laco-cetim/pecas/linho.webp'
 import lacoRasgado from '../assets/convites/laco-cetim/pecas/papel-rasgado.webp'
@@ -197,7 +201,10 @@ export type ArtPieces = {
   rings?: string
   /** desenho do casal na seção do traje (noiva e noivo) */
   couple?: string
-  /** o mesmo desenho com duas noivas / dois noivos, quando o modelo tiver */
+  /** variações de diversidade do casal (cabelo crespo/cacheado/liso, duas noivas, dois noivos) */
+  coupleMixedCurly?: string
+  coupleMixedAfroStraight?: string
+  coupleMixedStraightCurly?: string
   coupleBrides?: string
   coupleGrooms?: string
   /** textura do papel (repetida) e do linho (seções coloridas) */
@@ -408,6 +415,10 @@ export const templates: InviteTemplate[] = [
         corner: lacoArabesco,
         rings: lacoAliancas,
         couple: lacoCasal,
+        coupleMixedCurly: lacoCasalCrespoCacheada,
+        coupleMixedAfroStraight: lacoCasalCrespoLisa,
+        coupleMixedStraightCurly: lacoCasalLisoCacheada,
+        coupleGrooms: lacoCasalNoivos,
         paper: lacoPapel,
         linen: lacoLinho,
         torn: lacoRasgado,
