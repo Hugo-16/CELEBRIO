@@ -69,10 +69,9 @@ export async function createInviteThroughWizard(page: Page, opts: { email?: stri
   return id
 }
 
-/** Pagamento simulado do modo demonstração; `rsvp` marca o adicional de confirmação de presença */
-export async function payInvite(page: Page, id: string, opts: { rsvp?: boolean } = {}) {
+/** Pagamento simulado do modo demonstração (confirmação de presença já é nativa) */
+export async function payInvite(page: Page, id: string, _opts: { rsvp?: boolean } = {}) {
   await page.goto(`#/painel/${id}/pagamento`)
-  if (opts.rsvp) await page.getByRole('checkbox', { name: /Adicionar confirmação de presença/ }).check()
   await page.getByRole('button', { name: /Publicar o convite/ }).click()
   await expect(page.getByRole('heading', { name: 'Convite publicado!' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Enviar no WhatsApp' })).toBeVisible()

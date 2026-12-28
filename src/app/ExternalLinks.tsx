@@ -1,5 +1,4 @@
 import { useT } from '../i18n'
-import { formatRsvpPrice } from '../lib/price'
 import { safeLink } from '../lib/safeUrl'
 import type { ExternalLink, InviteContent, RsvpMode } from './backend/types'
 import { Choice, Field } from './ui'
@@ -58,10 +57,9 @@ export function GiftLinks({ links, onChange }: { links: ExternalLink[]; onChange
   )
 }
 
-/** Como os convidados confirmam: não pedir, pela Celebrio (adicional pago) ou num site de fora */
-export function RsvpModeField({ value, onChange, included }: { value: InviteContent['rsvp']; onChange: (v: InviteContent['rsvp']) => void; included: boolean }) {
+/** Como os convidados confirmam: não pedir, pela Celebrio (incluída no convite) ou num site de fora */
+export function RsvpModeField({ value, onChange }: { value: InviteContent['rsvp']; onChange: (v: InviteContent['rsvp']) => void; included?: boolean }) {
   const t = useT()
-  const price = formatRsvpPrice()
   return (
     <>
       <Choice<RsvpMode>
@@ -70,7 +68,7 @@ export function RsvpModeField({ value, onChange, included }: { value: InviteCont
         onChange={(mode) => onChange({ ...value, mode })}
         options={[
           { value: 'none', label: t('rsvpAddon.none.label'), hint: t('rsvpAddon.none.hint') },
-          { value: 'celebrio', label: t('rsvpAddon.celebrio.label'), hint: included ? t('rsvpAddon.celebrio.included') : t('rsvpAddon.celebrio.hint', { price }) },
+          { value: 'celebrio', label: t('rsvpAddon.celebrio.label'), hint: t('rsvpAddon.celebrio.included') },
           { value: 'link', label: t('rsvpAddon.link.label'), hint: t('rsvpAddon.link.hint') },
         ]}
       />

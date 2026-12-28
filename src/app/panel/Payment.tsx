@@ -137,8 +137,10 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
   // a tradução automática do convite está desligada: não prometer o que não entregamos
   const features = [INVITE_TRANSLATION ? 'languages' : 'online', 'gifts', 'guests', 'support'] as const
 
+  const hasRsvpAddon = siteConfig.pricing.rsvpPrice > 0
+
   if (invite.paid) {
-    const addon = !invite.rsvpPaid && (
+    const addon = hasRsvpAddon && !invite.rsvpPaid && (
       <div className="pay__card pay__card--addon">
         <div className="pay__top">
           <div>
@@ -186,7 +188,7 @@ export function Payment({ ctx }: { ctx: PanelCtx }) {
             <li key={f}>{t(`payment.features.${f}`)}</li>
           ))}
         </ul>
-        {!invite.rsvpPaid && (
+        {hasRsvpAddon && !invite.rsvpPaid && (
           <label className={`pay__addon ${rsvp ? 'is-on' : ''}`}>
             <input
               type="checkbox"

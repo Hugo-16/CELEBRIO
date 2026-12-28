@@ -85,13 +85,13 @@ export const siteConfig = {
   ],
 
   /**
-   * Preço único: todos os modelos custam o mesmo valor, sem variações. A
-   * confirmação de presença é um adicional opcional (rsvpPrice). Quem cobra é o
-   * servidor: mude também supabase/functions/_shared/price.ts.
+   * Preço único: todos os modelos custam o mesmo valor, sem variações.
+   * A confirmação de presença já está incluída no convite; o álbum de fotos
+   * dos convidados é um recurso adicional opcional (photosPrice).
    */
   pricing: {
     invitePrice: 57.9,
-    rsvpPrice: 17.9,
+    rsvpPrice: 0,
     photosPrice: 25.3,
     /**
      * Convite sob medida, criado do zero pela equipe. É combinado por conversa

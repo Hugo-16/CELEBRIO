@@ -5,22 +5,20 @@ import type { Invite, InviteContent } from './backend/types'
 type RsvpState = Pick<Invite, 'paid' | 'rsvpPaid' | 'content'>
 
 /**
- * Confirmação de presença = serviço à parte (adicional pago). O convite pode
- * ficar sem confirmação, levar a um link de fora (grátis) ou usar a da
- * Celebrio, que só funciona para os convidados depois de paga (rsvpPaid, que
- * só o servidor marca).
+ * Confirmação de presença já é nativa (incluída no valor do convite).
+ * O casal pode usar a confirmação da Celebrio, um link externo ou deixar sem.
  */
 
-/** a pessoa quer usar a confirmação da Celebrio (e já pagou, se o convite está publicado) */
-export const usesRsvp = (i: RsvpState) => i.content.rsvp.mode === 'celebrio' && (i.rsvpPaid || !i.paid)
+/** a pessoa quer usar a confirmação da Celebrio */
+export const usesRsvp = (i: RsvpState) => i.content.rsvp.mode === 'celebrio'
 
-/** escolheu a confirmação da Celebrio com o convite já publicado, mas ainda não pagou o adicional */
-export const owesRsvp = (i: RsvpState) => i.content.rsvp.mode === 'celebrio' && i.paid && !i.rsvpPaid
+/** confirmação é nativa, nunca gera cobrança extra */
+export const owesRsvp = (_i: RsvpState) => false
 
-/** quanto falta pagar por este convite, com ou sem o adicional */
-export function amountDue(i: Pick<Invite, 'paid' | 'rsvpPaid'>, withRsvp: boolean) {
-  const { invitePrice, rsvpPrice } = siteConfig.pricing
-  const cents = (i.paid ? 0 : Math.round(invitePrice * 100)) + (withRsvp && !i.rsvpPaid ? Math.round(rsvpPrice * 100) : 0)
+/** quanto falta pagar por este convite */
+export function amountDue(i: Pick<Invite, 'paid' | 'rsvpPaid'>, _withRsvp = false) {
+  const { invitePrice } = siteConfig.pricing
+  const cents = i.paid ? 0 : Math.round(invitePrice * 100)
   return cents / 100
 }
 
