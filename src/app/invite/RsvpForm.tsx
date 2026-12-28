@@ -20,7 +20,6 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   const t = useT(lang)
   const c = invite.content
   const sample = mode !== 'live'
-  const open = !guest && invite.openLink
 
   const initial = (): PersonAnswer[] => {
     if (guest?.response) return guest.response.people
@@ -41,15 +40,14 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>(guest?.response ? 'sent' : 'idle')
   const [editing, setEditing] = useState(!guest?.response)
 
-  if (!sample && !guest && !invite.openLink) {
+  if (!sample && !guest) {
     return <p className="iv-note">{t('invite.rsvp.needLink')}</p>
   }
 
   const label = guest?.label || (sample ? t('invite.rsvp.sampleFamily') : '')
   const update = (i: number, patch: Partial<PersonAnswer>) => setPeople((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)))
-  // linhas com nome já escrito pelos anfitriões; as demais (acompanhante,
-  // link aberto) são opcionais e podem ficar em branco
-  const fixed = sample ? 2 : open ? 0 : (guest?.people.length ?? 0)
+  // linhas com nome já escrito pelos anfitriões; acompanhante (quando liberado) pode ficar em branco
+  const fixed = sample ? 2 : (guest?.people.length ?? 0)
   const isBlank = (p: PersonAnswer) => !p.name.trim() && p.attending === null
   const menu = c.rsvp.menu.filter((m) => m.name.trim() && m.options.some((o) => o.trim()))
   // perguntas extras só fazem sentido para quem vai
@@ -103,7 +101,7 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
           transport: cleanAnswers().transport === 'yes',
           answers: cleanAnswers(),
         },
-        open ? people.map((p) => p.name).join(', ') : undefined,
+        undefined,
       )
       setState('sent')
       setEditing(false)
@@ -120,11 +118,9 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
         <p className="iv-note">
           {yes.length ? t('invite.rsvp.summaryYes', { names: yes.map((p) => p.name).join(', ') }) : t('invite.rsvp.summaryNo')}
         </p>
-        {!open && (
-          <button type="button" className="iv-btn iv-btn--ghost" onClick={() => setEditing(true)}>
-            {t('invite.rsvp.change')}
-          </button>
-        )}
+        <button type="button" className="iv-btn iv-btn--ghost" onClick={() => setEditing(true)}>
+          {t('invite.rsvp.change')}
+        </button>
       </div>
     )
   }
@@ -148,8 +144,8 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
           {i >= fixed ? (
             <input
               className="iv-input"
-              placeholder={guest?.plusOne && !open && i === fixed && !p.kid ? t('invite.rsvp.plusOne') : t('invite.rsvp.name')}
-              aria-label={guest?.plusOne && !open && i === fixed && !p.kid ? t('invite.rsvp.plusOne') : t('invite.rsvp.name')}
+              placeholder={guest?.plusOne && i === fixed && !p.kid ? t('invite.rsvp.plusOne') : t('invite.rsvp.name')}
+              aria-label={guest?.plusOne && i === fixed && !p.kid ? t('invite.rsvp.plusOne') : t('invite.rsvp.name')}
               value={p.name}
               onChange={(e) => update(i, { name: e.target.value })}
               autoComplete="name"
@@ -186,14 +182,6 @@ export function RsvpForm({ invite, guest, lang, mode, onSubmit, L }: Props) {
           )}
         </fieldset>
       ))}
-
-      {open && (
-        <div className="iv-form__add">
-          <button type="button" className="iv-link" onClick={() => setPeople((ps) => [...ps, blank()])}>
-            + {t('invite.rsvp.addPerson')}
-          </button>
-        </div>
-      )}
 
       {anyoneGoing && (
         <ExtraQuestions

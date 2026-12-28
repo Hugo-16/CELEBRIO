@@ -5,7 +5,6 @@ import { backend, type Guest } from '../backend'
 import { randomToken } from '../backend/defaults'
 import { normalizeWhatsapp, formatWhatsapp } from '../phone'
 import { usesRsvp } from '../rsvpAddon'
-import { Toggle } from '../ui'
 import { ImportDialog, SendDialog } from './GuestsWhatsapp'
 import { whatsappHref } from './whatsappLink'
 import type { PanelCtx } from './PanelLayout'
@@ -47,7 +46,6 @@ export function Guests({ ctx }: { ctx: PanelCtx }) {
     createdAt: new Date().toISOString(),
   })
 
-  const openLink = absoluteUrl(paths.guest(invite.slug))
   const list = guests.filter((g) => !filter || (g.label + g.people.map((p) => p.name).join(' ')).toLowerCase().includes(filter.toLowerCase()))
 
   return (
@@ -80,24 +78,24 @@ export function Guests({ ctx }: { ctx: PanelCtx }) {
       )}
 
       <div className="pg__card pg__modes">
-        <h2 className="pg__h2">{t('guests.how')}</h2>
+        <h2 className="pg__h2">Como funciona a lista de convidados</h2>
+        <p className="fld__hint" style={{ marginBottom: '0.9rem' }}>
+          Somente as pessoas cadastradas na sua lista podem confirmar presença — ninguém consegue adicionar convidados extras nem confirmar sem estar na lista. Escolha o jeito mais prático de montar a sua:
+        </p>
         <div className="pg__grid2">
           <div className="pg__mode">
-            <strong>{t('guests.personal')}</strong> <span className="pnl__badge">{t('guests.recommended')}</span>
-            <p>{t('guests.personalText')}</p>
+            <strong>1. Cadastrar direto na Celebrio</strong>
+            <p>Adicione cada família ou convidado aqui mesmo, informando os integrantes. Você pode editar ou remover nomes quando quiser e enviar o link personalizado pelo WhatsApp.</p>
+            <button type="button" className="btn btn--primary btn--small" onClick={() => setEditing(blank())}>
+              + {t('guests.add')}
+            </button>
           </div>
           <div className="pg__mode">
-            <strong>{t('guests.open')}</strong>
-            <p>{t('guests.openText')}</p>
-            <Toggle label={t('guests.openToggle')} checked={invite.openLink} onChange={(openLink) => ctx.update({ openLink })} />
-            {invite.openLink && (
-              <div className="pg__copy">
-                <code>{openLink}</code>
-                <button type="button" className="btn btn--small" onClick={() => copy(openLink, 'open')}>
-                  {copied === 'open' ? t('common.copied') : t('common.copy')}
-                </button>
-              </div>
-            )}
+            <strong>2. Importar planilha Excel</strong>
+            <p>Baixe nossa planilha modelo já no formato certo, preencha no Excel com os nomes e famílias e importe tudo de uma vez. Todos aparecem aqui prontos para editar e enviar.</p>
+            <button type="button" className="btn btn--small" onClick={() => setImporting(true)}>
+              {t('guests.import.button')}
+            </button>
           </div>
         </div>
         {!invite.paid && <p className="pg__warn">{t('guests.notPublished')}</p>}
