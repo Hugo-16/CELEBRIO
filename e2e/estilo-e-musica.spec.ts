@@ -256,11 +256,11 @@ test('programa, seções numeradas, capa e locais', async ({ page }) => {
   await expect(prog.getByRole('heading', { name: 'Nosso dia' })).toBeVisible()
   await expect(prog.getByText('Sábado à tarde')).toBeVisible()
 
-  // seções sem número
-  await expect(preview.locator('.iv-heading__num').first()).toBeVisible()
+  // seções sem número por padrão (e podem ser numeradas ao ligar)
+  await expect(preview.locator('.iv-heading__num')).toHaveCount(0)
   await openPanel(page, 'Ordenar e ocultar seções')
   await page.getByText('Numerar as seções').click()
-  await expect(preview.locator('.iv-heading__num')).toHaveCount(0)
+  await expect(preview.locator('.iv-heading__num').first()).toBeVisible()
 
   // capa: tamanho do texto
   await openPanel(page, 'Capa')
@@ -278,7 +278,7 @@ test('programa, seções numeradas, capa e locais', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Salvo' })).toBeVisible()
   const saved = (await readInvite(page)).content as unknown as { program: { style: string; title: string }; layout: { numbered: boolean; coverScale: number }; venuesTitle: string }
   expect(saved.program).toEqual(expect.objectContaining({ style: 'cards', title: 'Nosso dia' }))
-  expect(saved.layout).toEqual({ numbered: false, coverScale: 1.2 })
+  expect(saved.layout).toEqual({ numbered: true, coverScale: 1.2 })
   expect(saved.venuesTitle).toBe('Chegando lá')
   expect(errors).toEqual([])
 })

@@ -1116,8 +1116,8 @@
   max-width: 380px;
   display: grid;
   gap: 0.4rem;
-  justify-items: start;
-  text-align: left;
+  justify-items: center;
+  text-align: center;
   padding: 1.2rem 0;
   border-top: 1px solid color-mix(in srgb, var(--iv-accent) 25%, transparent);
 }

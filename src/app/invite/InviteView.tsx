@@ -398,7 +398,16 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
           <Heading num={num()} title={L('venuesTitle', c.venuesTitle) || t('invite.venues.title')} />
           {art?.pieces?.venueFrame && <img src={art.pieces.venueFrame} alt="" aria-hidden="true" className="iv-venue-frame" data-iv-reveal />}
           <Venue label={t('invite.venues.ceremony')} v={v.ceremony} mapLabel={t('invite.venues.map')} />
-          {v.reception.enabled && v.reception.name && <Venue label={t('invite.venues.reception')} v={v.reception} mapLabel={t('invite.venues.map')} />}
+          {v.reception.enabled && v.reception.name ? (
+            <Venue label={t('invite.venues.reception')} v={v.reception} mapLabel={t('invite.venues.map')} />
+          ) : v.reception.time ? (
+            <article className="iv-venue" data-iv-reveal>
+              <p className="iv-eyebrow">{t('invite.venues.reception')}</p>
+              <p className="iv-venue__meta">
+                <strong>{v.reception.time}</strong>
+              </p>
+            </article>
+          ) : null}
           {v.notes && <Notes text={L('venues.notes', v.notes)} />}
         </section>
       )

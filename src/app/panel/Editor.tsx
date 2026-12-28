@@ -296,7 +296,7 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <Choice<ThemeName>
             label={t('editor.theme.palette')}
             value={c.palette}
-            onChange={(palette) => setC({ palette, colors: { paper: '', ink: '', accent: '', soft: '' } })}
+            onChange={(palette) => setC({ palette, colors: { paper: '', ink: c.colors.ink, accent: '', soft: '' } })}
             columns={5}
             options={(Object.keys(themes) as ThemeName[]).map((k) => ({ value: k, label: t(`palette.${k}`), swatch: themes[k].paper }))}
           />
@@ -539,7 +539,16 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
           <h4 className="ed-sub">{t('invite.venues.ceremony')}</h4>
           {venue('ceremony')}
           <Toggle label={t('wizard.places.reception')} checked={c.venues.reception.enabled} onChange={(enabled) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, enabled } } })} />
-          {c.venues.reception.enabled && venue('reception')}
+          {c.venues.reception.enabled ? (
+            venue('reception')
+          ) : (
+            <Field
+              label={`${t('wizard.places.time')} (${t('invite.venues.reception')})`}
+              type="time"
+              value={c.venues.reception.time}
+              onChange={(time) => setC({ venues: { ...c.venues, reception: { ...c.venues.reception, time } } })}
+            />
+          )}
           <Area label={t('wizard.places.notes')} value={c.venues.notes} onChange={(notes) => setC({ venues: { ...c.venues, notes } })} hint={t('editor.venues.notesHint')} />
         </>
       ),
@@ -724,20 +733,44 @@ export function Editor({ ctx }: { ctx: PanelCtx }) {
     },
     {
       key: 'faq',
-      render: () => (
-        <ListEditor
-          items={c.faq}
-          onChange={(faq) => setC({ faq })}
-          blank={{ q: '', a: '' }}
-          addLabel={t('editor.faq.add')}
-          render={(f, put) => (
-            <>
-              <Field label={t('editor.faq.q')} value={f.q} onChange={(q) => put({ q })} />
-              <Area label={t('editor.faq.a')} value={f.a} onChange={(a) => put({ a })} />
-            </>
-          )}
-        />
-      ),
+      render: () => {
+        const presets = [
+          { q: 'Tem estacionamento no local?', a: 'Sim, o local conta com estacionamento para os convidados.' },
+          { q: 'Posso levar acompanhante?', a: 'Os nomes convidados estão indicados no seu convite.' },
+          { q: 'Qual o horário de término da festa?', a: 'A celebração segue até as 02h.' },
+          { q: 'Há opções de hospedagem por perto?', a: 'Sim, deixamos nossas sugestões na seção de hospedagem acima.' },
+        ]
+        return (
+          <>
+            <div className="chips__row" style={{ marginBottom: '0.6rem' }}>
+              {presets.map((p) => (
+                <button
+                  key={p.q}
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    if (!c.faq.some((f) => f.q === p.q)) setC({ faq: [...c.faq, p] })
+                  }}
+                >
+                  + {p.q}
+                </button>
+              ))}
+            </div>
+            <ListEditor
+              items={c.faq}
+              onChange={(faq) => setC({ faq })}
+              blank={{ q: '', a: '' }}
+              addLabel={t('editor.faq.add')}
+              render={(f, put) => (
+                <>
+                  <Field label={t('editor.faq.q')} value={f.q} onChange={(q) => put({ q })} />
+                  <Area label={t('editor.faq.a')} value={f.a} onChange={(a) => put({ a })} />
+                </>
+              )}
+            />
+          </>
+        )
+      },
     },
     {
       key: 'photos',
