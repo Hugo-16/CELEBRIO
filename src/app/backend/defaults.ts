@@ -23,7 +23,7 @@ export function emptyContent(palette: ThemeName = 'creme'): InviteContent {
     logo: { mode: 'initials', image: '' },
     layout: { numbered: false, coverScale: 1 },
     venuesTitle: '',
-    music: { track: '', custom: '', loop: true },
+    music: { track: '', custom: '', loop: true, icon: 'clef', bgColor: '', iconColor: '' },
     cover: { photo: '', frame: '', phrase: '', parents: '', celebrating: '', quote: '', show: 'names' },
     sections: { order: [...SECTION_IDS], hidden: [] },
     countdown: { title: '', phrase: '' },

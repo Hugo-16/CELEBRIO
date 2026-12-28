@@ -20,6 +20,8 @@ export type Venue = { name: string; time: string; address: string; maps: string 
 
 export const MOMENT_KINDS = ['ceremony', 'welcome', 'dinner', 'cake', 'party', 'farewell', 'other'] as const
 export type MomentKind = (typeof MOMENT_KINDS)[number]
+export const MUSIC_ICONS = ['clef', 'note', 'vinyl', 'waves', 'heart'] as const
+export type MusicIcon = (typeof MUSIC_ICONS)[number]
 
 export const DIETS = ['vegetarian', 'vegan', 'pescatarian', 'glutenFree', 'lactoseFree', 'eggFree', 'nutFree', 'seafoodFree', 'kosher', 'halal', 'other'] as const
 export type Diet = (typeof DIETS)[number]
@@ -115,8 +117,8 @@ export type InviteContent = {
   decor: Record<DecorSlot, DecorValue>
   /** marca na barra de cima e no rodapé */
   logo: { mode: 'initials' | 'custom' | 'none'; image: string }
-  /** custom = endereço do áudio enviado; loop = recomeça ao terminar */
-  music: { track: string; custom: string; loop: boolean }
+  /** custom = endereço do áudio enviado; loop = recomeça ao terminar; icon/bgColor/iconColor = visual do botão */
+  music: { track: string; custom: string; loop: boolean; icon?: MusicIcon; bgColor?: string; iconColor?: string }
   cover: { photo: string; frame: CoverPhotoMode; phrase: string; parents: string; celebrating: string; quote: string; show: 'names' | 'initials' }
   sections: { order: SectionId[]; hidden: SectionId[] }
   countdown: { title: string; phrase: string }

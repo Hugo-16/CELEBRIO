@@ -89,6 +89,8 @@ para instalar. O rascunho só precisa do Node; as fotos dele pedem uma vez `npx 
 
 ## Regras que valem sempre
 - Texto nunca entra na imagem. Nomes, data e títulos são escritos pelo site, em seis idiomas.
+- **Recorte arredondado obrigatório na tela do celular:** nenhum convite pode vazar com borda reta nos cantos inferiores da moldura do celular após o vídeo de abertura — mantenha sempre `clip-path: inset(0 round 11.5% / 5.4%)` em `.phone__screen` e `.tscreen`.
+- **Padrão de todos os convites:** seções sem numeração (`01`, `02`...) por padrão, confirmação de presença nativa (sem restrições alimentares, sem adição de crianças e com *"Deixe uma mensagem para os noivos"* nos casamentos), presentes com Pix opcional + links + frase editável/removível e fotos dos convidados como recurso adicional opcional.
 - **Nunca deixe nenhuma letra sobrepor a ilustração (nem qualquer botão sobrepor iniciais, letras, ilustração ou o entalhe do iPhone):** posicione controles da capa (como o botão Dia/Noite) no fluxo limpo dentro do espaço aberto do céu, logo abaixo do texto, garantindo leitura total e zero sobreposição em qualquer tela.
 - **O último quadro do vídeo de abertura precisa ser exatamente igual à capa (sem zoom excessivo):** no prompt do Clipe 2, sempre trave o zoom para parar exatamente quando as bordas do cartão atingirem a borda 9:16 — nunca dê zoom além da borda cortando o céu reservado ao texto.
 - **Imagens com duas versões (como Dia e Noite) precisam estar alinhadas no mesmo pixel:** sempre gere a segunda versão editando diretamente a partir do último quadro exato do vídeo/primeira versão, para que nada pule ou mude de lugar na troca.

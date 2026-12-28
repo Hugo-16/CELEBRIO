@@ -137,7 +137,7 @@ const dict = {
       dressTitlePh: 'Ex.: Esporte fino',
       dressNote: 'Observação sobre o traje',
       colors: 'Cores sugeridas',
-      colorsHint: 'Até 7 cores, mostradas como círculos.',
+      colorsHint: 'Toque nos tons sugeridos ou escolha qualquer cor no espectro RGB para inspirar o visual dos convidados (opcional, até 7 cores).',
       pix: 'Chave Pix',
       holder: 'Nome do titular',
       contact: 'Contato e despedida',
@@ -623,7 +623,7 @@ const dict = {
       farewell: 'Despedida',
       other: 'Momento especial',
     },
-    dress: { title: 'Traje', colors: 'Cores sugeridas' },
+    dress: { title: 'Traje', colors: 'Paleta sugerida para os convidados' },
     gifts: { title: 'Lista de presentes', pix: 'Chave Pix', copy: 'Copiar chave', copied: 'Chave copiada!', list: 'Ver a lista' },
     rsvp: {
       external: 'Confirmar presença',

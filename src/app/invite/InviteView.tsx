@@ -487,11 +487,14 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
             </p>
           )}
           {!!c.dress.colors.length && (
-            <ul className="iv-swatches" aria-label={t('invite.dress.colors')}>
-              {c.dress.colors.map((col, i) => (
-                <li key={i} style={{ background: col, '--d': `${i * 70}ms` } as CSSProperties} data-iv-reveal title={col} />
-              ))}
-            </ul>
+            <div className="iv-dress__palette" data-iv-reveal>
+              <p className="iv-eyebrow iv-dress__palette-label">{t('invite.dress.colors')}</p>
+              <ul className="iv-swatches" aria-label={t('invite.dress.colors')}>
+                {c.dress.colors.map((col, i) => (
+                  <li key={i} style={{ background: col, '--d': `${i * 70}ms` } as CSSProperties} data-iv-reveal title={col} />
+                ))}
+              </ul>
+            </div>
           )}
           {c.dress.photo && <CouplePhoto src={c.dress.photo} frame={c.dress.frame} defaultLace={laceDefault} laceImg={art?.pieces?.photoLaceFrame} className="iv-dress__photo" />}
         </section>
@@ -860,25 +863,62 @@ export function InviteView({ invite, guest, lang, onLangChange, mode, replayKey 
       {c.music.custom && (
         <button
           type="button"
-          className={`iv-music ${!muted && (playing || !everPlayed) ? 'is-playing' : ''} ${opened ? '' : 'is-before'}`}
+          className={`iv-music iv-music--${c.music.icon || 'clef'} ${!muted && (playing || !everPlayed) ? 'is-playing' : ''} ${opened ? '' : 'is-before'}`}
+          style={
+            {
+              ...(c.music.bgColor ? { '--iv-music-bg': c.music.bgColor } : {}),
+              ...(c.music.iconColor ? { '--iv-music-fg': c.music.iconColor } : {}),
+            } as CSSProperties
+          }
           aria-label={muted ? t('invite.musicPlay') : t('invite.musicPause')}
           aria-pressed={!muted}
           onClick={toggleMusic}
         >
-          {/* clave de sol: parada quando toca, cortada quando está no mudo */}
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="iv-music__clef">
-            <path d="M12.6 21.2 11.4 3.6c-.1-1.6 1.6-1.8 2.2-.6.9 1.7-.1 3.9-2.2 5.7-2.6 2.2-4.1 4-3.8 6.4.3 2.4 2.9 3.6 5.2 2.9 2.2-.7 3.2-3.1 2.1-4.7-1-1.5-3.4-1.6-4.4-.2-.8 1.1-.3 2.6 1 2.9" />
-            <path d="M12.6 21.2c.1 1.3-.9 2.1-2 1.9-.8-.1-1.3-.8-1-1.5" />
-            <circle cx="10.4" cy="21.3" r=".9" className="iv-music__dot" />
-            <path className="iv-music__cut-bg" d="M4.5 4.5l15 15" />
-            <path className="iv-music__cut" d="M4.5 4.5l15 15" />
-          </svg>
+          <MusicGlyph icon={c.music.icon || 'clef'} />
         </button>
       )}
       {banner}
       </div>
     </Decor.Provider>
     </Pieces.Provider>
+  )
+}
+
+function MusicGlyph({ icon }: { icon: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="iv-music__clef">
+      {icon === 'note' ? (
+        <>
+          <path d="M9 18V6l11-2v12" />
+          <circle cx="6.5" cy="18" r="2.5" />
+          <circle cx="17.5" cy="16" r="2.5" />
+        </>
+      ) : icon === 'vinyl' ? (
+        <>
+          <circle cx="12" cy="12" r="8.5" />
+          <circle cx="12" cy="12" r="5" strokeDasharray="3 3" />
+          <circle cx="12" cy="12" r="2" />
+        </>
+      ) : icon === 'waves' ? (
+        <>
+          <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+        </>
+      ) : icon === 'heart' ? (
+        <>
+          <path d="M12 20s-7-4.5-8.5-9A4.8 4.8 0 0 1 12 6.8 4.8 4.8 0 0 1 20.5 11C19 15.5 12 20 12 20Z" />
+          <path d="M11 14.2V9.8l3.5-.8v3.6" />
+          <circle cx="10.2" cy="14.2" r="1.1" className="iv-music__dot" />
+        </>
+      ) : (
+        <>
+          <path d="M12.6 21.2 11.4 3.6c-.1-1.6 1.6-1.8 2.2-.6.9 1.7-.1 3.9-2.2 5.7-2.6 2.2-4.1 4-3.8 6.4.3 2.4 2.9 3.6 5.2 2.9 2.2-.7 3.2-3.1 2.1-4.7-1-1.5-3.4-1.6-4.4-.2-.8 1.1-.3 2.6 1 2.9" />
+          <path d="M12.6 21.2c.1 1.3-.9 2.1-2 1.9-.8-.1-1.3-.8-1-1.5" />
+          <circle cx="10.4" cy="21.3" r=".9" className="iv-music__dot" />
+        </>
+      )}
+      <path className="iv-music__cut-bg" d="M4.5 4.5l15 15" />
+      <path className="iv-music__cut" d="M4.5 4.5l15 15" />
+    </svg>
   )
 }
 
