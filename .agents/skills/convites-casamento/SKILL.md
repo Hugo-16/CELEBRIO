@@ -75,8 +75,7 @@ no lugar e mostre. Se uma peça não ficou boa, refaça **só ela**, mudando uma
 Só entre aqui depois que a pessoa aprovar as imagens do convite. Siga `references/aberturas.md`: vídeo feito das duas imagens aprovadas, ou código. Mostre em movimento. **ESPERE O OK.**
 
 ### 6. Montar o convite
-Siga `references/montagem.md` na ordem. Confira no celular (390 px) e no computador, com e sem a opção
-"reduzir movimento" do aparelho, com nomes curtos e longos.
+Siga `references/montagem.md` na ordem. Adicione a rota do novo modelo em `e2e/responsivo-celulares.spec.ts` (teste multi-telas inspirado em `https://github.com/pierridotite/mobile-agent-testers`) e rode `npx playwright test e2e/responsivo-celulares.spec.ts` para conferir nos 6 tamanhos reais de celular e computador (iPhone SE 320 px, Android 360 px, iPhone 14 390 px, Android 412 px, iPhone Pro Max 430 px e Desktop 1440 px), além de verificar com e sem a opção "reduzir movimento" do aparelho, com nomes curtos e longos.
 
 ### 7. Subir no GitHub
 Também em `references/montagem.md`: ramo novo, testes, envio e pull request com fotos.
@@ -91,6 +90,7 @@ para instalar. O rascunho só precisa do Node; as fotos dele pedem uma vez `npx 
 - Texto nunca entra na imagem. Nomes, data e títulos são escritos pelo site, em seis idiomas.
 - **Recorte arredondado obrigatório na tela do celular:** nenhum convite pode vazar com borda reta nos cantos inferiores da moldura do celular após o vídeo de abertura — mantenha sempre `clip-path: inset(0 round 11.5% / 5.4%)` em `.phone__screen` e `.tscreen`.
 - **Padrão de todos os convites:** seções sem numeração (`01`, `02`...) por padrão, confirmação de presença nativa (sem restrições alimentares, sem adição de crianças e com *"Deixe uma mensagem para os noivos"* nos casamentos), presentes com Pix opcional + links + frase editável/removível e fotos dos convidados como recurso adicional opcional.
+- **Teste multi-telas obrigatório (iPhones, Androids e Desktop):** sempre incluir o modelo novo em `e2e/responsivo-celulares.spec.ts` (baseado na metodologia multi-dispositivos de `https://github.com/pierridotite/mobile-agent-testers`) e validar com `npx playwright test e2e/responsivo-celulares.spec.ts` antes de abrir o pull request — zero vazamento horizontal, zero erro de JS e zero sobreposição em todas as 6 telas.
 - **Diversidade nos casais ilustrados:** sempre que o modelo tiver silhueta ou ilustração de casal, incluir variações de cabelo e composição (cabelo crespo, cacheado, liso, dois noivos e duas noivas) no mesmo traço.
 - **Nunca deixe nenhuma letra sobrepor a ilustração (nem qualquer botão sobrepor iniciais, letras, ilustração ou o entalhe do iPhone):** posicione controles da capa (como o botão Dia/Noite) no fluxo limpo dentro do espaço aberto do céu, logo abaixo do texto, garantindo leitura total e zero sobreposição em qualquer tela.
 - **O último quadro do vídeo de abertura precisa ser exatamente igual à capa (sem zoom excessivo):** no prompt do Clipe 2, sempre trave o zoom para parar exatamente quando as bordas do cartão atingirem a borda 9:16 — nunca dê zoom além da borda cortando o céu reservado ao texto.
